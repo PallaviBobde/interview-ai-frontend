@@ -1,144 +1,684 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useEffect } from "react";
 import {
-  BriefcaseIcon,
-  AcademicCapIcon,
-  AdjustmentsHorizontalIcon,
   SparklesIcon,
-  MicrophoneIcon,
-  ChevronDownIcon,
-} from '@heroicons/react/24/outline';
+  BoltIcon,
+  ShieldCheckIcon,
+  ChartBarIcon,
+  UserGroupIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  BuildingOfficeIcon,
+  UserIcon,
+  CalendarIcon,
+  LightBulbIcon,
+  ScaleIcon,
+  ClockIcon,
+  PlayCircleIcon,
+  ChevronRightIcon,
+  ArrowTrendingUpIcon,
+  CurrencyDollarIcon,
+  DevicePhoneMobileIcon,
+  LockClosedIcon,
+  DocumentTextIcon,
+  AcademicCapIcon,
+  TrophyIcon,
+  XMarkIcon,
+  ArrowUpRightIcon,
+  BriefcaseIcon,
+} from "@heroicons/react/24/outline";
 
-export default function Home() {
+export default function LandingPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const roleParam = searchParams.get("role");
+  const [activeRole, setActiveRole] = useState(roleParam || "recruiter");
 
-  const [form, setForm] = useState({
-    role: 'Frontend Developer',
-    level: 'Mid',
-    tone: 'Strict',
-    mode: 'Mock',
-    focusAreas: 'React, Hooks, Performance',
-  });
+  useEffect(() => {
+    if (roleParam) {
+      setActiveRole(roleParam);
+    }
+  }, [roleParam]);
 
-  const start = () => {
-    sessionStorage.setItem('interview_config', JSON.stringify(form));
-    router.push('/interview');
+  const handleRoleSwitch = (role) => {
+    setActiveRole(role);
+    router.push(`/?role=${role}`, { scroll: false });
+  };
+
+  const handleLogin = () => {
+    router.push(`/auth/login?role=${activeRole}`);
+  };
+
+  const handleSignup = () => {
+    router.push(`/auth/signup?role=${activeRole}`);
+  };
+
+  const handleDemo = () => {
+    if (activeRole === "recruiter") {
+      router.push("/book-demo");
+    } else {
+      router.push("/try-interview");
+    }
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white">
-            AI Interview Prep
-          </h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Practice real interview questions with an AI voice interviewer
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+      {/* Navigation */}
 
-        <div className="space-y-5">
-          {/* Role */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-300">
-              Target Role
-            </label>
-            <div className="relative">
-              <input
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                placeholder="e.g. Frontend Developer"
-                value={form.role}
-                onChange={(e) =>
-                  setForm({ ...form, role: e.target.value })
-                }
-              />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden pt-24 pb-32 px-4 sm:px-6 lg:px-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-indigo-50/30" />
+
+        <div className="max-w-7xl mx-auto relative flex flex-col items-center text-center">
+          {/* Hero Content */}
+
+          {/* Role Indicator */}
+          {/* <div className="inline-flex mx-auto items-center gap-2 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-gray-200 mb-8">
+            <span className="text-sm font-medium text-gray-600">
+              For:
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleRoleSwitch("recruiter")}
+                className={`px-3 py-1 text-sm font-medium rounded-full transition-all ${
+                  activeRole === "recruiter"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Recruiters
+              </button>
+              <span className="text-gray-400">|</span>
+              <button
+                onClick={() => handleRoleSwitch("candidate")}
+                className={`px-3 py-1 text-sm font-medium rounded-full transition-all ${
+                  activeRole === "candidate"
+                    ? "bg-green-600 text-white shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Candidates
+              </button>
+            </div>
+          </div> */}
+          <div className="text-center max-w-4xl mx-auto">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-8">
+              <span className="block text-gray-900">
+                {activeRole === "recruiter" ? "Hire with" : "Interview with"}
+              </span>
+              <span
+                className={`bg-gradient-to-r ${
+                  activeRole === "recruiter"
+                    ? "from-blue-600 via-blue-700 to-indigo-700"
+                    : "from-green-600 via-emerald-700 to-teal-700"
+                } bg-clip-text text-transparent`}
+              >
+                {activeRole === "recruiter"
+                  ? "Precision & Speed"
+                  : "Confidence & Ease"}
+              </span>
+            </h1>
+
+            <p className="text-xl text-gray-600 mb-12 leading-relaxed max-w-3xl mx-auto">
+              {activeRole === "recruiter"
+                ? "AI-powered interviews that screen candidates faster while eliminating bias. Reduce time-to-hire by 60% with structured, data-driven insights."
+                : "Experience stress-free interviews that showcase your true abilities. No scheduling conflicts, no surprise questions—just fair evaluation on your terms."}
+            </p>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+              <button
+                onClick={handleSignup}
+                className={`group px-8 py-4 rounded-xl font-semibold text-lg transition-all transform hover:-translate-y-0.5 ${
+                  activeRole === "recruiter"
+                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:shadow-xl hover:shadow-blue-500/25"
+                    : "bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-xl hover:shadow-green-500/25"
+                }`}
+              >
+                Get Started Free
+                <ArrowUpRightIcon className="w-5 h-5 ml-2 inline group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              </button>
+
+              <button
+                onClick={handleDemo}
+                className="px-8 py-4 rounded-xl font-semibold text-lg border-2 border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-all"
+              >
+                <PlayCircleIcon className="w-5 h-5 inline mr-2" />
+                {activeRole === "recruiter"
+                  ? "Book Demo"
+                  : "Try Sample Interview"}
+              </button>
+            </div>
+
+            {/* Trust Indicators */}
+            <div className="inline-flex items-center gap-8 text-sm text-gray-500">
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-3">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 border-2 border-white"
+                    />
+                  ))}
+                </div>
+                <span>
+                  1,000+{" "}
+                  {activeRole === "recruiter" ? "Companies" : "Candidates"}
+                </span>
+              </div>
+              <div className="h-6 w-px bg-gray-300" />
+              <div className="flex items-center gap-2">
+                <ShieldCheckIcon className="w-5 h-5 text-green-500" />
+                <span>GDPR Compliant</span>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Level */}
-          <div>
-  <label className="mb-1 block text-sm font-medium text-slate-300">
-    Experience Level
-  </label>
-
-  <div className="relative">
-    <select
-      className="w-full appearance-none rounded-lg border border-slate-700 bg-slate-800 px-4 pr-10 py-2.5 text-white outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-      value={form.level}
-      onChange={(e) =>
-        setForm({ ...form, level: e.target.value })
-      }
-    >
-      <option>Beginner</option>
-      <option>Mid</option>
-      <option>Senior</option>
-    </select>
-
-    <ChevronDownIcon
-      className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-    />
-  </div>
-</div>
-
-          {/* Tone */}
-          <div>
-  <label className="mb-1 block text-sm font-medium text-slate-300">
-    Interview Tone
-  </label>
-
-  <div className="relative">
-    <select
-      className="w-full appearance-none rounded-lg border border-slate-700 bg-slate-800 px-4 pr-10 py-2.5 text-white outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-      value={form.tone}
-      onChange={(e) =>
-        setForm({ ...form, tone: e.target.value })
-      }
-    >
-      <option>Friendly</option>
-      <option>Neutral</option>
-      <option>Strict</option>
-    </select>
-
-    <ChevronDownIcon
-      className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-    />
-  </div>
-</div>
-
-
-          {/* Focus Areas */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-300">
-              Focus Areas
-            </label>
-            <div className="relative">
-              <input
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                placeholder="React, Hooks, Performance"
-                value={form.focusAreas}
-                onChange={(e) =>
-                  setForm({ ...form, focusAreas: e.target.value })
-                }
-              />
-            </div>
-            <p className="mt-1 text-xs text-slate-500">
-              Comma separated topics you want to focus on
+      {/* Features Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8" id="features">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-6 text-gray-800">
+              {activeRole === "recruiter"
+                ? "Transform Your Hiring Workflow"
+                : "A Better Interview Experience"}
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              {activeRole === "recruiter"
+                ? "Everything you need to make smarter, faster hiring decisions"
+                : "Everything you need to showcase your skills effectively"}
             </p>
           </div>
 
-          {/* CTA */}
-          <button
-            onClick={start}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 active:scale-[0.98]"
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {activeRole === "recruiter" ? (
+              <>
+                <FeatureCard
+                  icon={BoltIcon}
+                  title="10x Screening Speed"
+                  description="Screen more candidates in less time with automated, on-demand interviews"
+                  color="blue"
+                />
+                <FeatureCard
+                  icon={ChartBarIcon}
+                  title="Data-Driven Insights"
+                  description="Get AI-powered analysis and structured feedback for objective comparisons"
+                  color="blue"
+                />
+                <FeatureCard
+                  icon={ScaleIcon}
+                  title="Bias-Free Evaluation"
+                  description="Standardized questions and scoring eliminate unconscious bias"
+                  color="blue"
+                />
+                <FeatureCard
+                  icon={UserGroupIcon}
+                  title="Team Collaboration"
+                  description="Share candidate profiles and insights with your entire hiring team"
+                  color="blue"
+                />
+                <FeatureCard
+                  icon={CurrencyDollarIcon}
+                  title="Cost Efficiency"
+                  description="Reduce hiring costs by 40% with streamlined screening processes"
+                  color="blue"
+                />
+                <FeatureCard
+                  icon={DevicePhoneMobileIcon}
+                  title="Mobile-First Experience"
+                  description="Candidates can complete interviews on any device, anywhere"
+                  color="blue"
+                />
+              </>
+            ) : (
+              <>
+                <FeatureCard
+                  icon={CalendarIcon}
+                  title="Interview Anytime"
+                  description="Complete interviews at your convenience—no scheduling required"
+                  color="green"
+                />
+                <FeatureCard
+                  icon={LightBulbIcon}
+                  title="Clear Expectations"
+                  description="Know exactly what skills will be assessed before you begin"
+                  color="green"
+                />
+                <FeatureCard
+                  icon={ShieldCheckIcon}
+                  title="Fair Evaluation"
+                  description="Standardized questions ensure equal opportunity for all candidates"
+                  color="green"
+                />
+                <FeatureCard
+                  icon={ClockIcon}
+                  title="Take Your Time"
+                  description="No rush—think through your answers without pressure"
+                  color="green"
+                />
+                <FeatureCard
+                  icon={AcademicCapIcon}
+                  title="Learn & Improve"
+                  description="Get feedback to enhance your interview skills for next time"
+                  color="green"
+                />
+                <FeatureCard
+                  icon={TrophyIcon}
+                  title="Showcase Skills"
+                  description="Present your true abilities in a structured, professional format"
+                  color="green"
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section
+        className={`py-20 ${
+          activeRole === "recruiter"
+            ? "bg-gradient-to-b from-blue-50/50 to-white"
+            : "bg-gradient-to-b from-green-50/50 to-white"
+        }`}
+        id="how-it-works"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-6 text-gray-800">How It Works</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              {activeRole === "recruiter"
+                ? "A simple three-step process to transform your hiring"
+                : "A straightforward path to your next opportunity"}
+            </p>
+          </div>
+
+          <div className="relative">
+            {/* Progress Line */}
+            <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-gray-200 via-gray-200 to-gray-200 -translate-y-1/2" />
+
+            <div className="grid lg:grid-cols-3 gap-12 lg:gap-8 relative">
+              {activeRole === "recruiter" ? (
+                <>
+                  <StepCard
+                    number="1"
+                    title="Create Interview"
+                    description="Set up structured interviews with role-specific questions in minutes"
+                    icon={DocumentTextIcon}
+                  />
+                  <StepCard
+                    number="2"
+                    title="Invite Candidates"
+                    description="Share interview links and let candidates complete them on their schedule"
+                    icon={UserGroupIcon}
+                    isMiddle
+                  />
+                  <StepCard
+                    number="3"
+                    title="Review & Hire"
+                    description="Get AI-powered insights and make data-driven hiring decisions"
+                    icon={ChartBarIcon}
+                  />
+                </>
+              ) : (
+                <>
+                  <StepCard
+                    number="1"
+                    title="Apply for Roles"
+                    description="Browse opportunities and submit your application with one click"
+                    icon={BriefcaseIcon}
+                  />
+                  <StepCard
+                    number="2"
+                    title="Complete Interview"
+                    description="Take the AI interview at your convenience—anytime, anywhere"
+                    icon={PlayCircleIcon}
+                    isMiddle
+                  />
+                  <StepCard
+                    number="3"
+                    title="Receive Feedback"
+                    description="Get fair evaluation and timely updates on your application"
+                    icon={AcademicCapIcon}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {activeRole === "recruiter" ? (
+              <>
+                <StatCard
+                  value="60%"
+                  label="Faster Time-to-Hire"
+                  description="Companies reduce hiring timelines significantly"
+                  color="blue"
+                />
+                <StatCard
+                  value="40%"
+                  label="Cost Reduction"
+                  description="Lower screening costs with automated processes"
+                  color="blue"
+                />
+                <StatCard
+                  value="90%"
+                  label="Candidate Satisfaction"
+                  description="Higher satisfaction with transparent process"
+                  color="blue"
+                />
+                <StatCard
+                  value="10x"
+                  label="More Candidates Screened"
+                  description="Screen more applicants without extra hours"
+                  color="blue"
+                />
+              </>
+            ) : (
+              <>
+                <StatCard
+                  value="0"
+                  label="Scheduling Conflicts"
+                  description="Interview anytime that works for you"
+                  color="green"
+                />
+                <StatCard
+                  value="100%"
+                  label="Equal Opportunity"
+                  description="Structured evaluation for all candidates"
+                  color="green"
+                />
+                <StatCard
+                  value="85%"
+                  label="Less Interview Stress"
+                  description="Reduced pressure in structured format"
+                  color="green"
+                />
+                <StatCard
+                  value="24/7"
+                  label="Availability"
+                  description="Complete interviews on your schedule"
+                  color="green"
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-6 text-gray-800">
+              Trusted by Industry Leaders
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              See what others are saying about their experience
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {activeRole === "recruiter" ? (
+              <>
+                <TestimonialCard
+                  quote="Reduced our screening time from weeks to days. The quality of hires has improved dramatically."
+                  author="Sarah Chen"
+                  role="Head of Talent, TechScale Inc."
+                  color="blue"
+                />
+                <TestimonialCard
+                  quote="The AI insights help us make data-driven decisions. It's transformed how we evaluate candidates."
+                  author="Michael Rodriguez"
+                  role="HR Director, CloudFirst"
+                  color="blue"
+                />
+                <TestimonialCard
+                  quote="Candidates love the flexibility, and our team loves the efficiency. A win-win for everyone."
+                  author="Jessica Park"
+                  role="Recruiting Manager, GrowthLabs"
+                  color="blue"
+                />
+              </>
+            ) : (
+              <>
+                <TestimonialCard
+                  quote="Finally an interview process that feels fair and respectful. I could showcase my skills without pressure."
+                  author="Alex Thompson"
+                  role="Software Engineer"
+                  color="green"
+                />
+                <TestimonialCard
+                  quote="Being able to interview on my own time made all the difference. No more scheduling nightmares."
+                  author="Maria Garcia"
+                  role="Product Manager"
+                  color="green"
+                />
+                <TestimonialCard
+                  quote="The feedback was incredibly helpful. I felt like they really wanted to understand my capabilities."
+                  author="David Kim"
+                  role="Data Scientist"
+                  color="green"
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div
+            className={`rounded-3xl p-12 text-center ${
+              activeRole === "recruiter"
+                ? "bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800"
+                : "bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800"
+            } text-white relative overflow-hidden`}
           >
-            <MicrophoneIcon className="h-5 w-5" />
-            Start Interview
-          </button>
+            {/* Background Pattern */}
+            <div className="absolute inset-0 opacity-10">
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage: `radial-gradient(circle at 2px 2px, white 1px, transparent 0)`,
+                  backgroundSize: "40px 40px",
+                }}
+              />
+            </div>
+
+            <div className="relative">
+              <h2 className="text-4xl font-bold mb-6">
+                Ready to{" "}
+                {activeRole === "recruiter"
+                  ? "Transform Your Hiring?"
+                  : "Experience Better Interviews?"}
+              </h2>
+
+              <p className="text-xl mb-10 opacity-90 max-w-2xl mx-auto">
+                {activeRole === "recruiter"
+                  ? "Join thousands of companies already hiring smarter with AI interviews."
+                  : "Join thousands of candidates who've found their dream roles through fair interviews."}
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={handleSignup}
+                  className={`px-8 py-4 bg-white ${activeRole === "recruiter" ? "text-blue-600" : "text-green-600"} font-semibold rounded-xl hover:bg-gray-100 transition-all transform hover:-translate-y-0.5 shadow-lg`}
+                >
+                  Start Free Trial
+                </button>
+
+                <button
+                  onClick={handleDemo}
+                  className="px-8 py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-xl hover:bg-white/10 transition-all"
+                >
+                  {activeRole === "recruiter"
+                    ? "Schedule Demo"
+                    : "Try Sample Interview"}
+                </button>
+              </div>
+
+              <p className="mt-8 text-sm opacity-80">
+                No credit card required • Full platform access • 14-day free
+                trial
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="pt-12 pb-8 px-4 sm:px-6 lg:px-8 bg-gray-900 text-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-center mb-8">
+            <div className="flex items-center gap-3 mb-6 md:mb-0">
+              <div
+                className={`h-9 w-9 rounded-lg flex items-center justify-center ${
+                  activeRole === "recruiter"
+                    ? "bg-gradient-to-br from-blue-500 to-indigo-500"
+                    : "bg-gradient-to-br from-green-500 to-emerald-500"
+                }`}
+              >
+                <SparklesIcon className="h-5 w-5" />
+              </div>
+              <span className="font-bold text-xl">InterviewAI</span>
+            </div>
+
+            <div className="flex flex-wrap gap-8 text-gray-400">
+              <a href="/privacy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </a>
+              <a href="/terms" className="hover:text-white transition-colors">
+                Terms of Service
+              </a>
+              <a
+                href="/security"
+                className="hover:text-white transition-colors"
+              >
+                Security
+              </a>
+              <a href="/contact" className="hover:text-white transition-colors">
+                Contact
+              </a>
+              <button
+                onClick={() =>
+                  handleRoleSwitch(
+                    activeRole === "recruiter" ? "candidate" : "recruiter"
+                  )
+                }
+                className="hover:text-white transition-colors"
+              >
+                View as {activeRole === "recruiter" ? "Candidate" : "Recruiter"}
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+            © {new Date().getFullYear()} InterviewAI. All rights reserved.
+            Making hiring efficient, fair, and human for everyone.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// Reusable Components
+function FeatureCard({ icon: Icon, title, description, color }) {
+  return (
+    <div className="group bg-white p-8 rounded-2xl border border-gray-200 hover:border-gray-300 transition-all duration-300 hover:shadow-lg">
+      <div
+        className={`inline-flex h-14 w-14 rounded-xl items-center justify-center mb-6 ${
+          color === "blue"
+            ? "bg-blue-50 text-blue-600 group-hover:bg-blue-100"
+            : "bg-green-50 text-green-600 group-hover:bg-green-100"
+        } transition-colors`}
+      >
+        <Icon className="h-7 w-7" />
+      </div>
+      <h3 className="text-xl font-semibold mb-4 text-gray-800">{title}</h3>
+      <p className="text-gray-600 leading-relaxed">{description}</p>
+    </div>
+  );
+}
+
+function StepCard({
+  number,
+  title,
+  description,
+  icon: Icon,
+  isMiddle = false,
+}) {
+  return (
+    <div className="relative">
+      <div
+        className={`absolute -top-6 -left-6 h-12 w-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
+          isMiddle
+            ? "bg-gradient-to-r from-purple-500 to-pink-500"
+            : "bg-gradient-to-r from-blue-500 to-indigo-500"
+        } z-10`}
+      >
+        {number}
+      </div>
+      <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm relative">
+        <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mb-6">
+          <Icon className="h-6 w-6 text-blue-600" />
+        </div>
+        <h3 className="text-xl font-semibold mb-4 text-gray-800">{title}</h3>
+        <p className="text-gray-600">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ value, label, description, color }) {
+  return (
+    <div className="text-center p-8">
+      <div
+        className={`text-5xl font-bold mb-4 ${
+          color === "blue" ? "text-blue-600" : "text-green-600"
+        }`}
+      >
+        {value}
+      </div>
+      <h3 className="text-lg font-semibold mb-3 text-gray-800">{label}</h3>
+      <p className="text-gray-600 text-sm">{description}</p>
+    </div>
+  );
+}
+
+function TestimonialCard({ quote, author, role, color }) {
+  return (
+    <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+      <div className="flex items-center gap-2 mb-6">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <div key={star} className="h-5 w-5 text-yellow-400">
+            ★
+          </div>
+        ))}
+      </div>
+      <p className="text-gray-700 text-lg mb-8 italic">"{quote}"</p>
+      <div className="flex items-center gap-4">
+        <div
+          className={`h-12 w-12 rounded-full ${
+            color === "blue" ? "bg-blue-100" : "bg-green-100"
+          }`}
+        />
+        <div>
+          <div className="font-semibold text-gray-800">{author}</div>
+          <div className="text-sm text-gray-600">{role}</div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
