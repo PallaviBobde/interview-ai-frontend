@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabaseClient";
-import { useAuth } from "@/providers/AuthProvider";
+import { supabase } from "../../../../lib/supabaseClient";
+import { useAuth } from "../../../../providers/AuthProvider";
+import Loader from "../../../components/common/Loader";
 
 export default function ApplyJobPage() {
   const { id } = useParams(); // job_posting_id
@@ -88,9 +89,11 @@ export default function ApplyJobPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex justify-center items-center text-gray-500">
-        Loading…
-      </div>
+      <Loader
+              fullScreen
+              role="candidate"
+              text="Loading job details..."
+            />
     );
   }
 

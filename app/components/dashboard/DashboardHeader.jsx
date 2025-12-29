@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronDownIcon,
-  ArrowRightOnRectangleIcon,
+  ArrowRightEndOnRectangleIcon,
 } from "@heroicons/react/24/outline";
-import { supabase } from "@/lib/supabaseClient";
-import { useAuth } from "@/providers/AuthProvider";
+import { supabase } from "../../../lib/supabaseClient";
+import { useAuth } from "../../../providers/AuthProvider";
 
 const ROLE_STYLES = {
   recruiter: {
@@ -83,7 +83,7 @@ export default function DashboardHeader() {
                 onClick={logout}
                 className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"
               >
-                <ArrowRightOnRectangleIcon className="w-4 h-4 mr-2" />
+                <ArrowRightEndOnRectangleIcon className="w-4 h-4 mr-2" />
                 Logout
               </button>
             </div>

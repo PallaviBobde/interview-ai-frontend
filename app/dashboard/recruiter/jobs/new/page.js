@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
-import { useAuth } from "@/providers/AuthProvider";
+import { supabase } from "../../../../../lib/supabaseClient";
+import { useAuth } from "../../../../../providers/AuthProvider";
+import { SparklesIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 export default function CreateJobPage() {
   const router = useRouter();
@@ -11,6 +12,15 @@ export default function CreateJobPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showAI, setShowAI] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+
+  const [aiForm, setAiForm] = useState({
+    role: "",
+    company: "",
+    skills: "",
+    experience: "",
+  });
 
   const [form, setForm] = useState({
     title: "",
@@ -39,7 +49,7 @@ export default function CreateJobPage() {
       description: form.description,
       location: form.location,
       employment_type: form.employment_type,
-      status, // "draft" | "open"
+      status,
     });
 
     setLoading(false);
@@ -52,116 +62,174 @@ export default function CreateJobPage() {
     router.push("/dashboard/recruiter/jobs");
   };
 
+  /* ---------------- AI GENERATE ---------------- */
+
+  const generateJob = async () => {
+    setAiLoading(true);
+
+    // Simulated AI (replace later with OpenAI API)
+    const description = `
+We are hiring a ${aiForm.role} at a fast-growing ${aiForm.company}.
+
+Required Skills:
+${aiForm.skills}
+
+Experience: ${aiForm.experience}
+
+You will be responsible for building scalable, modern applications and working with a talented engineering team.
+    `;
+
+    setTimeout(() => {
+      setForm({
+        ...form,
+        title: aiForm.role,
+        location: "Remote",
+        employment_type: "full_time",
+        description,
+      });
+
+      setAiLoading(false);
+      setShowAI(false);
+    }, 1200);
+  };
+
   return (
-    <div className="max-w-4xl mx-auto">
-      {/* Page Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Create Job Posting</h1>
-        <p className="text-gray-600 mt-1">
-          Add the details below to publish a new job.
-        </p>
-      </div>
-
-      {/* Form Card */}
-      <div className="bg-white border rounded-2xl p-6 space-y-6">
-        {/* Job Title */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Job Title
-          </label>
-          <div className="relative">
-            <input
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              placeholder="Frontend Developer"
-              className="w-full rounded-lg p-2 border text-gray-700 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-            />
+    <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8 text-gray-700">
+      {/* LEFT FORM */}
+      <div className="lg:col-span-2">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h1 className="text-2xl font-bold">Create Job</h1>
+            <p className="text-gray-600">
+              Add details or let AI generate everything
+            </p>
           </div>
+
+          <button
+            onClick={() => setShowAI(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          >
+            <SparklesIcon className="w-5 h-5" />
+            Generate with AI
+          </button>
         </div>
 
-        {/* Location */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Location
-          </label>
-          <div className="relative">
-            <input
-              name="location"
-              value={form.location}
-              onChange={handleChange}
-              placeholder="Remote / Bangalore / Mumbai"
-              className="w-full rounded-lg p-2 border text-gray-700 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-        </div>
+        <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-6">
+          <input
+            name="title"
+            value={form.title}
+            onChange={handleChange}
+            placeholder="Job Title"
+            className="w-full border border-gray-200  p-3 rounded-lg"
+          />
 
-        {/* Employment Type */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Employment Type
-          </label>
+          <input
+            name="location"
+            value={form.location}
+            onChange={handleChange}
+            placeholder="Location"
+            className="w-full border border-gray-200  p-3 rounded-lg"
+          />
+
           <select
             name="employment_type"
             value={form.employment_type}
             onChange={handleChange}
-            className="w-full rounded-lg p-2 border text-gray-700 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full border border-gray-200 p-3 rounded-lg"
           >
             <option value="full_time">Full Time</option>
             <option value="part_time">Part Time</option>
             <option value="contract">Contract</option>
             <option value="internship">Internship</option>
           </select>
-        </div>
 
-        {/* Job Description */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Job Description
-          </label>
-          <div className="relative">
-            <textarea
-              name="description"
-              rows={8}
-              value={form.description}
-              onChange={handleChange}
-              placeholder="Describe the role, responsibilities, and expectations..."
-              className=" w-full rounded-lg p-2 border text-gray-700 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-        </div>
+          <textarea
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            rows={8}
+            placeholder="Job description..."
+            className="w-full border border-gray-200 p-3 rounded-lg"
+          />
 
-        {/* Error */}
-        {error && (
-          <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg">
-            {error}
-          </div>
-        )}
+          {error && <p className="text-red-500">{error}</p>}
 
-        {/* Actions */}
-        <div className="flex items-center justify-between gap-3 pt-4 border-t">
-          <p className="text-sm text-gray-500">
-            You can edit or close this job anytime after publishing.
-          </p>
-          <div className="flex gap-3">
+          <div className="flex justify-end gap-3">
             <button
               onClick={() => submitJob("draft")}
-              disabled={loading}
-              className="px-5 py-2 rounded-xl border text-gray-700 hover:bg-gray-50"
+              className="px-5 py-2 border border-gray-200 rounded-lg"
             >
-              Save as Draft
+              Save Draft
             </button>
-
             <button
               onClick={() => submitJob("open")}
-              disabled={loading}
-              className="px-6 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 font-medium"
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg"
             >
-              {loading ? "Opening…" : "Open Job"}
+              Open Job
             </button>
           </div>
         </div>
       </div>
+
+      {/* RIGHT PREVIEW */}
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 sticky top-6 h-fit">
+        <h3 className="font-semibold mb-3">Live Preview</h3>
+        <div className="bg-white p-4 rounded-lg shadow-sm">
+          <h4 className="font-bold">{form.title || "Job Title"}</h4>
+          <p className="text-sm text-gray-500">
+            {form.location || "Location"}
+          </p>
+          <p className="text-sm mt-3 whitespace-pre-line">
+            {form.description || "Job description will appear here..."}
+          </p>
+        </div>
+      </div>
+
+      {/* AI MODAL */}
+      {showAI && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-full max-w-lg space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-bold text-lg">✨ AI Job Generator</h3>
+              <button onClick={() => setShowAI(false)}>
+                <XMarkIcon className="w-5 h-5" />
+              </button>
+            </div>
+
+            <input
+              placeholder="Job Role"
+              onChange={(e) => setAiForm({ ...aiForm, role: e.target.value })}
+              className="w-full border border-gray-200 p-3 rounded-lg"
+            />
+
+            <input
+              placeholder="Company Type (Startup, SaaS...)"
+              onChange={(e) => setAiForm({ ...aiForm, company: e.target.value })}
+              className="w-full border border-gray-200 p-3 rounded-lg"
+            />
+
+            <input
+              placeholder="Key Skills"
+              onChange={(e) => setAiForm({ ...aiForm, skills: e.target.value })}
+              className="w-full border border-gray-200 p-3 rounded-lg"
+            />
+
+            <input
+              placeholder="Experience (e.g. 2–4 years)"
+              onChange={(e) => setAiForm({ ...aiForm, experience: e.target.value })}
+              className="w-full border border-gray-200 p-3 rounded-lg"
+            />
+
+            <button
+              onClick={generateJob}
+              disabled={aiLoading}
+              className="w-full bg-indigo-600 text-white py-3 rounded-lg"
+            >
+              {aiLoading ? "Generating..." : "Generate Job"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

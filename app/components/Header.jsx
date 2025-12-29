@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
+import { supabase } from "../../lib/supabaseClient";
 import {
   Bars3Icon,
   XMarkIcon,
@@ -11,9 +11,7 @@ import {
   ArrowRightOnRectangleIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
-import { useAuth } from "@/providers/AuthProvider";
-
-/* ---------------- CONFIG ---------------- */
+import { useAuth } from "../../providers/AuthProvider";
 
 const NAV_CONFIG = {
   candidate: {
@@ -24,11 +22,15 @@ const NAV_CONFIG = {
       // { name: "Applications", href: "/candidate/applications" },
     ],
     loggedOut: [
-      { name: "Jobs", href: "/jobs" },
-      { name: "Mock Interviews", href: "/mock-interviews" },
+      // { name: "Jobs", href: "/jobs" },
+      // { name: "Mock Interviews", href: "/mock-interviews" },
     ],
     ctas: [
-      { name: "Start Free", href: "/auth/signup?role=candidate", variant: "outline" },
+      {
+        name: "Start Free",
+        href: "/auth/signup?role=candidate",
+        variant: "outline",
+      },
       { name: "Login", href: "/auth/login?role=candidate", variant: "primary" },
     ],
   },
@@ -42,9 +44,9 @@ const NAV_CONFIG = {
       // { name: "AI Interviews", href: "/recruiter/interviews" },
     ],
     loggedOut: [
-      { name: "Features", href: "#features" },
-      { name: "Pricing", href: "/pricing" },
-      { name: "How It Works", href: "#how-it-works" },
+      // { name: "Features", href: "#features" },
+      // { name: "Pricing", href: "/pricing" },
+      // { name: "How It Works", href: "#how-it-works" },
     ],
     ctas: [
       {
@@ -52,7 +54,7 @@ const NAV_CONFIG = {
         href: "/auth/signup?role=recruiter",
         variant: "outline",
       },
-       { name: "Login", href: "/auth/login?role=recruiter", variant: "primary" },
+      { name: "Login", href: "/auth/login?role=recruiter", variant: "primary" },
     ],
   },
 };
@@ -70,35 +72,23 @@ const ROLE_STYLES = {
   },
 };
 
-/* ---------------- COMPONENT ---------------- */
-
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  /* 🔥 HIDE HEADER ON DASHBOARD ROUTES */
-  const hideHeader = pathname.startsWith("/dashboard");
-  if (hideHeader) return null;
+  const shouldRenderHeader = !pathname.startsWith("/dashboard");
 
-  const { user, isLoggedIn, role, loading } = useAuth();
+  const { user, isLoggedIn, role } = useAuth();
 
-  const [landingRole, setLandingRole] = useState("recruiter");
+  const roleParam = searchParams.get("role");
+  const [landingRole, setLandingRole] = useState(roleParam === "candidate" || roleParam === "recruiter"
+      ? roleParam
+      : "recruiter");
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const isLandingPage = pathname === "/";
-
-  /* ---------- LANDING ROLE ---------- */
-
-  useEffect(() => {
-    const roleParam = searchParams.get("role");
-    if (roleParam === "candidate" || roleParam === "recruiter") {
-      setLandingRole(roleParam);
-    }
-  }, [searchParams]);
-
-  /* ---------- DERIVED STATE ---------- */
 
   const resolvedRole = isLoggedIn ? role : landingRole;
   const styles = ROLE_STYLES[resolvedRole];
@@ -117,8 +107,6 @@ export default function Header() {
   const isActive = (href) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  /* ---------- ACTIONS ---------- */
-
   const logout = async () => {
     await supabase.auth.signOut();
     router.push("/");
@@ -129,20 +117,15 @@ export default function Header() {
     router.push(`${pathname}?role=${role}`, { scroll: false });
   };
 
-  /* ---------------- RENDER ---------------- */
-
-  return (
+  return shouldRenderHeader ? (
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center">
             <SparklesIcon className="w-5 h-5 text-white" />
           </div>
-          <span className="font-bold text-lg text-gray-800">
-            InterviewAI
-          </span>
+          <span className="font-bold text-lg text-gray-800">InterviewAI</span>
         </Link>
 
         {/* Desktop Nav */}
@@ -183,7 +166,6 @@ export default function Header() {
 
         {/* Right Section */}
         <div className="flex items-center gap-3">
-
           {!user && (
             <div className="hidden md:flex gap-2">
               {ctaItems.map((cta) => (
@@ -218,9 +200,7 @@ export default function Header() {
                     <p className="font-semibold text-gray-900 text-sm">
                       {user.email}
                     </p>
-                    <p className="text-sm text-gray-500">
-                      {role}
-                    </p>
+                    <p className="text-sm text-gray-500">{role}</p>
                   </div>
                 </div>
                 <ChevronDownIcon className="w-4 h-4 text-gray-800" />
@@ -266,5 +246,5 @@ export default function Header() {
         </div>
       </div>
     </header>
-  );
+  ) : null;
 }

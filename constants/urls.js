@@ -1,0 +1,1 @@
+export const backendUrl = "https://interview-ai-backend-htqe.onrender.com/";

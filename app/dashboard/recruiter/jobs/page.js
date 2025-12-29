@@ -1,112 +1,199 @@
-'use client';
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabaseClient";
-import { useAuth } from "@/providers/AuthProvider";
-// import EditJobModal from "@/components/dashboard/EditJobModal";
+import { supabase } from "../../../../lib/supabaseClient";
+import { useAuth } from "../../../../providers/AuthProvider";
 import {
   PlusIcon,
   Squares2X2Icon,
   Bars3BottomLeftIcon,
   PencilSquareIcon,
+  EyeIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  XCircleIcon,
 } from "@heroicons/react/24/outline";
-import EditJobModal from "@/app/components/dashboard/EditJobModal";
+import EditJobModal from "../../../components/dashboard/EditJobModal";
+import ViewJobModal from "../../../components/dashboard/ViewJobModal";
 
-const STATUS_STYLE = {
-  open: "bg-green-100 text-green-700",
-  draft: "bg-gray-100 text-gray-700",
-  closed: "bg-red-100 text-red-700",
+/* ---------- Status UI ---------- */
+
+const STATUS = {
+  open: {
+    label: "Open",
+    color: "bg-green-100 text-green-700",
+    icon: CheckCircleIcon,
+  },
+  draft: {
+    label: "Draft",
+    color: "bg-gray-100 text-gray-700",
+    icon: ClockIcon,
+  },
+  closed: {
+    label: "Closed",
+    color: "bg-red-100 text-red-700",
+    icon: XCircleIcon,
+  },
 };
 
 export default function RecruiterJobsPage() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [view, setView] = useState("grid");
+  const [filter, setFilter] = useState("all");
   const [editingJob, setEditingJob] = useState(null);
+  const [viewJob, setViewJob] = useState(null);
+  const [interviewsByJob, setInterviewsByJob] = useState({});
+  const [loading, setLoading] = useState(true);
 
+  /* ---------- Load Jobs ---------- */
   useEffect(() => {
     if (!user) return;
 
-    supabase
-      .from("job_posting")
-      .select("*")
-      .eq("recruiter_id", user.id)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setJobs(data || []));
+    const load = async () => {
+      const { data: jobsData } = await supabase
+        .from("job_posting")
+        .select("*")
+        .eq("recruiter_id", user.id)
+        .order("created_at", { ascending: false });
+
+      setJobs(jobsData || []);
+
+      const jobIds = jobsData?.map((j) => j.id) || [];
+
+      if (jobIds.length) {
+        const { data: interviews } = await supabase
+          .from("job_interview")
+          .select("id, job_posting_id")
+          .in("job_posting_id", jobIds);
+
+        const map = {};
+        interviews?.forEach((i) => (map[i.job_posting_id] = i.id));
+        setInterviewsByJob(map);
+      }
+
+      setLoading(false);
+    };
+
+    load();
   }, [user]);
 
-  const stats = useMemo(() => ({
-    total: jobs.length,
-    open: jobs.filter(j => j.status === "open").length,
-    draft: jobs.filter(j => j.status === "draft").length,
-    closed: jobs.filter(j => j.status === "closed").length,
-  }), [jobs]);
+  const stats = useMemo(
+    () => ({
+      total: jobs.length,
+      open: jobs.filter((j) => j.status === "open").length,
+      draft: jobs.filter((j) => j.status === "draft").length,
+      closed: jobs.filter((j) => j.status === "closed").length,
+    }),
+    [jobs]
+  );
 
-  const saveJob = async (updatedJob) => {
-    await supabase
-      .from("job_posting")
-      .update({
-        title: updatedJob.title,
-        description: updatedJob.description,
-        location: updatedJob.location,
-        employment_type: updatedJob.employment_type,
-        status: updatedJob.status,
-      })
-      .eq("id", updatedJob.id);
+  const filteredJobs = useMemo(() => {
+    if (filter === "all") return jobs;
+    return jobs.filter((j) => j.status === filter);
+  }, [jobs, filter]);
 
-    setJobs(jobs.map(j => j.id === updatedJob.id ? updatedJob : j));
+  const saveJob = async (updated) => {
+    await supabase.from("job_posting").update(updated).eq("id", updated.id);
+    setJobs(jobs.map((j) => (j.id === updated.id ? updated : j)));
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-700">My Jobs</h1>
-          <p className="text-gray-600">Manage all job postings</p>
+          <h1 className="text-2xl md:text-3xl font-bold">Job Postings</h1>
+          <p className="text-gray-600">Manage all your hiring in one place</p>
         </div>
-
         <Link
           href="/dashboard/recruiter/jobs/new"
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl"
+          className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-lg"
         >
-          <PlusIcon className="w-5 h-5" />
-          Create Job
+          <PlusIcon className="w-5 h-5" /> New Job
         </Link>
       </div>
 
-      {/* Stats + Toggle */}
-      <div className="flex justify-between items-center">
-        <div className="flex gap-3">
-          <Stat label="Total" value={stats.total} />
-          <Stat label="Open" value={stats.open} />
-          <Stat label="Draft" value={stats.draft} />
-          <Stat label="Closed" value={stats.closed} />
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Stat label="Total" value={stats.total} />
+        <Stat label="Open" value={stats.open} />
+        <Stat label="Drafts" value={stats.draft} />
+        <Stat label="Closed" value={stats.closed} />
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-center">
+        <div className="flex gap-2">
+          {["all", "open", "draft", "closed"].map((s) => (
+            <button
+              key={s}
+              onClick={() => setFilter(s)}
+              className={`px-4 py-2 rounded-lg text-sm capitalize ${
+                filter === s ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
         </div>
 
-        <div className="flex bg-white border rounded-xl p-1">
-          <ToggleBtn active={view === "grid"} onClick={() => setView("grid")}>
-            <Squares2X2Icon className="w-4 h-4" /> Grid
-          </ToggleBtn>
-          <ToggleBtn active={view === "list"} onClick={() => setView("list")}>
-            <Bars3BottomLeftIcon className="w-4 h-4" /> List
-          </ToggleBtn>
+        <div className="flex bg-gray-100 rounded-lg p-1">
+          <button
+            onClick={() => setView("grid")}
+            className={`p-2 ${view === "grid" && "bg-white rounded-md"}`}
+          >
+            <Squares2X2Icon className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => setView("list")}
+            className={`p-2 ${view === "list" && "bg-white rounded-md"}`}
+          >
+            <Bars3BottomLeftIcon className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
-      {/* Content */}
+      {/* Jobs */}
       {view === "grid" ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {jobs.map(job => (
-            <JobCard key={job.id} job={job} onEdit={() => setEditingJob(job)} />
+          {filteredJobs.map((job) => (
+            <JobCard
+              key={job.id}
+              job={job}
+              interviewId={interviewsByJob[job.id]}
+              onView={() => setViewJob(job)}
+              onEdit={() => setEditingJob(job)}
+            />
           ))}
         </div>
       ) : (
-        <JobTable jobs={jobs} onEdit={setEditingJob} />
+        <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-200">
+          {filteredJobs.map((job) => (
+            <div key={job.id} className="p-4 flex justify-between items-center">
+              <div>
+                <p className="font-medium">{job.title}</p>
+                <p className="text-sm text-gray-500">
+                  {job.location || "Remote"}
+                </p>
+                <p className="text-sm text-gray-600 mt-1 line-clamp-2 max-w-xl">
+                  {job.description || "No description provided"}
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setViewJob(job)}>
+                  <EyeIcon className="w-5 h-5" />
+                </button>
+                <button onClick={() => setEditingJob(job)}>
+                  <PencilSquareIcon className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
-      {/* Edit Modal */}
       {editingJob && (
         <EditJobModal
           job={editingJob}
@@ -114,85 +201,72 @@ export default function RecruiterJobsPage() {
           onSave={saveJob}
         />
       )}
+
+      {viewJob && (
+        <ViewJobModal job={viewJob} onClose={() => setViewJob(null)} />
+      )}
     </div>
   );
 }
 
-/* ---------- UI Components ---------- */
+/* ---------- UI ---------- */
 
 const Stat = ({ label, value }) => (
-  <div className="px-10 py-4 bg-white border rounded-xl text-center">
-    <p className="text-xs text-gray-500">{label}</p>
-    <p className="font-semibold text-gray-700">{value}</p>
+  <div className="bg-white border border-gray-200 rounded-xl p-4">
+    <p className="text-sm text-gray-500">{label}</p>
+    <p className="text-2xl font-bold">{value}</p>
   </div>
 );
 
-const ToggleBtn = ({ active, onClick, children }) => (
-  <button
-    onClick={onClick}
-    className={`px-4 py-2 text-sm rounded-lg flex items-center gap-2
-      ${active ? "bg-gray-100 text-gray-700" : "text-gray-500"}`}
-  >
-    {children}
-  </button>
-);
+const JobCard = ({ job, interviewId, onView, onEdit }) => {
+  const status = STATUS[job.status];
+  const Icon = status.icon;
 
-const JobCard = ({ job, onEdit }) => (
-  <div className="bg-white border rounded-2xl p-5 hover:shadow transition">
-    <h3 className="font-semibold text-gray-700">{job.title}</h3>
-    <p className="text-sm text-gray-500">
-      {job.location || "—"} · {job.employment_type.replace("_", " ")}
-    </p>
-    <span className={`inline-block mt-3 px-3 py-1 text-xs rounded-full ${STATUS_STYLE[job.status]}`}>
-      {job.status}
-    </span>
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow flex flex-col justify-between">
+      <div>
+        <div className="flex justify-between items-start">
+          <h3 className="font-semibold text-lg">{job.title}</h3>
+          <span className={`px-3 py-1 rounded-full text-sm ${status.color}`}>
+            <Icon className="w-4 h-4 inline mr-1" />
+            {status.label}
+          </span>
+        </div>
 
-    <button
-      onClick={onEdit}
-      className="mt-4 flex items-center gap-1 text-blue-600 text-sm"
-    >
-      <PencilSquareIcon className="w-4 h-4" />
-      Edit
-    </button>
-  </div>
-);
+        <p className="text-sm text-gray-500 mt-1">{job.location || "Remote"}</p>
 
-const JobTable = ({ jobs, onEdit }) => (
-  <div className="bg-white border rounded-2xl overflow-hidden">
-    <table className="w-full">
-      <thead className="bg-gray-50 text-sm text-gray-700">
-        <tr>
-          <th className="px-6 py-3">Job</th>
-          <th className="px-6 py-3">Location</th>
-          <th className="px-6 py-3">Type</th>
-          <th className="px-6 py-3">Status</th>
-          <th className="px-6 py-3 text-right">Action</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y text-gray-700">
-        {jobs.map(job => (
-          <tr key={job.id}>
-            <td className="px-6 py-4">{job.title}</td>
-            <td className="px-6 py-4">{job.location || "—"}</td>
-            <td className="px-6 py-4 capitalize">
-              {job.employment_type.replace("_", " ")}
-            </td>
-            <td className="px-6 py-4">
-              <span className={`px-3 py-1 text-xs rounded-full ${STATUS_STYLE[job.status]}`}>
-                {job.status}
-              </span>
-            </td>
-            <td className="px-6 py-4 text-right">
-              <button
-                onClick={() => onEdit(job)}
-                className="text-blue-600 text-sm"
-              >
-                Edit
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
+        {/* Description */}
+        <p className="text-sm text-gray-600 mt-3 line-clamp-4">
+          {job.description || "No description provided"}
+        </p>
+      </div>
+
+      <div className="flex justify-between items-center mt-5 pt-4 border-t border-gray-200 ">
+        {interviewId ? (
+          <Link
+            href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
+            className="text-purple-600 text-sm font-medium"
+          >
+            View AI Interview
+          </Link>
+        ) : (
+          <Link
+            href={`/dashboard/recruiter/jobs/${job.id}/interview`}
+            className="text-green-600 text-sm font-medium"
+          >
+            Add AI Interview
+          </Link>
+        )}
+
+        <div className="flex gap-3">
+          <button onClick={onView}>
+            <EyeIcon className="w-5 h-5 text-gray-600 hover:text-black" />
+          </button>
+          <button onClick={onEdit}>
+            <PencilSquareIcon className="w-5 h-5 text-gray-600 hover:text-black" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

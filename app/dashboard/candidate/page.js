@@ -3,37 +3,34 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
-import { useAuth } from "@/providers/AuthProvider";
-import Loader from "@/app/components/common/Loader";
-// import Loader from '@/components/common/Loader';
+import { supabase } from "../../../lib/supabaseClient";
+import { useAuth } from "../../../providers/AuthProvider";
+import {
+  BriefcaseIcon,
+  ClipboardDocumentListIcon,
+  SparklesIcon,
+  ArrowTrendingUpIcon,
+  ChevronRightIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
+import Loader from "../../components/common/Loader";
 
-/* ============================
-   CANDIDATE DASHBOARD
-============================ */
 export default function CandidateDashboard() {
   const router = useRouter();
   const { user, loading } = useAuth();
 
   const [jobs, setJobs] = useState([]);
   const [appliedJobs, setAppliedJobs] = useState(new Set());
-  const [fetching, setFetching] = useState(true);
   const [profile, setProfile] = useState(null);
+  const [interviews, setInterviews] = useState([]);
+  const [fetching, setFetching] = useState(true);
 
-  /* ============================
-     AUTH GUARD
-  ============================ */
   useEffect(() => {
     if (!loading && !user) {
-      router.replace(
-        "/auth/login?role=candidate&redirect=/dashboard/candidate"
-      );
+      router.replace("/auth/login?role=candidate&redirect=/dashboard/candidate");
     }
   }, [user, loading, router]);
 
-  /* ============================
-     FETCH DATA
-  ============================ */
   useEffect(() => {
     if (!user) return;
 
@@ -42,168 +39,203 @@ export default function CandidateDashboard() {
 
       const { data: profileData } = await supabase
         .from("candidate_profile")
-        .select("first_name, last_name")
+        .select("first_name")
         .eq("user_id", user.id)
         .single();
 
-      setProfile(profileData);
-
-      // Open jobs
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("id, title, location, employment_type")
-        .eq("status", "open")
-        .order("created_at", { ascending: false });
+        .eq("status", "open");
 
-      // Applied jobs
       const { data: applied } = await supabase
         .from("job_application")
         .select("job_posting_id")
         .eq("candidate_id", user.id);
 
+      const { data: interviewData } = await supabase
+        .from("job_application")
+        .select(
+          `
+            id,
+            job_posting ( title ),
+            job_interview ( id ),
+            interview_attempt ( id, status )
+          `
+        )
+        .eq("candidate_id", user.id);
+
+      setProfile(profileData);
       setJobs(jobsData || []);
       setAppliedJobs(new Set(applied?.map((a) => a.job_posting_id)));
+      setInterviews(interviewData || []);
+
       setFetching(false);
     };
 
     fetchData();
   }, [user]);
 
-  /* ============================
-     DERIVED DATA
-  ============================ */
-  const recommendedJobs = useMemo(() => {
-    return jobs.filter((job) => !appliedJobs.has(job.id)).slice(0, 5);
-  }, [jobs, appliedJobs]);
-
-  /* ============================
-     LOADING
-  ============================ */
-  if (loading || fetching) {
-    return (
-      <Loader fullScreen role="candidate" text="Loading your dashboard..." />
+  const stats = useMemo(() => {
+    const recommended = jobs.filter((j) => !appliedJobs.has(j.id));
+    const assigned = interviews.filter((i) => i.job_interview);
+    const completed = assigned.filter(
+      (i) => i.interview_attempt?.[0]?.status === "completed"
     );
+
+    return {
+      applications: appliedJobs.size,
+      recommended: recommended.length,
+      assigned: assigned.length,
+      completed: completed.length,
+    };
+  }, [jobs, appliedJobs, interviews]);
+
+  const recommendedJobs = jobs.filter((j) => !appliedJobs.has(j.id)).slice(0, 5);
+
+  if (loading || fetching) {
+    return <Loader fullScreen role="candidate" text="Loading your dashboard..." />;
   }
 
-  /* ============================
-     UI
-  ============================ */
   return (
-    <div className="min-h-screen bg-gray-50 px-2 py-2">
-      <div className="max-w-6xl mx-auto space-y-4">
-        {/* CANDIDATE INFO */}
-        <div className="bg-white border rounded-2xl p-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">
-              Hi{profile?.first_name ? `, ${profile.first_name}` : ""} 👋
-            </h2>
-
-            <p className="text-sm text-gray-600 mt-1">{user.email}</p>
-
-            <span className="inline-block mt-2 px-3 py-1 text-xs rounded-full bg-green-100 text-green-700">
-              Candidate
-            </span>
-          </div>
-
-          <Link
-            href="/dashboard/candidate/profile"
-            className="text-sm text-blue-600 hover:underline"
-          >
-            Edit profile
-          </Link>
+    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+      {/* HEADER */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+            Candidate Dashboard
+          </h1>
+          <p className="text-gray-600 mt-1">
+            Welcome back{profile?.first_name ? `, ${profile.first_name}` : ""} 👋
+          </p>
         </div>
-
-        {/* STATS */}
-        <div className="grid sm:grid-cols-2 gap-6">
-          <StatCard
-            label="Applications Submitted"
-            value={appliedJobs.size}
-            href="/dashboard/candidate/applications"
-          />
-          <StatCard
-            label="New Jobs Available"
-            value={recommendedJobs.length}
-            href="/dashboard/candidate/jobs"
-          />
+        <div className="text-sm text-gray-500">
+          {new Date().toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          })}
         </div>
+      </div>
 
-        {/* RECOMMENDED JOBS */}
-        <div className="bg-white border rounded-2xl p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Recommended Jobs
-            </h2>
-            <Link
-              href="/dashboard/candidate/jobs"
-              className="text-sm text-blue-600 hover:underline"
-            >
-              View all
-            </Link>
-          </div>
+      {/* METRICS */}
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Progress</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard title="Applications" value={stats.applications} icon={<ClipboardDocumentListIcon />} />
+          <MetricCard title="Jobs Available" value={stats.recommended} icon={<BriefcaseIcon />} />
+          <MetricCard title="AI Interviews" value={stats.assigned} icon={<SparklesIcon />} />
+          <MetricCard title="Completed" value={stats.completed} icon={<ArrowTrendingUpIcon />} />
+        </div>
+      </div>
 
-          {recommendedJobs.length === 0 ? (
-            <p className="text-gray-500">
-              🎉 You’ve applied to all available jobs.
-            </p>
-          ) : (
-            <ul className="space-y-3">
-              {recommendedJobs.map((job) => (
-                <li
-                  key={job.id}
-                  className="flex justify-between items-center border rounded-xl p-4 hover:bg-gray-50 transition"
-                >
-                  <div>
-                    <p className="font-medium text-gray-900">{job.title}</p>
-                    <p className="text-sm text-gray-600">
-                      {job.location || "Remote"} ·{" "}
-                      {job.employment_type?.replace("_", " ")}
-                    </p>
+      {/* MAIN GRID */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* LEFT */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* RECOMMENDED JOBS */}
+          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b flex justify-between items-center">
+              <h2 className="font-semibold text-gray-900">Recommended Jobs</h2>
+              <Link href="/dashboard/candidate/jobs" className="text-sm text-blue-600 flex items-center gap-1">
+                View all <ChevronRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {recommendedJobs.length === 0 ? (
+              <p className="p-6 text-gray-500">You have applied to all open jobs 🎉</p>
+            ) : (
+              <div className="divide-y">
+                {recommendedJobs.map((job) => (
+                  <div key={job.id} className="px-6 py-4 flex justify-between items-center hover:bg-gray-50">
+                    <div>
+                      <p className="font-medium text-gray-900">{job.title}</p>
+                      <p className="text-sm text-gray-500">
+                        {job.location || "Remote"} · {job.employment_type?.replace("_", " ")}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/jobs/${job.id}`}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    >
+                      View
+                    </Link>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-                  <Link
-                    href={`/jobs/${job.id}`}
-                    className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                  >
-                    View
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+          {
+            interviews.length > 0 && <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b flex justify-between items-center">
+              <h2 className="font-semibold text-gray-900">AI Interviews</h2>
+              <Link href="/dashboard/candidate/interviews" className="text-sm text-blue-600">
+                View all
+              </Link>
+            </div>
+
+            <div className="divide-y">
+              {interviews.filter(i => i.job_interview).slice(0, 4).map((i) => {
+                const attempt = i.interview_attempt?.[0];
+                return (
+                  <div key={i.id} className="px-6 py-4 flex justify-between items-center hover:bg-gray-50">
+                    <div>
+                      <p className="font-medium text-gray-900">{i.job_posting?.title}</p>
+                      <p className="text-sm text-gray-500">
+                        {attempt ? `Status: ${attempt.status}` : "Not started"}
+                      </p>
+                    </div>
+                    {attempt?.status === "completed" ? (
+                      <Link href={`/dashboard/candidate/interviews/${attempt.id}/feedback`} className="text-green-600">
+                        View Feedback
+                      </Link>
+                    ) : (
+                      <Link
+                        href={`/dashboard/candidate/applications/${i.id}/interview`}
+                        className="px-4 py-2 bg-purple-600 text-white rounded-lg"
+                      >
+                        Start
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          }
         </div>
 
-        {/* QUICK ACTIONS */}
-        <div className="flex gap-4 flex-wrap">
-          <Link
-            href="/dashboard/candidate/jobs"
-            className="px-6 py-3 bg-gray-900 text-white rounded-xl hover:bg-black"
-          >
-            Browse All Jobs
-          </Link>
-          <Link
-            href="/dashboard/candidate/applications"
-            className="px-6 py-3 border border-gray-500 rounded-xl hover:bg-gray-100 text-gray-500"
-          >
-            My Applications
-          </Link>
+        <div className="space-y-6">
+          <div className="bg-white border rounded-xl p-5">
+            <h2 className="font-semibold text-gray-900 mb-4">Quick Links</h2>
+            <QuickLink href="/dashboard/candidate/profile" label="My Profile" icon={<UserIcon className="w-5 h-5" />} />
+            <QuickLink href="/dashboard/candidate/applications" label="Applications" icon={<ClipboardDocumentListIcon className="w-5 h-5" />} />
+            <QuickLink href="/dashboard/candidate/jobs" label="Browse Jobs" icon={<BriefcaseIcon className="w-5 h-5" />} />
+            <QuickLink href="/dashboard/candidate/interviews" label="AI Interviews" icon={<SparklesIcon className="w-5 h-5" />} />
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/* ============================
-   UI HELPERS
-============================ */
+const MetricCard = ({ title, value, icon }) => (
+  <div className="bg-white border rounded-xl p-5">
+    <div className="flex items-center justify-between mb-3">
+      <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">{icon}</div>
+    </div>
+    <p className="text-sm text-gray-600">{title}</p>
+    <p className="text-2xl font-bold text-gray-900">{value}</p>
+  </div>
+);
 
-function StatCard({ label, value, href }) {
-  return (
-    <Link
-      href={href}
-      className="bg-white border rounded-2xl p-6 hover:shadow-sm transition"
-    >
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
-    </Link>
-  );
-}
+const QuickLink = ({ href, label, icon }) => (
+  <Link href={href} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50">
+    <div className="flex items-center gap-3 text-gray-700">
+      {icon}
+      <span className="font-medium">{label}</span>
+    </div>
+    <ChevronRightIcon className="w-4 h-4 text-gray-400" />
+  </Link>
+);

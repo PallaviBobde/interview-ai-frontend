@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabaseClient";
-import Loader from "@/app/components/common/Loader";
+import { supabase } from "../../../lib/supabaseClient";
+import Loader from "../../components/common/Loader";
 
 /* ---------------- PAGE ---------------- */
 
