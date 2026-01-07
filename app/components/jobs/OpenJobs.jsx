@@ -13,6 +13,7 @@ import {
 import Loader from "../../components/common/Loader";
 import JobDetailsModal from "../../components/jobs/JobDetailsModal";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
+import Button from "../ui/Button";
 
 dayjs.extend(relativeTime);
 
@@ -156,7 +157,7 @@ export default function OpenJobsPage() {
 
     if (!error) {
       setAppliedJobs((prev) => new Set([...prev, jobId]));
-      setSelectedJob(null)
+      setSelectedJob(null);
     }
 
     setApplyingId(null);
@@ -194,7 +195,7 @@ export default function OpenJobsPage() {
       </div>
 
       {/* FILTER BAR */}
-      <div className="bg-white border border-gray-200 rounded-xl p-4 grid md:grid-cols-6 gap-4 text-gray-500">
+      <div className="bg-white border border-gray-200 rounded-lg p-4 grid md:grid-cols-6 gap-4 text-gray-500">
         <input
           placeholder="Search role"
           className="border border-gray-200 p-2 rounded-lg"
@@ -274,7 +275,7 @@ export default function OpenJobsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-xl divide-y">
+        <div className="bg-white border border-gray-200 rounded-lg divide-y">
           {visibleJobs.map((job) => {
             const isApplied = appliedJobs.has(job.id);
 
@@ -313,7 +314,7 @@ export default function OpenJobsPage() {
                       <span>
                         {job.experience_min}
                         {job.experience_max
-                          ? `–${job.experience_max}`
+                          ? ` - ${job.experience_max}`
                           : "+"}{" "}
                         yrs
                       </span>
@@ -337,13 +338,12 @@ export default function OpenJobsPage() {
                       Applied
                     </span>
                   ) : (
-                    <button
+                    <Button
                       onClick={() => applyToJob(job.id)}
                       disabled={applyingId === job.id}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                     >
                       {applyingId === job.id ? "Applying..." : "Apply"}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -356,104 +356,10 @@ export default function OpenJobsPage() {
         open={!!selectedJob}
         job={selectedJob}
         onClose={() => setSelectedJob(null)}
-        // onApply={() => applyToJob(selectedJob?.id)}
         onApply={(answers) => applyToJob(selectedJob.id, answers)}
         isApplied={selectedJob && appliedJobs.has(selectedJob.id)}
         applying={applyingId === selectedJob?.id}
-        // viewOnly
       />
     </div>
   );
 }
-
-/* ---------------- JOB CARD ---------------- */
-// const CandidateJobCard = ({ job, isApplied, applying, onApply, onView }) => {
-//   const isClosingSoon =
-//     job.application_deadline &&
-//     dayjs(job.application_deadline).diff(dayjs(), "day") <= 7;
-
-//   return (
-//     <div className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col justify-between hover:shadow-lg transition-all">
-//       <div>
-//         <div className="flex justify-between items-start">
-//           <h3 className="font-semibold text-lg text-gray-900">{job.title}</h3>
-
-//           {job.is_featured && (
-//             <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700 rounded-full">
-//               Featured
-//             </span>
-//           )}
-//         </div>
-
-//         <div className="mt-2 text-sm text-gray-500 flex flex-wrap gap-3">
-//           <span>{job.location || "Remote"}</span>
-//           {job.work_mode && <span className="capitalize">{job.work_mode}</span>}
-//           {job.employment_type && (
-//             <span className="capitalize">
-//               {job.employment_type.replace("_", " ")}
-//             </span>
-//           )}
-//         </div>
-
-//         <div className="flex flex-wrap gap-3 mt-3 text-xs">
-//           {job.experience_min !== null && (
-//             <span className="px-3 py-1 bg-gray-100 rounded-full text-gray-500">
-//               {job.experience_min}
-//               {job.experience_max ? ` - ${job.experience_max}` : "+"} yrs
-//             </span>
-//           )}
-
-//           {job.salary_min && job.salary_max && (
-//             <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full font-medium">
-//               ₹{job.salary_min} – {job.salary_max}
-//               {job.salary_period === "monthly" ? "/mo" : "/yr"}
-//             </span>
-//           )}
-
-//           {/* {job.ai_interview_enabled && (
-//             <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full">
-//               AI Interview
-//             </span>
-//           )} */}
-
-//           {isClosingSoon && (
-//             <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full">
-//               Closes Soon
-//             </span>
-//           )}
-//         </div>
-
-//         <p className="text-sm text-gray-600 mt-4 line-clamp-3">
-//           {job.description}
-//         </p>
-//       </div>
-
-//       <div className="flex justify-between items-center pt-4 mt-6 border-t">
-//         <span className="text-xs text-gray-400">
-//           Posted {dayjs(job.created_at).fromNow()}
-//         </span>
-
-//         {isApplied ? (
-//           <span className="px-4 py-2 text-sm bg-green-100 text-green-700 rounded-lg">
-//             Applied
-//           </span>
-//         ) : (
-//           <button
-//             onClick={onApply}
-//             disabled={applying}
-//             className="px-5 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-//           >
-//             {applying ? "Applying..." : "Apply"}
-//           </button>
-//         )}
-//       </div>
-
-//       <button
-//         onClick={onView}
-//         className="mt-3 text-sm text-blue-600 font-medium hover:underline text-left"
-//       >
-//         View details
-//       </button>
-//     </div>
-//   );
-// };

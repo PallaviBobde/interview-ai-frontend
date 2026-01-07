@@ -10,7 +10,7 @@ function RoleSelector({ role, setRole }) {
         <button
           type="button"
           onClick={() => setRole('candidate')}
-          className={`rounded-xl border p-4 text-left transition ${
+          className={`rounded-lg border p-4 text-left transition ${
             role === 'candidate'
               ? 'border-blue-600 bg-blue-50'
               : 'border-gray-300 hover:border-gray-400'
@@ -26,7 +26,7 @@ function RoleSelector({ role, setRole }) {
         <button
           type="button"
           onClick={() => setRole('recruiter')}
-          className={`rounded-xl border p-4 text-left transition ${
+          className={`rounded-lg border p-4 text-left transition ${
             role === 'recruiter'
               ? 'border-blue-600 bg-blue-50'
               : 'border-gray-300 hover:border-gray-400'

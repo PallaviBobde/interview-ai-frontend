@@ -13,6 +13,7 @@ import {
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 import InterviewFeedbackModal from "../../../components/interview/CandidateFeedbackModal";
+import Button from "../../../components/ui/Button";
 
 const STATUS = {
   not_started: {
@@ -103,7 +104,7 @@ export default function CandidateInterviewsPage() {
           </p>
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-xl p-1">
+        <div className="flex bg-white border border-gray-200 rounded-lg p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -114,7 +115,7 @@ export default function CandidateInterviewsPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-lg p-12 text-center text-gray-500">
           No interviews available yet.
         </div>
       ) : view === "grid" ? (
@@ -129,7 +130,7 @@ export default function CandidateInterviewsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-xl divide-y">
+        <div className="bg-white border border-gray-200 rounded-lg divide-y">
           {rows.map((row) => (
             <InterviewRow key={row.id} row={row} />
           ))}
@@ -187,17 +188,14 @@ const InterviewCard = ({ row, setSelectedAttempt, setFeedbackOpen }) => {
       );
   } else {
     action = (
-      <Link
-        href={`/dashboard/candidate/interviews/${interview.id}`}
-        className="text-blue-600 font-medium"
-      >
+      <Button href={`/dashboard/candidate/interviews/${interview.id}`}>
         Start Interview →
-      </Link>
+      </Button>
     );
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col justify-between">
+    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between">
       <div>
         <h3 className="font-semibold text-gray-900">{row.job_posting.title}</h3>
 

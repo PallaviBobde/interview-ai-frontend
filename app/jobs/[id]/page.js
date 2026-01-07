@@ -111,7 +111,7 @@ export default function JobDetailsPage() {
 
           <button
             onClick={() => router.push( `/auth/login?role=candidate&redirect=/jobs/${job.id}`)}
-            className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition"
+            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
           >
             Apply Now
           </button>

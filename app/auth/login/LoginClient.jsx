@@ -166,7 +166,7 @@ export default function LoginClient() {
 
           <button
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
           >
             {loading ? 'Signing in…' : currentConfig.cta}
           </button>
@@ -177,7 +177,7 @@ export default function LoginClient() {
         <button
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="w-full border py-3 rounded-xl flex items-center justify-center gap-2 text-gray-700"
+          className="w-full border py-3 rounded-lg flex items-center justify-center gap-2 text-gray-700"
         >
           <GoogleIcon />
           Continue with Google

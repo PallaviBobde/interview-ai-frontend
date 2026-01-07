@@ -265,7 +265,7 @@ const Meta = ({ icon, children }) => (
 );
 
 const Highlight = ({ label, children }) => (
-  <div className="py-2 px-4 bg-gray-50 border border-gray-200 rounded-xl">
+  <div className="py-2 px-4 bg-gray-50 border border-gray-200 rounded-lg">
     <p className="text-xs text-gray-500">{label}</p>
     <p className="font-semibold mt-1">{children}</p>
   </div>

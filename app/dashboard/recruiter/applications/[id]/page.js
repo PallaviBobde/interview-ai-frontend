@@ -106,7 +106,7 @@ export default function ApplicationDetailPage() {
           <div className="lg:col-span-2 space-y-6">
 
             {/* Candidate Card */}
-            <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
               <h2 className="font-semibold text-gray-900">Candidate Profile</h2>
 
               <div className="grid grid-cols-2 gap-4 text-sm">
@@ -131,7 +131,7 @@ export default function ApplicationDetailPage() {
             </div>
 
             {/* Timeline */}
-            <div className="bg-white border border-gray-200 rounded-xl p-6">
+            <div className="bg-white border border-gray-200 rounded-lg p-6">
               <h2 className="font-semibold text-gray-900 mb-4">Application Timeline</h2>
 
               <div className="space-y-3 text-sm">
@@ -156,7 +156,7 @@ export default function ApplicationDetailPage() {
           <div className="space-y-6">
 
             {/* ACTIONS */}
-            <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
               <h2 className="font-semibold text-gray-900">Actions</h2>
 
               <button

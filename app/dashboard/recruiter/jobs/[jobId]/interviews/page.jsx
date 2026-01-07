@@ -91,7 +91,7 @@ export default function InterviewPerformancePage() {
         </div>
 
         {/* List */}
-        <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
+        <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
           {attempts.map((a) => (
             <div
               key={a.id}

@@ -18,6 +18,7 @@ import {
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 import { ResumeView } from "../../../components/dashboard/candidate/ResumeView";
+import Button from "../../../components/ui/Button";
 
 const REQUIRED_FIELDS = [
   { key: "about", label: "About" },
@@ -326,20 +327,16 @@ export default function CandidateProfilePage() {
         </div>
         {editMode && (
           <div className="flex gap-2">
-            <button
-              onClick={() => setEditMode(false)}
-              className="px-8 py-2 text-sm border border-gray-200 rounded-md text-gray-500 hover:bg-gray-50"
-            >
+            <Button onClick={() => setEditMode(false)} variant="secondary">
               Cancel
-            </button>
-
-            <button
+            </Button>
+            <Button
               onClick={saveProfile}
               disabled={saving}
-              className="px-8 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              leftIcon={<CheckIcon className="w-4 h-4" />}
             >
-              Save
-            </button>
+              {saving ? "Saving..." : "Save Changes"}
+            </Button>
           </div>
         )}
       </div>
@@ -413,13 +410,13 @@ export default function CandidateProfilePage() {
 
             {/* RIGHT */}
             {!editMode && (
-              <button
+              <Button
                 onClick={() => setEditMode(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-500 rounded-lg text-sm font-medium hover:bg-gray-100 transition"
+                variant="secondary"
+                leftIcon={<PencilSquareIcon className="w-4 h-4" />}
               >
-                <PencilSquareIcon className="w-4 h-4" />
                 Edit profile
-              </button>
+              </Button>
             )}
           </div>
 
@@ -609,13 +606,7 @@ export default function CandidateProfilePage() {
                           className="w-24 border border-gray-200 rounded-lg p-2 text-sm"
                         />
 
-                        <button
-                          type="button"
-                          onClick={addSkill}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm"
-                        >
-                          Add
-                        </button>
+                        <Button onClick={addSkill}>Add</Button>
                       </div>
                     </>
                   ) : (
@@ -961,7 +952,7 @@ export default function CandidateProfilePage() {
               </div>
 
               {/* INFO */}
-              <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5">
+              <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-5">
                 <h3 className="font-semibold text-gray-900 mb-2">
                   Why this matters
                 </h3>
@@ -982,20 +973,16 @@ export default function CandidateProfilePage() {
               </span>
 
               <div className="sticky bottom-0 bg-white px-6 flex justify-end gap-3 z-50">
-                <button
-                  onClick={() => setEditMode(false)}
-                  className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500"
-                >
+                <Button onClick={() => setEditMode(false)} variant="secondary">
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={saveProfile}
                   disabled={saving}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  leftIcon={<CheckIcon className="w-4 h-4" />}
                 >
-                  <CheckIcon className="w-4 h-4" />
                   {saving ? "Saving..." : "Save Changes"}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -1010,7 +997,7 @@ export default function CandidateProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-xl overflow-hidden">
+  <div className="bg-white border rounded-lg overflow-hidden">
     <div className="px-6 py-4 border-b bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
@@ -1168,7 +1155,7 @@ const ExperienceSection = ({
           items.map((item, index) => (
             <div
               key={index}
-              className="border border-gray-200 rounded-xl p-6 relative group"
+              className="border border-gray-200 rounded-lg p-6 relative group"
             >
               {editMode && (
                 <button

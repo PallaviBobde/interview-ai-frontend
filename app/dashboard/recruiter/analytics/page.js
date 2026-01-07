@@ -259,7 +259,7 @@ function SectionHeader({ title }) {
 
 function Metric({ title, value }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all">
+    <div className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md transition-all">
       <div className="flex justify-between items-center">
         <p className="text-sm font-medium text-gray-600">{title}</p>
         <div className="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
@@ -273,7 +273,7 @@ function Metric({ title, value }) {
 
 function Card({ title, subtitle, children }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
       {(title || subtitle) && (
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="font-semibold text-gray-900">{title}</h3>
@@ -303,10 +303,10 @@ function AnalyticsSkeleton() {
       <div className="h-8 w-1/3 bg-gray-200 rounded" />
       <div className="grid grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-24 bg-gray-200 rounded-xl" />
+          <div key={i} className="h-24 bg-gray-200 rounded-lg" />
         ))}
       </div>
-      <div className="h-72 bg-gray-200 rounded-xl" />
+      <div className="h-72 bg-gray-200 rounded-lg" />
     </div>
   );
 }

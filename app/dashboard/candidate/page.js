@@ -134,7 +134,7 @@ export default function CandidateDashboard() {
         {/* LEFT */}
         <div className="lg:col-span-2 space-y-6">
           {/* RECOMMENDED JOBS */}
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b flex justify-between items-center">
               <h2 className="font-semibold text-gray-900">Recommended Jobs</h2>
               <Link href="/dashboard/candidate/jobs" className="text-sm text-blue-600 flex items-center gap-1">
@@ -167,7 +167,7 @@ export default function CandidateDashboard() {
           </div>
 
           {
-            interviews.length > 0 && <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            interviews.length > 0 && <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b flex justify-between items-center">
               <h2 className="font-semibold text-gray-900">AI Interviews</h2>
               <Link href="/dashboard/candidate/interviews" className="text-sm text-blue-600">
@@ -207,7 +207,7 @@ export default function CandidateDashboard() {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white border rounded-xl p-5">
+          <div className="bg-white border rounded-lg p-5">
             <h2 className="font-semibold text-gray-900 mb-4">Quick Links</h2>
             <QuickLink href="/dashboard/candidate/profile" label="My Profile" icon={<UserIcon className="w-5 h-5" />} />
             <QuickLink href="/dashboard/candidate/applications" label="Applications" icon={<ClipboardDocumentListIcon className="w-5 h-5" />} />
@@ -221,7 +221,7 @@ export default function CandidateDashboard() {
 }
 
 const MetricCard = ({ title, value, icon }) => (
-  <div className="bg-white border rounded-xl p-5">
+  <div className="bg-white border rounded-lg p-5">
     <div className="flex items-center justify-between mb-3">
       <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">{icon}</div>
     </div>

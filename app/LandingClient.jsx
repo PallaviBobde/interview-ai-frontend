@@ -94,7 +94,7 @@ export default function LandingClient() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
                 <button
                   onClick={handleSignup}
-                  className={`group px-8 py-4 rounded-xl font-semibold text-lg transition-all transform hover:-translate-y-0.5 ${
+                  className={`group px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:-translate-y-0.5 ${
                     activeRole === "recruiter"
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:shadow-xl hover:shadow-blue-500/25"
                       : "bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-xl hover:shadow-green-500/25"
@@ -106,7 +106,7 @@ export default function LandingClient() {
   
                 <button
                   onClick={handleDemo}
-                  className="px-8 py-4 rounded-xl font-semibold text-lg border-2 border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-all"
+                  className="px-8 py-4 rounded-lg font-semibold text-lg border-2 border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-all"
                 >
                   <PlayCircleIcon className="w-5 h-5 inline mr-2" />
                   {activeRole === "recruiter"
@@ -489,14 +489,14 @@ export default function LandingClient() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button
                     onClick={handleSignup}
-                    className={`px-8 py-4 bg-white ${activeRole === "recruiter" ? "text-blue-600" : "text-green-600"} font-semibold rounded-xl hover:bg-gray-100 transition-all transform hover:-translate-y-0.5 shadow-lg`}
+                    className={`px-8 py-4 bg-white ${activeRole === "recruiter" ? "text-blue-600" : "text-green-600"} font-semibold rounded-lg hover:bg-gray-100 transition-all transform hover:-translate-y-0.5 shadow-lg`}
                   >
                     Start Free Trial
                   </button>
   
                   <button
                     onClick={handleDemo}
-                    className="px-8 py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-xl hover:bg-white/10 transition-all"
+                    className="px-8 py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
                   >
                     {activeRole === "recruiter"
                       ? "Schedule Demo"
@@ -574,7 +574,7 @@ function FeatureCard({ icon: Icon, title, description, color }) {
   return (
     <div className="group bg-white p-8 rounded-2xl border border-gray-200 hover:border-gray-300 transition-all duration-300 hover:shadow-lg">
       <div
-        className={`inline-flex h-14 w-14 rounded-xl items-center justify-center mb-6 ${
+        className={`inline-flex h-14 w-14 rounded-lg items-center justify-center mb-6 ${
           color === "blue"
             ? "bg-blue-50 text-blue-600 group-hover:bg-blue-100"
             : "bg-green-50 text-green-600 group-hover:bg-green-100"
@@ -607,7 +607,7 @@ function StepCard({
         {number}
       </div>
       <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm relative">
-        <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mb-6">
+        <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mb-6">
           <Icon className="h-6 w-6 text-blue-600" />
         </div>
         <h3 className="text-xl font-semibold mb-4 text-gray-800">{title}</h3>

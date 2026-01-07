@@ -122,7 +122,7 @@ export default function RecruiterJobsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-center">
+      <div className="bg-white border border-gray-200 rounded-lg p-4 flex justify-between items-center">
         <div className="flex gap-2">
           {["all", "open", "draft", "closed"].map((s) => (
             <button
@@ -167,7 +167,7 @@ export default function RecruiterJobsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-200">
+        <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-200">
           {filteredJobs.map((job) => (
             <div key={job.id} className="p-4 flex justify-between items-center">
               <div>
@@ -218,7 +218,7 @@ export default function RecruiterJobsPage() {
 /* ---------- UI ---------- */
 
 const Stat = ({ label, value }) => (
-  <div className="bg-white border border-gray-200 rounded-xl p-4">
+  <div className="bg-white border border-gray-200 rounded-lg p-4">
     <p className="text-sm text-gray-500">{label}</p>
     <p className="text-2xl font-bold">{value}</p>
   </div>

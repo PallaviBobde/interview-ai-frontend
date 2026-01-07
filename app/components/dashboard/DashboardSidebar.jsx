@@ -71,7 +71,7 @@ export default function DashboardSidebar() {
       {/* Brand */}
       <div className="h-16 flex items-center px-6 border-b shrink-0">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-pink-500 flex items-center justify-center text-white font-bold shadow">
+          <div className="h-10 w-10 rounded-lg bg-pink-500 flex items-center justify-center text-white font-bold shadow">
             AI
           </div>
           <div>
@@ -132,7 +132,7 @@ function NavSection({ title, items, theme, isActive }) {
             <Link
               key={item.name}
               href={item.href}
-              className={`group relative flex items-center gap-3 rounded-xl px-4 py-2 text-sm font-medium transition
+              className={`group relative flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium transition
                 ${
                   active
                     ? `${theme.activeBg} ${theme.activeText}`

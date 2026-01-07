@@ -77,7 +77,7 @@ export default function JobInterviewPage() {
 
         {/* Configured State */}
         {interview && (
-          <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
             <div className="flex items-center gap-3">
               <SparklesIcon className="w-6 h-6 text-purple-600" />
               <h2 className="text-lg font-semibold text-gray-900">
@@ -107,7 +107,7 @@ export default function JobInterviewPage() {
 
         {/* Create Form */}
         {!interview && (
-          <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-6">
             <h2 className="text-lg font-semibold text-gray-900">
               Create AI Interview
             </h2>

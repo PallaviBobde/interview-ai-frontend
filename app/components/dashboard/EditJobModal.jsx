@@ -311,7 +311,7 @@ export default function EditJobModal({ job, onClose, onSave }) {
               {screeningQuestions.map((q, i) => (
                 <div
                   key={i}
-                  className="p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2"
+                  className="p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-2"
                 >
                   <Input
                     value={q.question}
@@ -386,14 +386,14 @@ export default function EditJobModal({ job, onClose, onSave }) {
         <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-white">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-gray-200 rounded-xl"
+            className="px-4 py-2 border border-gray-200 rounded-lg"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={loading}
-            className="px-6 py-2 bg-blue-600 text-white rounded-xl disabled:opacity-60"
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-60"
           >
             {loading ? "Saving..." : "Save Changes"}
           </button>

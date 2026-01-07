@@ -188,7 +188,7 @@ You will be responsible for building scalable, modern applications and working w
           </div>
           {/* <button
             onClick={() => setShowAI(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl transition-all duration-200"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg transition-all duration-200"
           >
             <SparklesIcon className="w-5 h-5" />
             AI Generate
@@ -296,7 +296,7 @@ You will be responsible for building scalable, modern applications and working w
           </div>
 
           {/* Salary */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
             <div className="space-y-1">
               <label className="text-xs text-gray-700">Min</label>
               <input
@@ -385,7 +385,7 @@ You will be responsible for building scalable, modern applications and working w
             {screeningQuestions.map((question, index) => (
               <div
                 key={index}
-                className="flex gap-3 items-start p-4 bg-gray-50 rounded-xl group"
+                className="flex gap-3 items-start p-4 bg-gray-50 rounded-lg group"
               >
                 <div className="flex-1 space-y-2">
                   <input
@@ -440,7 +440,7 @@ You will be responsible for building scalable, modern applications and working w
             </h3>
             <div className="grid grid-cols-1  gap-6">
               <div className="flex flex-wrap gap-6 text-sm">
-                <label className="flex items-center gap-2 p-3 bg-white rounded-xl">
+                <label className="flex items-center gap-2 p-3 bg-white rounded-lg">
                   <input
                     type="checkbox"
                     name="ai_interview_enabled"
@@ -449,7 +449,7 @@ You will be responsible for building scalable, modern applications and working w
                   />
                   AI Interview
                 </label>
-                <label className="flex items-center gap-2 p-3 bg-white rounded-xl">
+                <label className="flex items-center gap-2 p-3 bg-white rounded-lg">
                   <input
                     type="checkbox"
                     name="auto_reject_enabled"
@@ -458,7 +458,7 @@ You will be responsible for building scalable, modern applications and working w
                   />
                   Auto Reject
                 </label>
-                <label className="flex items-center gap-2 p-3 bg-white rounded-xl">
+                <label className="flex items-center gap-2 p-3 bg-white rounded-lg">
                   <input
                     type="checkbox"
                     name="is_featured"
@@ -483,14 +483,14 @@ You will be responsible for building scalable, modern applications and working w
                   name="application_deadline"
                   value={form.application_deadline || ""}
                   onChange={handleChange}
-                  className="w-full bg-white border border-gray-200 p-4 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-white border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
           </div>
 
           {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-red-700">{error}</p>
             </div>
           )}
@@ -499,14 +499,14 @@ You will be responsible for building scalable, modern applications and working w
             <button
               onClick={() => submitJob("draft")}
               disabled={loading}
-              className="px-8 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 font-medium transition-colors flex-1 sm:flex-none"
+              className="px-8 py-3 border border-gray-200 bg-white rounded-lg hover:bg-gray-50 font-medium transition-colors flex-1 sm:flex-none"
             >
               {loading ? "Saving..." : "Save Draft"}
             </button>
             <button
               onClick={() => submitJob("open")}
               disabled={loading}
-              className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-xl font-semibold transition-all flex-1 sm:flex-none"
+              className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-lg font-semibold transition-all flex-1 sm:flex-none"
             >
               {loading ? "Publishing..." : "Publish Job"}
             </button>
@@ -587,7 +587,7 @@ You will be responsible for building scalable, modern applications and working w
               </p>
 
               {screeningQuestions.length > 0 && (
-                <div className="mt-4 p-4 bg-white rounded-xl border">
+                <div className="mt-4 p-4 bg-white rounded-lg border">
                   <h4 className="font-semibold text-sm mb-2 text-gray-800">
                     📋 Screening Questions ({screeningQuestions.length})
                   </h4>
@@ -625,7 +625,7 @@ You will be responsible for building scalable, modern applications and working w
               </h3>
               <button
                 onClick={() => setShowAI(false)}
-                className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <XMarkIcon className="w-6 h-6" />
               </button>
@@ -636,7 +636,7 @@ You will be responsible for building scalable, modern applications and working w
                 placeholder="Job Role (e.g. Fullstack Developer)"
                 value={aiForm.role}
                 onChange={(e) => setAiForm({ ...aiForm, role: e.target.value })}
-                className="w-full border border-gray-200 p-4 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
               <input
                 placeholder="Company Type (e.g. SaaS startup, Fintech)"
@@ -644,7 +644,7 @@ You will be responsible for building scalable, modern applications and working w
                 onChange={(e) =>
                   setAiForm({ ...aiForm, company: e.target.value })
                 }
-                className="w-full border border-gray-200 p-4 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
               <input
                 placeholder="Key Skills (e.g. React, Node.js, PostgreSQL)"
@@ -652,7 +652,7 @@ You will be responsible for building scalable, modern applications and working w
                 onChange={(e) =>
                   setAiForm({ ...aiForm, skills: e.target.value })
                 }
-                className="w-full border border-gray-200 p-4 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
               <input
                 placeholder="Experience (e.g. 3-5 years)"
@@ -660,14 +660,14 @@ You will be responsible for building scalable, modern applications and working w
                 onChange={(e) =>
                   setAiForm({ ...aiForm, experience: e.target.value })
                 }
-                className="w-full border border-gray-200 p-4 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
             </div>
 
             <button
               onClick={generateJob}
               disabled={aiLoading || !aiForm.role || !aiForm.company}
-              className="w-full mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
+              className="w-full mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-lg font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
             >
               {aiLoading ? (
                 <>

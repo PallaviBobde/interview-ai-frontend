@@ -138,7 +138,7 @@ export default function RecruiterDashboard() {
         </div>
 
         {/* QUICK ACTIONS */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-xl p-5">
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="font-semibold text-gray-900 mb-1">Ready to hire?</h2>
@@ -210,7 +210,7 @@ export default function RecruiterDashboard() {
         {/* JOBS SECTION */}
         <div className="lg:col-span-2 space-y-6">
           {/* ACTIVE JOBS */}
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
               <div>
                 <h2 className="font-semibold text-gray-900">Active Job Postings</h2>
@@ -274,7 +274,7 @@ export default function RecruiterDashboard() {
           </div>
 
           {/* RECENT APPLICATIONS */}
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
               <div>
                 <h2 className="font-semibold text-gray-900">Recent Applications</h2>
@@ -318,7 +318,7 @@ export default function RecruiterDashboard() {
         {/* SIDEBAR - QUICK LINKS & AI INTERVIEWS */}
         <div className="space-y-6">
           {/* QUICK LINKS */}
-          <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <div className="bg-white border border-gray-200 rounded-lg p-5">
             <h2 className="font-semibold text-gray-900 mb-4">Quick Links</h2>
             <div className="space-y-3">
               <QuickLink
@@ -358,7 +358,7 @@ export default function RecruiterDashboard() {
           </div>
 
           {/* AI INTERVIEW STATUS */}
-          <div className="bg-gradient-to-b from-indigo-50 to-white border border-indigo-100 rounded-xl p-5">
+          <div className="bg-gradient-to-b from-indigo-50 to-white border border-indigo-100 rounded-lg p-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-indigo-100 rounded-lg">
                 <SparklesIcon className="w-6 h-6 text-indigo-600" />
@@ -421,7 +421,7 @@ const MetricCard = ({ title, value, description, icon, color, trend }) => {
   const colors = colorMap[color] || colorMap.blue;
 
   return (
-    <div className={`bg-white border ${colors.border} rounded-xl p-5 hover:shadow-sm transition-shadow`}>
+    <div className={`bg-white border ${colors.border} rounded-lg p-5 hover:shadow-sm transition-shadow`}>
       <div className="flex items-start justify-between mb-3">
         <div className={`p-2.5 rounded-lg ${colors.bg} ${colors.text}`}>
           {icon}

@@ -218,7 +218,7 @@ export default function CandidateApplicationsPage() {
                     </button>
 
                     {expandedAppId === app.id && (
-                      <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-2 space-y-2">
+                      <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-2 space-y-2">
                         {app.screening_answers.map((item, index) => (
                           <div
                             key={index}

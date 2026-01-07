@@ -113,11 +113,11 @@ export default function RecruiterInterviewsPage() {
             placeholder="Search jobs…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-xl p-1">
+        <div className="flex bg-white border border-gray-200 rounded-lg p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -128,7 +128,7 @@ export default function RecruiterInterviewsPage() {
       </div>
 
       {/* <div className="flex justify-end">
-        <div className="flex bg-white border border-gray-200 rounded-xl p-1">
+        <div className="flex bg-white border border-gray-200 rounded-lg p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -285,7 +285,7 @@ const InterviewTable = ({ title, jobs }) => {
     <section>
       <h2 className="text-lg font-semibold mb-4">{title}</h2>
 
-      <div className="overflow-x-auto bg-white border border-gray-200 rounded-xl">
+      <div className="overflow-x-auto bg-white border border-gray-200 rounded-lg">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-gray-600">
             <tr>

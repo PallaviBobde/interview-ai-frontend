@@ -50,7 +50,7 @@ export default function InterviewFeedbackModal({
       ) : (
         <div className="space-y-6 max-w-2xl">
           {/* Score */}
-          {/* <div className="flex justify-between items-center bg-gray-50 p-4 rounded-xl border">
+          {/* <div className="flex justify-between items-center bg-gray-50 p-4 rounded-lg border">
             <div>
               <p className="text-sm text-gray-500">Overall Score</p>
               <p className="text-3xl font-bold text-gray-900">

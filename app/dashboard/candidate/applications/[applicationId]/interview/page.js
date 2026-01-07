@@ -59,7 +59,7 @@ export default function StartInterview() {
 
   if (!jobInterview)
     return (
-      <div className="max-w-xl mx-auto bg-white p-8 rounded-xl border text-center text-gray-500">
+      <div className="max-w-xl mx-auto bg-white p-8 rounded-lg border text-center text-gray-500">
         No interview assigned for this job yet.
       </div>
     );
@@ -108,7 +108,7 @@ export default function StartInterview() {
 
           {/* Instructions */}
           {jobInterview.instructions && (
-            <div className="bg-gray-50 border rounded-xl p-6 flex gap-4">
+            <div className="bg-gray-50 border rounded-lg p-6 flex gap-4">
               <InformationCircleIcon className="w-6 h-6 text-blue-600 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold text-gray-900 mb-1">
@@ -130,7 +130,7 @@ export default function StartInterview() {
 
             <button
               onClick={startInterview}
-              className="flex items-center gap-2 px-7 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 shadow-sm"
+              className="flex items-center gap-2 px-7 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 shadow-sm"
             >
               <MicrophoneIcon className="w-5 h-5" />
               Start Interview
@@ -144,7 +144,7 @@ export default function StartInterview() {
 
 function Info({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center gap-4 bg-gray-50 p-5 rounded-xl border">
+    <div className="flex items-center gap-4 bg-gray-50 p-5 rounded-lg border">
       <Icon className="w-6 h-6 text-gray-600" />
       <div>
         <p className="text-sm text-gray-500">{label}</p>

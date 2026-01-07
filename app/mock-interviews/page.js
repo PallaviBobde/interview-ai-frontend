@@ -167,7 +167,7 @@ export default function MockInterviewPage() {
       <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center mb-4">
-            <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mr-4">
+            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mr-4">
               <AcademicCapIcon className="w-6 h-6" />
             </div>
             <div>
@@ -179,7 +179,7 @@ export default function MockInterviewPage() {
           </div>
           
           {/* Value Proposition */}
-          <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 max-w-3xl mt-6">
+          <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 max-w-3xl mt-6">
             <p className="text-lg font-semibold mb-2">Interview preparation without pressure.</p>
             <p className="text-blue-100">
               Practice as many times as you want and learn exactly how to improve. No recruiters watching. No judgment.
@@ -234,7 +234,7 @@ export default function MockInterviewPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left Column - Interview Configuration */}
             <div className="lg:col-span-2">
-              <div className="bg-white rounded-xl border border-gray-200 p-8 mb-8">
+              <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">Choose Your Practice Mode</h2>
                 <p className="text-gray-600 mb-6">Customize your mock interview based on your target role and skills</p>
 
@@ -313,7 +313,7 @@ export default function MockInterviewPage() {
                   <button
                     onClick={handleStartMockInterview}
                     disabled={!selectedRole}
-                    className={`flex-1 py-4 rounded-xl font-bold transition flex items-center justify-center ${
+                    className={`flex-1 py-4 rounded-lg font-bold transition flex items-center justify-center ${
                       selectedRole
                         ? 'bg-blue-600 hover:bg-blue-700 text-white'
                         : 'bg-gray-100 text-gray-400 cursor-not-allowed'
@@ -324,7 +324,7 @@ export default function MockInterviewPage() {
                   </button>
                   <button
                     onClick={handleViewStudyMaterials}
-                    className="flex-1 py-4 rounded-xl font-bold border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition flex items-center justify-center"
+                    className="flex-1 py-4 rounded-lg font-bold border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition flex items-center justify-center"
                   >
                     <BookOpenIcon className="w-5 h-5 mr-2" />
                     View Study Materials
@@ -333,7 +333,7 @@ export default function MockInterviewPage() {
               </div>
 
               {/* What You Get Section */}
-              <div className="bg-white rounded-xl border border-gray-200 p-8">
+              <div className="bg-white rounded-lg border border-gray-200 p-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">What You Get From Mock Interviews</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BenefitCard
@@ -363,7 +363,7 @@ export default function MockInterviewPage() {
             {/* Right Column - Learning Flow & Stats */}
             <div className="space-y-8">
               {/* Suggested Learning Flow */}
-              <div className="bg-white rounded-xl border border-gray-200 p-6">
+              <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="font-bold text-gray-900 mb-4 flex items-center">
                   <SparklesIcon className="w-5 h-5 mr-2" />
                   Recommended Learning Flow
@@ -379,7 +379,7 @@ export default function MockInterviewPage() {
 
               {/* Performance Tracking */}
               {user && (
-                <div className="bg-white rounded-xl border border-gray-200 p-6">
+                <div className="bg-white rounded-lg border border-gray-200 p-6">
                   <h3 className="font-bold text-gray-900 mb-4 flex items-center">
                     <ChartBarIcon className="w-5 h-5 mr-2" />
                     Your Progress
@@ -415,7 +415,7 @@ export default function MockInterviewPage() {
               )}
 
               {/* Quick Tip */}
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-6">
+              <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
                 <div className="flex items-start">
                   <LightBulbIcon className="w-6 h-6 text-green-600 mr-3 flex-shrink-0" />
                   <div>
@@ -430,7 +430,7 @@ export default function MockInterviewPage() {
           </div>
         ) : activeTab === 'study' ? (
           <div>
-            <div className="bg-white rounded-xl border border-gray-200 p-8 mb-8">
+            <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
               <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">Prepare Before You Practice</h2>
@@ -479,7 +479,7 @@ export default function MockInterviewPage() {
             </div>
 
             {/* Study Resources List */}
-            <div className="bg-white rounded-xl border border-gray-200 p-8">
+            <div className="bg-white rounded-lg border border-gray-200 p-8">
               <h3 className="text-xl font-semibold text-gray-900 mb-6">Study Resources Include:</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <ResourceItem
@@ -510,24 +510,24 @@ export default function MockInterviewPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-gray-200 p-8">
+          <div className="bg-white rounded-lg border border-gray-200 p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Your Progress & Improvement</h2>
             
             {/* Stats Overview */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-              <div className="bg-blue-50 rounded-xl p-6">
+              <div className="bg-blue-50 rounded-lg p-6">
                 <p className="text-sm text-blue-600 font-medium mb-2">Interviews Completed</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.completedInterviews}</p>
               </div>
-              <div className="bg-green-50 rounded-xl p-6">
+              <div className="bg-green-50 rounded-lg p-6">
                 <p className="text-sm text-green-600 font-medium mb-2">Average Score</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.averageScore}%</p>
               </div>
-              <div className="bg-purple-50 rounded-xl p-6">
+              <div className="bg-purple-50 rounded-lg p-6">
                 <p className="text-sm text-purple-600 font-medium mb-2">Improvement</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.improvement}</p>
               </div>
-              <div className="bg-orange-50 rounded-xl p-6">
+              <div className="bg-orange-50 rounded-lg p-6">
                 <p className="text-sm text-orange-600 font-medium mb-2">Hours Practiced</p>
                 <p className="text-3xl font-bold text-gray-900">8.5</p>
               </div>
@@ -536,7 +536,7 @@ export default function MockInterviewPage() {
             {/* Improvement Timeline */}
             <div className="mb-8">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Improvement Over Time</h3>
-              <div className="bg-gray-50 rounded-xl p-6">
+              <div className="bg-gray-50 rounded-lg p-6">
                 <div className="flex items-center justify-center h-64">
                   <div className="text-center">
                     <ChartBarIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
@@ -547,7 +547,7 @@ export default function MockInterviewPage() {
             </div>
 
             {/* Recommendation */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
               <div className="flex items-center">
                 <ArrowPathIcon className="w-6 h-6 text-blue-600 mr-3 flex-shrink-0" />
                 <div>
@@ -562,7 +562,7 @@ export default function MockInterviewPage() {
         )}
 
         {/* FAQ Section */}
-        <div className="mt-12 bg-white rounded-xl border border-gray-200 p-8">
+        <div className="mt-12 bg-white rounded-lg border border-gray-200 p-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h2>
           <div className="space-y-6">
             <FAQ
@@ -671,7 +671,7 @@ function StudyCard({ item, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="bg-white border border-gray-200 rounded-xl p-6 text-left hover:border-blue-300 hover:shadow-md transition-all group"
+      className="bg-white border border-gray-200 rounded-lg p-6 text-left hover:border-blue-300 hover:shadow-md transition-all group"
     >
       <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 text-blue-600">
         {item.icon}

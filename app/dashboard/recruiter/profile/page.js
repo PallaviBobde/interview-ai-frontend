@@ -500,7 +500,7 @@ export default function RecruiterProfilePage() {
           )}
 
           {/* INFO */}
-          <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5">
+          <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-5">
             <h3 className="font-semibold text-gray-900 mb-2">
               Why this matters
             </h3>
@@ -540,7 +540,7 @@ export default function RecruiterProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-xl overflow-hidden">
+  <div className="bg-white border rounded-lg overflow-hidden">
     <div className="px-6 py-4 border-b bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
