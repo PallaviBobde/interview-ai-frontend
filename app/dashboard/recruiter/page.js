@@ -453,9 +453,10 @@ const JobItem = ({ job }) => {
       <div className="flex justify-between items-start">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-medium text-gray-900 truncate group-hover:text-blue-600">
+            <Link
+      href={`/dashboard/recruiter/jobs/${job.id}`} className="font-medium text-gray-900 truncate group-hover:text-blue-600">
               {job.title}
-            </h3>
+            </Link>
             {/* <StatusBadge status={job.status} /> */}
           </div>
           <div className="flex items-center gap-4 text-sm text-gray-500">

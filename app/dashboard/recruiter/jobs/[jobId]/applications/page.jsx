@@ -4,22 +4,21 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../../../../../lib/supabaseClient";
-import {
-  MagnifyingGlassIcon,
-  ChevronRightIcon,
-} from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import Loader from "../../../../../components/common/Loader";
 
+/* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
   const map = {
-    applied: "bg-blue-100 text-blue-800 border border-blue-200",
-    shortlisted: "bg-green-100 text-green-800 border border-green-200",
-    rejected: "bg-red-100 text-red-800 border border-red-200",
+    applied: "bg-blue-100 text-blue-800",
+    shortlisted: "bg-yellow-100 text-yellow-800",
+    rejected: "bg-red-100 text-red-800",
+    hired: "bg-green-100 text-green-800",
   };
 
   return (
     <span
-      className={`px-2.5 py-1 text-xs font-medium rounded-full ${map[status]}`}
+      className={`px-3 py-1 text-xs font-semibold rounded-full ${map[status]}`}
     >
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
@@ -27,18 +26,22 @@ const StatusBadge = ({ status }) => {
 };
 
 export default function JobApplicationsPage() {
-  const { jobId:id } = useParams();
+  const { jobId: id } = useParams();
+
   const [job, setJob] = useState(null);
   const [applications, setApplications] = useState([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
 
+  /* ---------------- LOAD DATA ---------------- */
   useEffect(() => {
     const load = async () => {
+      setLoading(true);
+
       const { data: jobData } = await supabase
         .from("job_posting")
-        .select("id, title")
+        .select("id, title, screening_questions")
         .eq("id", id)
         .single();
 
@@ -49,6 +52,7 @@ export default function JobApplicationsPage() {
           id,
           application_status,
           applied_at,
+          screening_answers,
           candidate_profile (
             first_name,
             last_name,
@@ -67,6 +71,7 @@ export default function JobApplicationsPage() {
     load();
   }, [id]);
 
+  /* ---------------- FILTER ---------------- */
   const filtered = applications.filter((a) => {
     const name = `${a.candidate_profile?.first_name || ""} ${
       a.candidate_profile?.last_name || ""
@@ -78,84 +83,205 @@ export default function JobApplicationsPage() {
     );
   });
 
+  /* ---------------- UPDATE STATUS ---------------- */
+  const updateApplicationStatus = async (applicationId, newStatus) => {
+    setApplications((prev) =>
+      prev.map((app) =>
+        app.id === applicationId
+          ? { ...app, application_status: newStatus }
+          : app
+      )
+    );
+
+    const { error } = await supabase
+      .from("job_application")
+      .update({
+        application_status: newStatus,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", applicationId);
+
+    if (error) {
+      console.error("Failed to update status:", error);
+    }
+  };
+
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading job applications..." />;
+    return (
+      <Loader
+        fullScreen
+        role="recruiter"
+        text="Loading job applications..."
+      />
+    );
   }
 
+  const questions = job?.screening_questions || [];
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-8">
+    <div className="min-h-screen bg-gray-50 text-gray-500">
+      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
 
         {/* HEADER */}
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            {job?.title}
-          </h1>
-          <p className="text-gray-600">
-            {applications.length} total applicants
-          </p>
-        </div>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {job?.title}
+            </h1>
+            <p className="text-sm text-gray-600">
+              {applications.length} total candidates
+            </p>
+          </div>
 
-        {/* TOOLBAR */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative w-full md:w-72">
             <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
             <input
-              placeholder="Search candidates..."
+              placeholder="Search candidate..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
-
-          <div className="flex gap-3">
-            {["all", "applied", "shortlisted", "rejected"].map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatus(s)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium ${
-                  status === s
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-gray-600 hover:bg-gray-100"
-                }`}
-              >
-                {s.charAt(0).toUpperCase() + s.slice(1)}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* LIST */}
-        <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
-          {filtered.map((app) => (
-            <Link
-              key={app.id}
-              href={`/dashboard/recruiter/applications/${app.id}`}
-              className="flex justify-between items-center px-6 py-4 hover:bg-gray-50 transition"
+        {/* STATUS FILTER */}
+        <div className="flex gap-6 border-b border-gray-200">
+          {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
+            <button
+              key={s}
+              onClick={() => setStatus(s)}
+              className={`pb-3 text-sm font-medium border-b-2 ${
+                status === s
+                  ? "border-blue-600 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
             >
-              <div>
-                <p className="font-medium text-gray-900">
-                  {app.candidate_profile?.first_name}{" "}
-                  {app.candidate_profile?.last_name}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {app.candidate_profile?.experience_years || "—"} yrs experience
-                </p>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <StatusBadge status={app.application_status} />
-                <span className="text-sm text-gray-400">
-                  {new Date(app.applied_at).toLocaleDateString()}
-                </span>
-                <ChevronRightIcon className="w-5 h-5 text-gray-300" />
-              </div>
-            </Link>
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </button>
           ))}
+        </div>
+
+        {/* TABLE */}
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-separate border-spacing-0">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="px-4 py-3 text-left">Candidate</th>
+                  <th className="px-4 py-3 border-l border-gray-200">Experience</th>
+                  <th className="px-4 py-3 border-l border-gray-200">Status</th>
+
+                  {questions.map((_, i) => (
+                    <th
+                      key={i}
+                      className="px-4 py-3 border-l border-gray-200"
+                    >
+                      Q{i + 1}
+                    </th>
+                  ))}
+
+                  <th className="px-4 py-3 border-l border-gray-200">
+                    Applied
+                  </th>
+                  <th className="px-4 py-3 border-l border-gray-200 text-center">
+                    Shortlist
+                  </th>
+                  <th className="px-4 py-3 border-l border-gray-200 text-center">
+                    Reject
+                  </th>
+                  <th className="px-4 py-3 border-l border-gray-200 text-center">
+                    Hire
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y">
+                {filtered.map((app) => (
+                  <tr key={app.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-4 font-medium">
+                      <Link
+                        href={`/dashboard/recruiter/applications/${app.id}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        {app.candidate_profile?.first_name}{" "}
+                        {app.candidate_profile?.last_name}
+                      </Link>
+                    </td>
+
+                    <td className="px-4 py-4 border-l border-gray-200">
+                      {app.candidate_profile?.experience_years ?? "—"} yrs
+                    </td>
+
+                    <td className="px-4 py-4 border-l border-gray-200">
+                      <StatusBadge status={app.application_status} />
+                    </td>
+
+                    {questions.map((q, idx) => {
+                      const answer = app.screening_answers?.find(
+                        (a) => a.question === q.question
+                      )?.answer;
+
+                      return (
+                        <td
+                          key={idx}
+                          className="px-4 py-4 border-l border-gray-200"
+                        >
+                          {answer || "—"}
+                        </td>
+                      );
+                    })}
+
+                    <td className="px-4 py-4 border-l border-gray-200">
+                      {new Date(app.applied_at).toLocaleDateString()}
+                    </td>
+
+                    <td className="px-4 py-4 border-l border-gray-200 text-center">
+                      <input
+                        type="checkbox"
+                        checked={app.application_status === "shortlisted"}
+                        disabled={app.application_status !== "applied"}
+                        onChange={() =>
+                          updateApplicationStatus(app.id, "shortlisted")
+                        }
+                        className="h-4 w-4 accent-yellow-500"
+                      />
+                    </td>
+
+                    <td className="px-4 py-4 border-l border-gray-200 text-center">
+                      <input
+                        type="checkbox"
+                        checked={app.application_status === "rejected"}
+                        disabled={
+                          app.application_status === "rejected" ||
+                          app.application_status === "hired"
+                        }
+                        onChange={() =>
+                          updateApplicationStatus(app.id, "rejected")
+                        }
+                        className="h-4 w-4 accent-red-600"
+                      />
+                    </td>
+
+                    <td className="px-4 py-4 border-l border-gray-200 text-center">
+                      <input
+                        type="checkbox"
+                        checked={app.application_status === "hired"}
+                        disabled={app.application_status !== "shortlisted"}
+                        onChange={() =>
+                          updateApplicationStatus(app.id, "hired")
+                        }
+                        className="h-4 w-4 accent-green-600"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           {filtered.length === 0 && (
             <div className="p-12 text-center text-gray-500">
-              No matching candidates.
+              No applications found.
             </div>
           )}
         </div>

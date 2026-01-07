@@ -31,10 +31,10 @@ export default function Modal({ open, onClose, title, children }) {
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-2xl mx-4 bg-white rounded-2xl shadow-xl animate-scaleIn">
+      <div className="relative w-full max-w-3xl mx-4 bg-white rounded-2xl shadow-xl animate-scaleIn">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b text-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+        <div className="flex items-center justify-between px-4 py-2 border-b text-gray-200">
+          <h2 className="text-xs text-gray-400">
             {title}
           </h2>
           <button
@@ -46,7 +46,7 @@ export default function Modal({ open, onClose, title, children }) {
         </div>
 
         {/* Content */}
-        <div className="px-6 py-5 max-h-[70vh] overflow-y-auto">
+        <div className="p-4 max-h-[70vh] overflow-y-auto">
           {children}
         </div>
       </div>

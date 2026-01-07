@@ -22,7 +22,7 @@ const NAV_CONFIG = {
       // { name: "Applications", href: "/candidate/applications" },
     ],
     loggedOut: [
-      // { name: "Jobs", href: "/jobs" },
+      { name: "Jobs", href: "/jobs" },
       // { name: "Mock Interviews", href: "/mock-interviews" },
     ],
     ctas: [
@@ -37,13 +37,14 @@ const NAV_CONFIG = {
 
   recruiter: {
     loggedIn: [
-      // { name: "Dashboard", href: "/dashboard/recruiter" },
+      { name: "Dashboard", href: "/dashboard/recruiter" },
       // { name: "Create Job", href: "/dashboard/recruiter/jobs/new" },
-      // { name: "Jobs", href: "/recruiter/jobs" },
+      { name: "Jobs", href: "/dashboard/recruiter/jobs" },
       // { name: "Candidates", href: "/recruiter/candidates" },
       // { name: "AI Interviews", href: "/recruiter/interviews" },
     ],
     loggedOut: [
+      { name: "Open Jobs", href: "/jobs" },
       // { name: "Features", href: "#features" },
       // { name: "Pricing", href: "/pricing" },
       // { name: "How It Works", href: "#how-it-works" },

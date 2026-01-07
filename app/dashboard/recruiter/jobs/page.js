@@ -15,7 +15,8 @@ import {
   XCircleIcon,
 } from "@heroicons/react/24/outline";
 import EditJobModal from "../../../components/dashboard/EditJobModal";
-import ViewJobModal from "../../../components/dashboard/ViewJobModal";
+import JobDetailsModal from "../../../components/jobs/JobDetailsModal";
+import RecruiterJobCard from "../../../components/jobs/RecruiterJobCard";
 
 /* ---------- Status UI ---------- */
 
@@ -45,7 +46,6 @@ export default function RecruiterJobsPage() {
   const [editingJob, setEditingJob] = useState(null);
   const [viewJob, setViewJob] = useState(null);
   const [interviewsByJob, setInterviewsByJob] = useState({});
-  const [loading, setLoading] = useState(true);
 
   /* ---------- Load Jobs ---------- */
   useEffect(() => {
@@ -72,8 +72,6 @@ export default function RecruiterJobsPage() {
         interviews?.forEach((i) => (map[i.job_posting_id] = i.id));
         setInterviewsByJob(map);
       }
-
-      setLoading(false);
     };
 
     load();
@@ -94,8 +92,8 @@ export default function RecruiterJobsPage() {
     return jobs.filter((j) => j.status === filter);
   }, [jobs, filter]);
 
-  const saveJob = async (updated) => {
-    await supabase.from("job_posting").update(updated).eq("id", updated.id);
+  const saveJob = async (updated, jobId) => {
+    await supabase.from("job_posting").update(updated).eq("id", jobId);
     setJobs(jobs.map((j) => (j.id === updated.id ? updated : j)));
   };
 
@@ -159,7 +157,7 @@ export default function RecruiterJobsPage() {
       {view === "grid" ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredJobs.map((job) => (
-            <JobCard
+            <RecruiterJobCard
               key={job.id}
               job={job}
               interviewId={interviewsByJob[job.id]}
@@ -173,7 +171,12 @@ export default function RecruiterJobsPage() {
           {filteredJobs.map((job) => (
             <div key={job.id} className="p-4 flex justify-between items-center">
               <div>
-                <p className="font-medium">{job.title}</p>
+                <Link
+                  href={`/dashboard/recruiter/jobs/${job.id}`}
+                  className="font-medium"
+                >
+                  {job.title}
+                </Link>
                 <p className="text-sm text-gray-500">
                   {job.location || "Remote"}
                 </p>
@@ -202,9 +205,12 @@ export default function RecruiterJobsPage() {
         />
       )}
 
-      {viewJob && (
-        <ViewJobModal job={viewJob} onClose={() => setViewJob(null)} />
-      )}
+      <JobDetailsModal
+        open={!!viewJob}
+        job={viewJob}
+        onClose={() => setViewJob(null)}
+        viewOnly
+      />
     </div>
   );
 }
@@ -217,56 +223,3 @@ const Stat = ({ label, value }) => (
     <p className="text-2xl font-bold">{value}</p>
   </div>
 );
-
-const JobCard = ({ job, interviewId, onView, onEdit }) => {
-  const status = STATUS[job.status];
-  const Icon = status.icon;
-
-  return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow flex flex-col justify-between">
-      <div>
-        <div className="flex justify-between items-start">
-          <h3 className="font-semibold text-lg">{job.title}</h3>
-          <span className={`px-3 py-1 rounded-full text-sm ${status.color}`}>
-            <Icon className="w-4 h-4 inline mr-1" />
-            {status.label}
-          </span>
-        </div>
-
-        <p className="text-sm text-gray-500 mt-1">{job.location || "Remote"}</p>
-
-        {/* Description */}
-        <p className="text-sm text-gray-600 mt-3 line-clamp-4">
-          {job.description || "No description provided"}
-        </p>
-      </div>
-
-      <div className="flex justify-between items-center mt-5 pt-4 border-t border-gray-200 ">
-        {interviewId ? (
-          <Link
-            href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
-            className="text-purple-600 text-sm font-medium"
-          >
-            View AI Interview
-          </Link>
-        ) : (
-          <Link
-            href={`/dashboard/recruiter/jobs/${job.id}/interview`}
-            className="text-green-600 text-sm font-medium"
-          >
-            Add AI Interview
-          </Link>
-        )}
-
-        <div className="flex gap-3">
-          <button onClick={onView}>
-            <EyeIcon className="w-5 h-5 text-gray-600 hover:text-black" />
-          </button>
-          <button onClick={onEdit}>
-            <PencilSquareIcon className="w-5 h-5 text-gray-600 hover:text-black" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};

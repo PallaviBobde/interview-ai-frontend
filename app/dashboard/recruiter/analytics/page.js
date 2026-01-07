@@ -16,6 +16,23 @@ import {
 } from "recharts";
 
 /* ======================================================
+   CONSTANTS
+====================================================== */
+
+const JOB_STATUS_COLORS = {
+  open: "#22c55e",
+  draft: "#f59e0b",
+  closed: "#ef4444",
+};
+
+const OUTCOME_COLORS = {
+  "strong hire": "#16a34a",
+  hire: "#2563eb",
+  maybe: "#f59e0b",
+  reject: "#dc2626",
+};
+
+/* ======================================================
    PAGE
 ====================================================== */
 
@@ -27,6 +44,7 @@ export default function RecruiterAnalyticsPage() {
   const [interviews, setInterviews] = useState([]);
   const [attempts, setAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState("30");
 
   useEffect(() => {
     if (!user) return;
@@ -79,6 +97,10 @@ export default function RecruiterAnalyticsPage() {
     (a) => a.recommendation === "hire" || a.recommendation === "strong_hire"
   ).length;
 
+  const completionRate = applications.length
+    ? Math.round((completed / applications.length) * 100)
+    : 0;
+
   const funnelData = useMemo(
     () => [
       { stage: "Applications", value: applications.length },
@@ -86,7 +108,7 @@ export default function RecruiterAnalyticsPage() {
       { stage: "Completed", value: completed },
       { stage: "Strong Hires", value: strongHires },
     ],
-    [applications, interviews, attempts, completed, strongHires]
+    [applications, interviews, completed, strongHires]
   );
 
   const jobStatusData = useMemo(() => {
@@ -106,57 +128,61 @@ export default function RecruiterAnalyticsPage() {
     }));
   }, [attempts]);
 
+  /* ---------------- Loading ---------------- */
+
   if (loading) {
-    return <p className="text-gray-600 p-6">Loading analytics…</p>;
+    return <AnalyticsSkeleton />;
+  }
+
+  if (!applications.length && !interviews.length) {
+    return (
+      <EmptyState />
+    );
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto space-y-10 p-4 md:p-6">
       {/* HEADER */}
-      <div>
-        <div className="flex justify-between items-center mb-2">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-              Hiring Analytics
-            </h1>
-            <p className="text-gray-600 mt-1">
-              Performance insights across your hiring pipeline
-            </p>
-          </div>
-          <div className="text-sm text-gray-500">
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </div>
+      <div className="flex justify-between items-start gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+            Hiring Analytics
+          </h1>
+          <p className="text-gray-600 mt-1">
+            Insights across your hiring pipeline
+          </p>
         </div>
+
+        <select
+          value={range}
+          onChange={(e) => setRange(e.target.value)}
+          className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-500"
+        >
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="all">All time</option>
+        </select>
       </div>
 
-      {/* KPI ROW */}
-      <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-5">
-          Performance Overview
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Metric
-            title="Applications"
-            value={applications.length}
-            color="blue"
-          />
-          <Metric
-            title="AI Interviews"
-            value={interviews.length}
-            color="purple"
-          />
-          <Metric title="Completed" value={completed} color="green" />
-          <Metric title="Strong Hires" value={strongHires} color="indigo" />
-        </div>
+      {/* KPI */}
+      <SectionHeader title="Performance Overview" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Metric title="Applications" value={applications.length} />
+        <Metric title="AI Interviews" value={interviews.length} />
+        <Metric title="Completed" value={completed} />
+        <Metric title="Strong Hires" value={strongHires} />
       </div>
 
-      {/* CHART GRID */}
+      {/* INSIGHT */}
+      <Card>
+        <p className="text-sm text-gray-500">Key Insight</p>
+        <p className="text-lg font-semibold text-gray-900 mt-2">
+          {completionRate}% of applicants complete AI interviews
+        </p>
+      </Card>
+
+      {/* CHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Funnel */}
         <div className="lg:col-span-2">
           <Card title="Hiring Funnel" subtitle="Candidate conversion flow">
             <ChartWrapper>
@@ -164,26 +190,28 @@ export default function RecruiterAnalyticsPage() {
                 <XAxis dataKey="stage" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="value" />
+                <Bar dataKey="value" fill="#2563eb" />
               </BarChart>
             </ChartWrapper>
+            <p className="text-sm text-gray-500 mt-4">
+              Completion Rate:{" "}
+              <span className="font-semibold text-gray-900">
+                {completionRate}%
+              </span>
+            </p>
           </Card>
         </div>
 
-        {/* Right Column */}
         <div className="space-y-6">
-          <Card title="Job Status" subtitle="Open vs Draft vs Closed">
+          <Card title="Job Status">
             <ChartWrapper>
               <PieChart>
-                <Pie
-                  data={jobStatusData}
-                  dataKey="value"
-                  nameKey="name"
-                  outerRadius={90}
-                  label
-                >
-                  {jobStatusData.map((_, i) => (
-                    <Cell key={i} />
+                <Pie data={jobStatusData} dataKey="value" outerRadius={90} label>
+                  {jobStatusData.map((item, i) => (
+                    <Cell
+                      key={i}
+                      fill={JOB_STATUS_COLORS[item.name]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -191,18 +219,20 @@ export default function RecruiterAnalyticsPage() {
             </ChartWrapper>
           </Card>
 
-          <Card title="Interview Outcomes" subtitle="AI recommendations">
+          <Card title="Interview Outcomes">
             <ChartWrapper>
               <PieChart>
                 <Pie
                   data={interviewOutcomeData}
                   dataKey="value"
-                  nameKey="name"
                   outerRadius={90}
                   label
                 >
-                  {interviewOutcomeData.map((_, i) => (
-                    <Cell key={i} />
+                  {interviewOutcomeData.map((item, i) => (
+                    <Cell
+                      key={i}
+                      fill={OUTCOME_COLORS[item.name]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -216,21 +246,27 @@ export default function RecruiterAnalyticsPage() {
 }
 
 /* ======================================================
-   UI COMPONENTS (Dashboard Style)
+   UI COMPONENTS
 ====================================================== */
 
-function Metric({ title, value, color }) {
-  const colors = {
-    blue: "bg-blue-50 text-blue-600 border-blue-100",
-    green: "bg-green-50 text-green-600 border-green-100",
-    purple: "bg-purple-50 text-purple-600 border-purple-100",
-    indigo: "bg-indigo-50 text-indigo-600 border-indigo-100",
-  };
-
+function SectionHeader({ title }) {
   return (
-    <div className={`bg-white border ${colors[color]} rounded-xl p-5`}>
-      <p className="text-sm font-medium text-gray-600">{title}</p>
-      <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+    <h2 className="text-lg font-semibold text-gray-900">
+      {title}
+    </h2>
+  );
+}
+
+function Metric({ title, value }) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all">
+      <div className="flex justify-between items-center">
+        <p className="text-sm font-medium text-gray-600">{title}</p>
+        <div className="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+          •
+        </div>
+      </div>
+      <p className="text-2xl font-bold text-gray-900 mt-2">{value}</p>
     </div>
   );
 }
@@ -238,10 +274,14 @@ function Metric({ title, value, color }) {
 function Card({ title, subtitle, children }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h2 className="font-semibold text-gray-900">{title}</h2>
-        {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
-      </div>
+      {(title || subtitle) && (
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="font-semibold text-gray-900">{title}</h3>
+          {subtitle && (
+            <p className="text-sm text-gray-500 mt-1">{subtitle}</p>
+          )}
+        </div>
+      )}
       <div className="p-6">{children}</div>
     </div>
   );
@@ -253,6 +293,33 @@ function ChartWrapper({ children }) {
       <ResponsiveContainer width="100%" height="100%">
         {children}
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+function AnalyticsSkeleton() {
+  return (
+    <div className="p-6 animate-pulse space-y-8">
+      <div className="h-8 w-1/3 bg-gray-200 rounded" />
+      <div className="grid grid-cols-4 gap-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="h-24 bg-gray-200 rounded-xl" />
+        ))}
+      </div>
+      <div className="h-72 bg-gray-200 rounded-xl" />
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="text-center py-24 text-gray-500">
+      <p className="font-semibold text-gray-900">
+        No analytics data yet
+      </p>
+      <p className="text-sm mt-1">
+        Publish jobs and start interviews to see insights
+      </p>
     </div>
   );
 }

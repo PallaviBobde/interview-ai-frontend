@@ -161,11 +161,11 @@ export default function RecruiterProfilePage() {
 
       {/* PROFILE SUMMARY */}
 
-      <div className="bg-white border rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div className="bg-white border rounded-2xl p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
         {/* LEFT */}
         <div className="flex items-start gap-4">
           {/* Logo */}
-          <div className="h-16 w-16 rounded-xl border bg-white flex items-center justify-center overflow-hidden">
+          <div className="h-16 w-16 rounded-full border border-gray-200 bg-white flex items-center justify-center overflow-hidden">
             {form.company_logo_url ? (
               <img
                 src={form.company_logo_url}
@@ -218,7 +218,7 @@ export default function RecruiterProfilePage() {
         {!editMode && (
           <button
             onClick={() => setEditMode(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gray-50 text-gray-500 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-500 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
           >
             <PencilSquareIcon className="w-4 h-4" />
             Edit profile
@@ -457,7 +457,7 @@ export default function RecruiterProfilePage() {
                 />
               ) : (
                 <LinkValue href={form.linkedin_url}>
-                  View LinkedIn Profile
+                  {form.linkedin_url}
                 </LinkValue>
               )}
             </Field>
@@ -479,7 +479,7 @@ export default function RecruiterProfilePage() {
                   <p className="text-sm text-gray-600">
                     {completionPercentage < 80
                       ? "Complete your profile to build candidate trust"
-                      : "Your profile looks great 🎉"}
+                      : "Your profile looks great.."}
                   </p>
                 </div>
               </div>
@@ -540,7 +540,7 @@ export default function RecruiterProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-xl">
+  <div className="bg-white border rounded-xl overflow-hidden">
     <div className="px-6 py-4 border-b bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
@@ -618,12 +618,12 @@ const CircularProgress = ({ percentage }) => {
         cy={radius}
       />
       <text
-        x="50%"
-        y="50%"
+        x="40%"
+        y="60%"
         dominantBaseline="middle"
         textAnchor="middle"
         transform="rotate(90, 45, 45)"
-        className="text-sm font-semibold fill-gray-900"
+        className="text-sm font-semibold text-gray-500"
       >
         {percentage}%
       </text>
