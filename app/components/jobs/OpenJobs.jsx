@@ -9,6 +9,7 @@ import { useAuth } from "../../../providers/AuthProvider";
 import {
   Squares2X2Icon,
   Bars3BottomLeftIcon,
+  ArrowRightIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
 import JobDetailsModal from "../../components/jobs/JobDetailsModal";
@@ -163,9 +164,9 @@ export default function OpenJobsPage() {
     setApplyingId(null);
   };
 
-  if (loading) {
-    return <Loader fullScreen role="candidate" text="Loading jobs..." />;
-  }
+  // if (loading) {
+  //   return <Loader fullScreen role="candidate" text="Loading jobs..." />;
+  // }
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
@@ -181,13 +182,13 @@ export default function OpenJobsPage() {
         <div className="flex bg-gray-100 rounded-lg p-1">
           <button
             onClick={() => setView("grid")}
-            className={`p-2 ${view === "grid" && "bg-white rounded-md"}`}
+            className={`p-2 ${view === "grid" && "bg-white rounded-lg"}`}
           >
             <Squares2X2Icon className="w-5 h-5 text-gray-500" />
           </button>
           <button
             onClick={() => setView("list")}
-            className={`p-2 ${view === "list" && "bg-white rounded-md"}`}
+            className={`p-2 ${view === "list" && "bg-white rounded-lg"}`}
           >
             <Bars3BottomLeftIcon className="w-5 h-5 text-gray-500" />
           </button>
@@ -260,6 +261,10 @@ export default function OpenJobsPage() {
         </label>
       </div>
 
+      {
+        loading && <Loader fullScreen role="candidate" text="Loading jobs..." />
+      }
+
       {/* JOBS */}
       {view === "grid" ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -294,12 +299,6 @@ export default function OpenJobsPage() {
                         Featured
                       </span>
                     )}
-
-                    {/* {job.ai_interview_enabled && (
-                      <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 rounded-full">
-                        AI Interview
-                      </span>
-                    )} */}
                   </div>
 
                   <p className="text-sm text-gray-500">
@@ -341,6 +340,7 @@ export default function OpenJobsPage() {
                     <Button
                       onClick={() => applyToJob(job.id)}
                       disabled={applyingId === job.id}
+                      rightIcon={<ArrowRightIcon className="w-4 h-4" />}
                     >
                       {applyingId === job.id ? "Applying..." : "Apply"}
                     </Button>

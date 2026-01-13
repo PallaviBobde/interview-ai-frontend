@@ -7,7 +7,6 @@ import { useAuth } from "../../../../providers/AuthProvider";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 
-/* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
   const map = {
     applied: "bg-blue-100 text-blue-800",
@@ -43,7 +42,7 @@ export default function RecruiterApplicationsPage() {
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("id,title,screening_questions")
-        .eq("recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id);
 
       const jobIds = jobsData?.map((j) => j.id) || [];
 
@@ -182,7 +181,7 @@ export default function RecruiterApplicationsPage() {
             return (
               <div
                 key={job.id}
-                className="bg-white border border-gray-200 rounded-2xl overflow-hidden"
+                className="bg-white border border-gray-200 rounded-lg overflow-hidden"
               >
                 {/* JOB HEADER */}
                 <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">

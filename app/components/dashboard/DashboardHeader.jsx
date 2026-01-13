@@ -35,12 +35,6 @@ export default function DashboardHeader() {
 
   return (
     <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-end px-6">
-      {/* Left */}
-      {/* <h1 className="font-semibold text-lg text-gray-900">
-        Dashboard
-      </h1> */}
-
-      {/* Right – Profile */}
       {user && (
         <div className="relative">
           <button
@@ -73,12 +67,6 @@ export default function DashboardHeader() {
               >
                 Profile
               </Link>
-              {/* <Link
-                href={`/dashboard/${role}`}
-                className="block px-4 py-2 text-sm hover:bg-gray-100 text-gray-700"
-              >
-                Dashboard
-              </Link> */}
               <button
                 onClick={logout}
                 className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"

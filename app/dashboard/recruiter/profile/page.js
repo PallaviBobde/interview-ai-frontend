@@ -24,19 +24,22 @@ import Loader from "../../../components/common/Loader";
 
 /* ---------------- CONFIG ---------------- */
 
-const REQUIRED_FIELDS = [
-  { key: "company_name", label: "Company name" },
+const REQUIRED_COMPANY_FIELDS = [
+  { key: "name", label: "Company name" },
   { key: "industry", label: "Industry" },
-  { key: "company_description", label: "Company description" },
-  { key: "company_website", label: "Company website" },
+  { key: "description", label: "Company description" },
+  { key: "website", label: "Company website" },
+  { key: "logo_url", label: "Company logo" },
+  { key: "company_size", label: "Company size" },
+  { key: "location", label: "Company location" },
+  { key: "work_mode", label: "Work mode" },
+];
+
+const REQUIRED_RECRUITER_FIELDS = [
   { key: "full_name", label: "Full name" },
   { key: "designation", label: "Designation" },
   { key: "phone_no", label: "Phone number" },
   { key: "linkedin_url", label: "LinkedIn profile" },
-  { key: "company_logo_url", label: "Company logo" },
-  { key: "company_size", label: "Company size" },
-  { key: "company_location", label: "Company Location" },
-  { key: "work_mode", label: "Work Mode" },
 ];
 
 /* ---------------- PAGE ---------------- */
@@ -45,19 +48,23 @@ export default function RecruiterProfilePage() {
   const { user } = useAuth();
 
   const [profile, setProfile] = useState(null);
-  const [form, setForm] = useState({
+
+  const [companyForm, setCompanyForm] = useState({
+    name: "",
+    website: "",
+    logo_url: "",
+    description: "",
+    industry: "",
+    company_size: "",
+    location: "",
+    work_mode: "",
+  });
+
+  const [recruiterForm, setRecruiterForm] = useState({
     full_name: "",
     designation: "",
     phone_no: "",
     linkedin_url: "",
-    company_name: "",
-    company_website: "",
-    company_logo_url: "",
-    company_description: "",
-    company_size: "",
-    company_location: "",
-    industry: "",
-    work_mode: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -72,26 +79,37 @@ export default function RecruiterProfilePage() {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("recruiter_profile")
-        .select("*")
+        .select(
+          `
+  *,
+  company:companies (*)
+`
+        )
         .eq("user_id", user.id)
         .single();
 
       if (data) {
         setProfile(data);
-        setForm({
-          full_name: data.full_name || "",
-          designation: data.designation || "",
-          phone_no: data.phone_no || "",
-          linkedin_url: data.linkedin_url || "",
-          company_name: data.company_name || "",
-          company_website: data.company_website || "",
-          company_logo_url: data.company_logo_url || "",
-          company_description: data.company_description || "",
-          company_size: data.company_size || "",
-          company_location: data.company_location || "",
-          industry: data.industry || "",
-          work_mode: data.work_mode || "",
+
+        setRecruiterForm({
+          full_name: data.full_name ?? "",
+          designation: data.designation ?? "",
+          phone_no: data.phone_no ?? "",
+          linkedin_url: data.linkedin_url ?? "",
         });
+
+        if (data.company) {
+          setCompanyForm({
+            name: data.company.name ?? "",
+            website: data.company.website ?? "",
+            logo_url: data.company.logo_url ?? "",
+            description: data.company.description ?? "",
+            industry: data.company.industry ?? "",
+            company_size: data.company.company_size ?? "",
+            location: data.company.location ?? "",
+            work_mode: data.company.work_mode ?? "",
+          });
+        }
       }
       setLoading(false);
     };
@@ -101,53 +119,80 @@ export default function RecruiterProfilePage() {
 
   /* ---------------- HANDLERS ---------------- */
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleCompanyChange = (e) => {
+    setCompanyForm({ ...companyForm, [e.target.name]: e.target.value });
+  };
+
+  const handleRecruiterChange = (e) => {
+    setRecruiterForm({ ...recruiterForm, [e.target.name]: e.target.value });
+  };
 
   const saveProfile = async () => {
-    if (!form.company_name) {
+    if (!companyForm.name) {
       alert("Company name is required");
       return;
     }
 
     setSaving(true);
 
-    const payload = {
-      user_id: user.id,
-      ...form,
-    };
+    // 1️⃣ Update or create company
+    let companyId = profile?.company_id;
 
-    const { error } = profile
-      ? await supabase
-          .from("recruiter_profile")
-          .update(payload)
-          .eq("user_id", user.id)
-      : await supabase.from("recruiter_profile").insert(payload);
+    if (companyId) {
+      await supabase.from("companies").update(companyForm).eq("id", companyId);
+    } else {
+      const { data: company } = await supabase
+        .from("companies")
+        .insert(companyForm)
+        .select()
+        .single();
 
-    if (!error) {
-      setProfile({ ...profile, ...payload });
-      setEditMode(false);
+      companyId = company.id;
+
+      await supabase
+        .from("recruiter_profile")
+        .update({ company_id: companyId })
+        .eq("user_id", user.id);
     }
 
+    // 2️⃣ Update recruiter
+    await supabase
+      .from("recruiter_profile")
+      .update(recruiterForm)
+      .eq("user_id", user.id);
+
+    setEditMode(false);
     setSaving(false);
   };
 
   /* ---------------- COMPLETION LOGIC ---------------- */
 
-  const filledCount = REQUIRED_FIELDS.filter((f) => form[f.key]?.trim()).length;
+  const companyFilled = REQUIRED_COMPANY_FIELDS.filter((f) =>
+    companyForm[f.key]?.trim()
+  ).length;
+
+  const recruiterFilled = REQUIRED_RECRUITER_FIELDS.filter((f) =>
+    recruiterForm[f.key]?.trim()
+  ).length;
+
+  const totalFields =
+    REQUIRED_COMPANY_FIELDS.length + REQUIRED_RECRUITER_FIELDS.length;
 
   const completionPercentage = Math.round(
-    (filledCount / REQUIRED_FIELDS.length) * 100
+    ((companyFilled + recruiterFilled) / totalFields) * 100
   );
 
-  const missingFields = REQUIRED_FIELDS.filter((f) => !form[f.key]?.trim());
+  const missingFields = [
+    ...REQUIRED_COMPANY_FIELDS.filter((f) => !companyForm[f.key]?.trim()),
+    ...REQUIRED_RECRUITER_FIELDS.filter((f) => !recruiterForm[f.key]?.trim()),
+  ];
 
   if (loading) {
     return <Loader fullScreen role="recruiter" text="Loading profile..." />;
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
       {/* HEADER */}
       <div>
         <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
@@ -160,48 +205,31 @@ export default function RecruiterProfilePage() {
       </div>
 
       {/* PROFILE SUMMARY */}
-
-      <div className="bg-white border rounded-2xl p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+      <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
         {/* LEFT */}
         <div className="flex items-start gap-4">
-          {/* Logo */}
-          <div className="h-16 w-16 rounded-full border border-gray-200 bg-white flex items-center justify-center overflow-hidden">
-            {form.company_logo_url ? (
-              <img
-                src={form.company_logo_url}
-                alt={form.company_name || "Company logo"}
-                className="h-full w-full object-fill"
-              />
-            ) : (
-              <span className="text-indigo-600 text-xl font-bold">
-                {form.company_name?.[0]?.toUpperCase() || "C"}
-              </span>
-            )}
-          </div>
 
-          {/* Info */}
           <div className="space-y-1">
             <h2 className="text-xl font-semibold text-gray-900 leading-tight">
-              {form.company_name || "Your Company"}
+              {companyForm.name || "Your Company"}
             </h2>
 
             <p className="text-sm text-gray-500">
-              {form.industry || "Industry"} · {form.company_size || "Size"} ·{" "}
-              {form.company_location || "Location"}
+              {companyForm.industry || "Industry"} · {companyForm.company_size || "Size"} ·{" "}
+              {companyForm.location || "Location"}
             </p>
 
-            {form.company_description && (
+            {companyForm.description && (
               <p className="text-sm text-gray-600 max-w-xl line-clamp-2 mt-1">
-                {form.company_description}
+                {companyForm.description}
               </p>
             )}
 
-            {/* Tags */}
             <div className="flex flex-wrap gap-2 mt-2">
-              {form.work_mode && (
+              {companyForm.work_mode && (
                 <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700">
-                  {form.work_mode.charAt(0).toUpperCase() +
-                    form.work_mode.slice(1)}
+                  {companyForm.work_mode.charAt(0).toUpperCase() +
+                    companyForm.work_mode.slice(1)}
                 </span>
               )}
 
@@ -234,35 +262,35 @@ export default function RecruiterProfilePage() {
             <Field
               icon={<BuildingOffice2Icon />}
               label="Company Name"
-              highlight={!form.company_name}
+              highlight={!companyForm.name}
             >
               {editMode ? (
                 <input
-                  name="company_name"
-                  value={form.company_name}
-                  onChange={handleChange}
+                  name="name"
+                  value={companyForm.name}
+                  onChange={handleCompanyChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <Value>{form.company_name || "—"}</Value>
+                <Value>{companyForm.name || "—"}</Value>
               )}
             </Field>
 
             <Field
               icon={<GlobeAltIcon />}
               label="Company Website"
-              highlight={!form.company_website}
+              highlight={!companyForm.website}
             >
               {editMode ? (
                 <input
-                  name="company_website"
-                  value={form.company_website}
-                  onChange={handleChange}
+                  name="website"
+                  value={companyForm.website}
+                  onChange={handleCompanyChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <LinkValue href={form.company_website}>
-                  {form.company_website}
+                <LinkValue href={companyForm.website}>
+                  {companyForm.website}
                 </LinkValue>
               )}
             </Field>
@@ -270,37 +298,37 @@ export default function RecruiterProfilePage() {
             <Field
               icon={<BriefcaseIcon />}
               label="Industry"
-              highlight={!form.industry}
+              highlight={!companyForm.industry}
             >
               {editMode ? (
                 <input
                   name="industry"
-                  value={form.industry}
-                  onChange={handleChange}
+                  value={companyForm.industry}
+                  onChange={handleCompanyChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <Value>{form.industry || "—"}</Value>
+                <Value>{companyForm.industry || "—"}</Value>
               )}
             </Field>
 
             <Field
               icon={<DocumentTextIcon />}
               label="Company Description"
-              highlight={!form.company_description}
+              highlight={!companyForm.description}
             >
               {editMode ? (
                 <textarea
-                  name="company_description"
-                  value={form.company_description}
-                  onChange={handleChange}
+                  name="description"
+                  value={companyForm.description}
+                  onChange={handleCompanyChange}
                   rows={3}
                   maxLength={300}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg resize-none"
                   placeholder="Short description about your company (max 2–3 lines)"
                 />
               ) : (
-                <Value>{form.company_description || "—"}</Value>
+                <Value>{companyForm.description || "—"}</Value>
               )}
             </Field>
 
@@ -308,26 +336,26 @@ export default function RecruiterProfilePage() {
               {editMode ? (
                 <div className="space-y-2">
                   <input
-                    name="company_logo_url"
-                    value={form.company_logo_url}
-                    onChange={handleChange}
+                    name="logo_url"
+                    value={companyForm.logo_url}
+                    onChange={handleCompanyChange}
                     className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                     placeholder="https://logo.clearbit.com/company.com"
                   />
 
-                  {form.company_logo_url && (
+                  {companyForm.logo_url && (
                     <img
-                      src={form.company_logo_url}
+                      src={companyForm.logo_url}
                       alt="Company logo"
-                      className="h-12 w-12 rounded-lg border object-contain"
+                      className="h-12 w-12 rounded-lg border border-gray-200 object-contain"
                     />
                   )}
                 </div>
-              ) : form.company_logo_url ? (
+              ) : companyForm.logo_url ? (
                 <img
-                  src={form.company_logo_url}
+                  src={companyForm.logo_url}
                   alt="Company logo"
-                  className="h-12 w-12 rounded-lg border object-contain"
+                  className="h-12 w-12 rounded-lg border border-gray-200 object-contain"
                 />
               ) : (
                 <Value>—</Value>
@@ -338,8 +366,8 @@ export default function RecruiterProfilePage() {
               {editMode ? (
                 <select
                   name="company_size"
-                  value={form.company_size}
-                  onChange={handleChange}
+                  value={companyForm.company_size}
+                  onChange={handleCompanyChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 >
                   <option value="">Select size</option>
@@ -349,21 +377,21 @@ export default function RecruiterProfilePage() {
                   <option value="200+">200+</option>
                 </select>
               ) : (
-                <Value>{form.company_size || "—"}</Value>
+                <Value>{companyForm.company_size || "—"}</Value>
               )}
             </Field>
 
             <Field icon={<MapPinIcon />} label="Company Location">
               {editMode ? (
                 <input
-                  name="company_location"
-                  value={form.company_location}
-                  onChange={handleChange}
+                  name="location"
+                  value={companyForm.location}
+                  onChange={handleCompanyChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                   placeholder="City, Country or Remote"
                 />
               ) : (
-                <Value>{form.company_location || "—"}</Value>
+                <Value>{companyForm.location || "—"}</Value>
               )}
             </Field>
 
@@ -371,8 +399,8 @@ export default function RecruiterProfilePage() {
               {editMode ? (
                 <select
                   name="work_mode"
-                  value={form.work_mode}
-                  onChange={handleChange}
+                  value={companyForm.work_mode}
+                  onChange={handleCompanyChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 >
                   <option value="">Select work mode</option>
@@ -382,9 +410,9 @@ export default function RecruiterProfilePage() {
                 </select>
               ) : (
                 <Value>
-                  {form.work_mode
-                    ? form.work_mode.charAt(0).toUpperCase() +
-                      form.work_mode.slice(1)
+                  {companyForm.work_mode
+                    ? companyForm.work_mode.charAt(0).toUpperCase() +
+                      companyForm.work_mode.slice(1)
                     : "—"}
                 </Value>
               )}
@@ -395,69 +423,69 @@ export default function RecruiterProfilePage() {
             <Field
               icon={<UserIcon />}
               label="Full Name"
-              highlight={!form.full_name}
+              highlight={!recruiterForm.full_name}
             >
               {editMode ? (
                 <input
                   name="full_name"
-                  value={form.full_name}
-                  onChange={handleChange}
+                  value={recruiterForm.full_name}
+                  onChange={handleRecruiterChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <Value>{form.full_name || "—"}</Value>
+                <Value>{recruiterForm.full_name || "—"}</Value>
               )}
             </Field>
 
             <Field
               label="Designation"
               icon={<IdentificationIcon />}
-              highlight={!form.designation}
+              highlight={!recruiterForm.designation}
             >
               {editMode ? (
                 <input
                   name="designation"
-                  value={form.designation}
-                  onChange={handleChange}
+                  value={recruiterForm.designation}
+                  onChange={handleRecruiterChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <Value>{form.designation || "—"}</Value>
+                <Value>{recruiterForm.designation || "—"}</Value>
               )}
             </Field>
 
             <Field
               icon={<PhoneIcon />}
               label="Phone Number"
-              highlight={!form.phone_no}
+              highlight={!recruiterForm.phone_no}
             >
               {editMode ? (
                 <input
                   name="phone_no"
-                  value={form.phone_no}
-                  onChange={handleChange}
+                  value={recruiterForm.phone_no}
+                  onChange={handleRecruiterChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <Value>{form.phone_no || "—"}</Value>
+                <Value>{recruiterForm.phone_no || "—"}</Value>
               )}
             </Field>
 
             <Field
               icon={<LinkIcon />}
               label="LinkedIn URL"
-              highlight={!form.linkedin_url}
+              highlight={!recruiterForm.linkedin_url}
             >
               {editMode ? (
                 <input
                   name="linkedin_url"
-                  value={form.linkedin_url}
-                  onChange={handleChange}
+                  value={recruiterForm.linkedin_url}
+                  onChange={handleRecruiterChange}
                   className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
                 />
               ) : (
-                <LinkValue href={form.linkedin_url}>
-                  {form.linkedin_url}
+                <LinkValue href={recruiterForm.linkedin_url}>
+                  {recruiterForm.linkedin_url}
                 </LinkValue>
               )}
             </Field>
@@ -468,7 +496,7 @@ export default function RecruiterProfilePage() {
         <div className="space-y-6">
           {/* COMPLETION CARD */}
           {completionPercentage !== 100 && (
-            <div className="bg-white border rounded-2xl p-6 space-y-4">
+            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
               <div className="flex items-center gap-5">
                 <CircularProgress percentage={completionPercentage} />
 
@@ -514,10 +542,10 @@ export default function RecruiterProfilePage() {
 
       {/* STICKY SAVE BAR */}
       {editMode && (
-        <div className="sticky bottom-0 bg-white border-t px-6 py-4 flex justify-end gap-3">
+        <div className="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
           <button
             onClick={() => setEditMode(false)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-50 text-gray-500"
+            className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500"
           >
             <XMarkIcon className="w-4 h-4" />
             Cancel
@@ -540,8 +568,8 @@ export default function RecruiterProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-lg overflow-hidden">
-    <div className="px-6 py-4 border-b bg-gray-50">
+  <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+    <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
     <div className="p-6 space-y-6">{children}</div>

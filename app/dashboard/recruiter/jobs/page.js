@@ -55,7 +55,7 @@ export default function RecruiterJobsPage() {
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("*")
-        .eq("recruiter_id", user.id)
+        .eq("created_by_recruiter_id", user.id)
         .order("created_at", { ascending: false });
 
       setJobs(jobsData || []);
@@ -102,7 +102,7 @@ export default function RecruiterJobsPage() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Job Postings</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Job Postings</h1>
           <p className="text-gray-600">Manage all your hiring in one place</p>
         </div>
         <Link
@@ -140,13 +140,13 @@ export default function RecruiterJobsPage() {
         <div className="flex bg-gray-100 rounded-lg p-1">
           <button
             onClick={() => setView("grid")}
-            className={`p-2 ${view === "grid" && "bg-white rounded-md"}`}
+            className={`p-2 ${view === "grid" && "bg-white rounded-lg"}`}
           >
             <Squares2X2Icon className="w-5 h-5" />
           </button>
           <button
             onClick={() => setView("list")}
-            className={`p-2 ${view === "list" && "bg-white rounded-md"}`}
+            className={`p-2 ${view === "list" && "bg-white rounded-lg"}`}
           >
             <Bars3BottomLeftIcon className="w-5 h-5" />
           </button>

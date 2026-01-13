@@ -4,7 +4,6 @@ import dayjs from "dayjs";
 import {
   EyeIcon,
   PencilSquareIcon,
-  ChartBarIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
@@ -29,7 +28,6 @@ export default function RecruiterJobCard({
   applicantsCount = 0,
   onView,
   onEdit,
-//   onAnalytics,
 }) {
   const isClosingSoon =
     job.application_deadline &&
@@ -38,19 +36,15 @@ export default function RecruiterJobCard({
   const status = STATUS[job.status];
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col justify-between hover:shadow-lg transition-all">
-      
+    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between hover:shadow-lg transition-all">
       {/* TOP */}
       <div>
         <div className="flex justify-between items-start">
           <Link
-      href={`/dashboard/recruiter/jobs/${job.id}`} className="font-semibold text-lg text-gray-900 flex items-center gap-2">
+            href={`/dashboard/recruiter/jobs/${job.id}`}
+            className="font-semibold text-lg text-gray-900 flex items-center gap-2"
+          >
             {job.title}
-            {/* {job.is_featured && (
-              <span className="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded-full">
-                Featured
-              </span>
-            )} */}
           </Link>
 
           <span className={`px-3 py-1 text-xs rounded-full ${status.color}`}>
@@ -62,9 +56,7 @@ export default function RecruiterJobCard({
         <div className="mt-2 text-sm text-gray-500 flex flex-wrap gap-3">
           <span>{job.location || "Remote"}</span>
 
-          {job.work_mode && (
-            <span className="capitalize">{job.work_mode}</span>
-          )}
+          {job.work_mode && <span className="capitalize">{job.work_mode}</span>}
 
           {job.employment_type && (
             <span className="capitalize">
@@ -110,17 +102,17 @@ export default function RecruiterJobCard({
         {/* SIGNALS */}
         <div className="flex gap-2 mt-4 text-xs text-gray-600">
           {job.ai_interview_enabled && (
-            <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-4xl border border-gray-100">
+            <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
               <SparklesIcon className="w-4 h-4 text-purple-600" />
               AI Interview
             </span>
           )}
 
-          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-4xl border border-gray-100">
+          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
             {job.views_count} views
           </span>
 
-          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-4xl border border-gray-100">
+          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
             {applicantsCount} applicants
           </span>
         </div>
@@ -133,14 +125,6 @@ export default function RecruiterJobCard({
         </span>
 
         <div className="flex gap-2">
-          {/* <button
-            onClick={onAnalytics}
-            className="p-2 rounded-lg hover:bg-gray-100"
-            title="View Analytics"
-          >
-            <ChartBarIcon className="w-5 h-5 text-gray-600" />
-          </button> */}
-
           <button
             onClick={onView}
             className="p-2 rounded-lg hover:bg-gray-100"

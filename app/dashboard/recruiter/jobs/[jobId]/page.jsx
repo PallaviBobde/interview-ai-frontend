@@ -68,7 +68,7 @@ export default function JobDetailPage() {
         </button>
 
         {/* HEADER */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4">
+        <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
@@ -113,7 +113,7 @@ export default function JobDetailPage() {
           <div className="lg:col-span-2 space-y-6">
 
             {/* DESCRIPTION */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-6">
+            <div className="bg-white border border-gray-200 rounded-lg p-6">
               <h2 className="font-semibold text-gray-900 mb-3">Job Description</h2>
               <p className="text-sm text-gray-700 whitespace-pre-line">
                 {job.description}
@@ -121,7 +121,7 @@ export default function JobDetailPage() {
             </div>
 
             {/* SKILLS */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4">
+            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Required Skills</h3>
                 <div className="flex flex-wrap gap-2">
@@ -147,7 +147,7 @@ export default function JobDetailPage() {
 
             {/* SCREENING QUESTIONS */}
             {!!job?.screening_questions && job?.screening_questions?.length > 0 && (
-              <div className="bg-white border border-gray-200 rounded-2xl p-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
                 <h2 className="font-semibold text-gray-900 mb-3">
                   Screening Questions
                 </h2>
@@ -163,7 +163,7 @@ export default function JobDetailPage() {
           {/* RIGHT SIDEBAR */}
           <div className="space-y-6">
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-3 text-sm">
+            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-3 text-sm">
               <h3 className="font-semibold text-gray-900">Job Overview</h3>
 
               <div><span className="font-bold"> Experience:</span> {job.experience_min ?? "—"} – {job.experience_max ?? "—"} yrs</div>

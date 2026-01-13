@@ -6,7 +6,6 @@ import { supabase } from "../../../../../../lib/supabaseClient";
 import Loader from "../../../../../components/common/Loader";
 import {
   BriefcaseIcon,
-  CurrencyDollarIcon,
   MapPinIcon,
   ClockIcon,
   TagIcon,

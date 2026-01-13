@@ -20,9 +20,7 @@ import {
   SparklesIcon,
   ChartPieIcon,
   VideoCameraIcon,
-  EyeIcon,
   XMarkIcon,
-  ArrowLeftIcon,
   ChevronRightIcon
 } from '@heroicons/react/24/outline';
 
@@ -588,7 +586,7 @@ export default function MockInterviewPage() {
       {/* Login Modal */}
       {showLoginModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full">
+          <div className="bg-white rounded-lg p-8 max-w-md w-full">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-bold text-gray-900">Sign in to practice</h3>
               <button

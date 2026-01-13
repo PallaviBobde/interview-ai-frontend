@@ -126,8 +126,6 @@ function NavSection({ title, items, theme, isActive }) {
           const active = isActive(item.href);
           const Icon = item.icon;
 
-          // console.log("item",item)
-
           return (
             <Link
               key={item.name}

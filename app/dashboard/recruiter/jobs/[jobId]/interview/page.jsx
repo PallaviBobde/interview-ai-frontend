@@ -50,7 +50,7 @@ export default function JobInterviewPage() {
       .from("job_interview")
       .insert({
         job_posting_id: jobId,
-        recruiter_id: user.id,
+        created_by_recruiter_id: user.id,
         ...form,
       })
       .select()

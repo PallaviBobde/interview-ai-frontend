@@ -15,10 +15,6 @@ import {
   Cell,
 } from "recharts";
 
-/* ======================================================
-   CONSTANTS
-====================================================== */
-
 const JOB_STATUS_COLORS = {
   open: "#22c55e",
   draft: "#f59e0b",
@@ -31,10 +27,6 @@ const OUTCOME_COLORS = {
   maybe: "#f59e0b",
   reject: "#dc2626",
 };
-
-/* ======================================================
-   PAGE
-====================================================== */
 
 export default function RecruiterAnalyticsPage() {
   const { user } = useAuth();
@@ -55,7 +47,7 @@ export default function RecruiterAnalyticsPage() {
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("id, status")
-        .eq("recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id);
 
       const jobIds = jobsData?.map((j) => j.id) || [];
 
@@ -69,7 +61,7 @@ export default function RecruiterAnalyticsPage() {
       const { data: interviewData } = await supabase
         .from("job_interview")
         .select("id")
-        .eq("recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id);
 
       const interviewIds = interviewData?.map((i) => i.id) || [];
 
@@ -89,8 +81,6 @@ export default function RecruiterAnalyticsPage() {
 
     load();
   }, [user]);
-
-  /* ---------------- Derived Data ---------------- */
 
   const completed = attempts.filter((a) => a.status === "completed").length;
   const strongHires = attempts.filter(
@@ -127,8 +117,6 @@ export default function RecruiterAnalyticsPage() {
       value: map[k],
     }));
   }, [attempts]);
-
-  /* ---------------- Loading ---------------- */
 
   if (loading) {
     return <AnalyticsSkeleton />;
@@ -244,10 +232,6 @@ export default function RecruiterAnalyticsPage() {
     </div>
   );
 }
-
-/* ======================================================
-   UI COMPONENTS
-====================================================== */
 
 function SectionHeader({ title }) {
   return (

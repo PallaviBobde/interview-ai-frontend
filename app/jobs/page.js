@@ -1,5 +1,3 @@
-// import OpenJobs from "@/components/jobs/OpenJobs";
-
 import OpenJobsPage from "../components/jobs/OpenJobs";
 
 export default function JobsPage() {

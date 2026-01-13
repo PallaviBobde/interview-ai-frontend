@@ -59,7 +59,7 @@ export default function Loader({
   return (
     <div
       className={`flex flex-col items-center justify-center gap-4 ${
-        fullScreen ? 'fixed inset-0 bg-white z-50' : ''
+        fullScreen ? 'fixed inset-0  z-50' : ''
       }`}
     >
       {/* Animated Ring */}

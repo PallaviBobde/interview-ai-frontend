@@ -121,7 +121,7 @@ export default function CandidateApplicationsPage() {
         </div>
 
         {/* ---------- MAIN CARD ---------- */}
-        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           {/* ---------- FILTERS ---------- */}
           <div className="px-4 md:px-6 py-3 border-b border-gray-200 flex flex-wrap gap-2">
             {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (

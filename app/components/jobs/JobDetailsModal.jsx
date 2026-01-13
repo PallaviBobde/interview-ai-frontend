@@ -7,11 +7,13 @@ import {
   CurrencyRupeeIcon,
   CheckCircleIcon,
   ArrowLeftIcon,
+  ArrowRightIcon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import Modal from "../common/Modal";
+import Button from "../ui/Button";
 
 dayjs.extend(relativeTime);
 
@@ -93,12 +95,12 @@ export default function JobDetailsModal({
           {/* APPLY CTA (Candidate only) */}
           {!viewOnly && !isApplied && step === STEPS.DETAILS && (
             <div className="flex justify-end">
-              <button
+              <Button
                 onClick={handlePrimaryAction}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                rightIcon={<ArrowRightIcon className="h-4 w-4" />}
               >
                 Apply Now
-              </button>
+              </Button>
             </div>
           )}
           {viewOnly && !job?.screening_answers && (
@@ -136,19 +138,19 @@ export default function JobDetailsModal({
           )}
 
           {!viewOnly && !isApplied && (
-            <button
+            <Button
               onClick={handlePrimaryAction}
               disabled={
                 applying || (step === STEPS.SCREENING && !isScreeningComplete)
               }
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              rightIcon={<ArrowRightIcon className="h-4 w-4" />}
             >
               {applying
                 ? "Applying..."
                 : step === STEPS.SCREENING
                 ? "Submit Application"
                 : "Apply Now"}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -189,23 +191,22 @@ const JobDetails = ({ job }) => (
       </p>
     </section>
 
-
     {/* Application screening answers */}
     <section>
       <h3 className="text-sm font-semibold mb-2 mt-4">Screening answers</h3>
       {!!job?.screening_answers &&
-      job.screening_answers.map((q, i) => (
-        <div key={i} className="space-y-2 m-2">
-          <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p className="text-sm font-medium text-gray-800">
-              {i + 1}. {q.question}
-            </p>
-            <p className="mt-2 text-sm text-gray-700 whitespace-pre-line">
-              {q.answer}
-            </p>
+        job.screening_answers.map((q, i) => (
+          <div key={i} className="space-y-2 m-2">
+            <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+              <p className="text-sm font-medium text-gray-800">
+                {i + 1}. {q.question}
+              </p>
+              <p className="mt-2 text-sm text-gray-700 whitespace-pre-line">
+                {q.answer}
+              </p>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
     </section>
   </>
 );
@@ -219,15 +220,9 @@ const Screening = ({
 }) => (
   <section className="space-y-6">
     <div>
-      {/* {isCandidate && ( */}
-      <button
-        onClick={onBack}
-        className="flex items-center gap-2 text-sm hover:text-gray-900"
-      >
-        <ArrowLeftIcon className="w-4 h-4" />
+      <Button variant="outline" onClick={onBack} className="p-0" leftIcon={<ArrowLeftIcon className="w-4 h-4" />}>
         Back to job details
-      </button>
-      {/* )} */}
+      </Button>
 
       <h3 className="mt-4 font-semibold">Screening Questions</h3>
     </div>

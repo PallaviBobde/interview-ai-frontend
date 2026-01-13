@@ -14,15 +14,11 @@ export default function DashboardLayout({ children }) {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
       <DashboardSidebar />
 
-      {/* Right side */}
       <div className="flex flex-col flex-1 min-w-0">
-        {/* Top header */}
         <DashboardHeader />
 
-        {/* Page content */}
         <main className="flex-1 overflow-y-auto">
           {children}
         </main>

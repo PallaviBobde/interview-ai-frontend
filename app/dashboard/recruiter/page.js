@@ -15,7 +15,6 @@ import {
   PencilIcon,
   EyeIcon,
   ChevronRightIcon,
-  DocumentTextIcon,
   SparklesIcon,
   ArrowTrendingUpIcon,
   DocumentCheckIcon,
@@ -40,7 +39,7 @@ export default function RecruiterDashboard() {
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("*")
-        .eq("recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id);
 
       const jobIds = jobsData?.map((j) => j.id) || [];
 
@@ -72,7 +71,7 @@ export default function RecruiterDashboard() {
       const { data: interviewData } = await supabase
         .from("job_interview")
         .select("id, job_posting_id")
-        .eq("recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id);
 
       // Fetch interview attempts
       const interviewIds = interviewData?.map((i) => i.id) || [];
@@ -116,7 +115,9 @@ export default function RecruiterDashboard() {
   }, [jobs, applications, jobInterviews, interviewAttempts]);
 
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading your dashboard..." />;
+    return (
+      <Loader fullScreen role="recruiter" text="Loading your dashboard..." />
+    );
   }
 
   return (
@@ -125,15 +126,15 @@ export default function RecruiterDashboard() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-              Dashboard
-            </h1>
-            <p className="text-gray-600 mt-1">
-              Overview of your hiring activities
-            </p>
+            <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+            <p className="text-gray-600">Overview of your hiring activities</p>
           </div>
           <div className="text-sm text-gray-500">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            {new Date().toLocaleDateString("en-US", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
           </div>
         </div>
 
@@ -141,7 +142,9 @@ export default function RecruiterDashboard() {
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="font-semibold text-gray-900 mb-1">Ready to hire?</h2>
+              <h2 className="font-semibold text-gray-900 mb-1">
+                Ready to hire?
+              </h2>
               <p className="text-sm text-gray-600">
                 Create a new job posting or manage existing ones
               </p>
@@ -168,7 +171,9 @@ export default function RecruiterDashboard() {
 
       {/* KEY METRICS */}
       <div className="mb-10">
-        <h2 className="text-lg font-semibold text-gray-900 mb-5">Key Metrics</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-5">
+          Key Metrics
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="Active Jobs"
@@ -213,7 +218,9 @@ export default function RecruiterDashboard() {
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
               <div>
-                <h2 className="font-semibold text-gray-900">Active Job Postings</h2>
+                <h2 className="font-semibold text-gray-900">
+                  Active Job Postings
+                </h2>
                 <p className="text-sm text-gray-500 mt-1">
                   {stats.openJobs} open positions
                 </p>
@@ -243,32 +250,89 @@ export default function RecruiterDashboard() {
                 }
               />
             ) : (
-              <div className="divide-y divide-gray-100">
-                {jobs
-                  .filter(job => job.status === "open")
-                  .slice(0, 4)
-                  .map((job) => (
-                    <JobItem key={job.id} job={job} />
-                  ))}
-                
-                {stats.draftJobs > 0 && (
-                  <div className="px-6 py-4 bg-gray-50">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <PencilIcon className="w-5 h-5 text-gray-400" />
-                        <span className="text-sm text-gray-600">
-                          {stats.draftJobs} draft job{stats.draftJobs !== 1 ? 's' : ''} pending
-                        </span>
-                      </div>
-                      <Link
-                        href="/dashboard/recruiter/jobs?status=draft"
-                        className="text-sm text-blue-600 hover:text-blue-700"
-                      >
-                        Review drafts
-                      </Link>
-                    </div>
-                  </div>
-                )}
+              // <div className="divide-y divide-gray-100">
+              //   {jobs
+              //     .filter(job => job.status === "open")
+              //     .slice(0, 4)
+              //     .map((job) => (
+              //       <JobItem key={job.id} job={job} />
+              //     ))}
+
+              //   {stats.draftJobs > 0 && (
+              //     <div className="px-6 py-4 bg-gray-50">
+              //       <div className="flex items-center justify-between">
+              //         <div className="flex items-center gap-3">
+              //           <PencilIcon className="w-5 h-5 text-gray-400" />
+              //           <span className="text-sm text-gray-600">
+              //             {stats.draftJobs} draft job{stats.draftJobs !== 1 ? 's' : ''} pending
+              //           </span>
+              //         </div>
+              //         <Link
+              //           href="/dashboard/recruiter/jobs?status=draft"
+              //           className="text-sm text-blue-600 hover:text-blue-700"
+              //         >
+              //           Review drafts
+              //         </Link>
+              //       </div>
+              //     </div>
+              //   )}
+              // </div>
+
+              <div className="overflow-x-auto">
+                <table className="min-w-full border-collapse">
+                  <thead className="bg-gray-50 border-b">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                        Job Title
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                        Created
+                      </th>
+                      <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y">
+                    {jobs
+                      .filter((job) => job.status === "open")
+                      .slice(0, 5)
+                      .map((job) => (
+                        <tr key={job.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4">
+                            <Link
+                              href={`/dashboard/recruiter/jobs/${job.id}`}
+                              className="font-medium text-gray-900 hover:text-blue-600"
+                            >
+                              {job.title}
+                            </Link>
+                          </td>
+
+                          <td className="px-6 py-4">
+                            <StatusBadge status={job.status} size="sm" />
+                          </td>
+
+                          <td className="px-6 py-4 text-sm text-gray-500">
+                            {new Date(job.created_at).toLocaleDateString()}
+                          </td>
+
+                          <td className="px-6 py-4 text-right">
+                            <Link
+                              href={`/dashboard/recruiter/jobs/${job.id}`}
+                              className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
+                            >
+                              <EyeIcon className="w-4 h-4" />
+                              View
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
@@ -277,7 +341,9 @@ export default function RecruiterDashboard() {
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
               <div>
-                <h2 className="font-semibold text-gray-900">Recent Applications</h2>
+                <h2 className="font-semibold text-gray-900">
+                  Recent Applications
+                </h2>
                 <p className="text-sm text-gray-500 mt-1">
                   {stats.newApplications} require attention
                 </p>
@@ -291,27 +357,56 @@ export default function RecruiterDashboard() {
               </Link>
             </div>
 
-            {applications.length === 0 ? (
-              <EmptyState
-                icon={<UserGroupIcon className="w-8 h-8" />}
-                title="No applications yet"
-                description="Applications will appear here when candidates apply to your jobs"
-                action={
-                  <Link
-                    href="/dashboard/recruiter/jobs"
-                    className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    Promote Jobs
-                  </Link>
-                }
-              />
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {applications.slice(0, 5).map((app) => (
-                  <ApplicationItem key={app.id} application={app} />
-                ))}
-              </div>
-            )}
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse">
+                <thead className="bg-gray-50 border-b">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                      Candidate
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                      Job
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                      Applied On
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y">
+                  {applications.slice(0, 6).map((app) => (
+                    <tr key={app.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 font-medium text-gray-900">
+                        {app.candidate_profile?.first_name}{" "}
+                        {app.candidate_profile?.last_name}
+                      </td>
+
+                      <td className="px-6 py-4 text-sm text-gray-600">
+                        {app.job_posting?.title}
+                      </td>
+
+                      <td className="px-6 py-4 text-sm text-gray-500">
+                        {new Date(app.applied_at).toLocaleDateString()}{" "}
+                        {new Date(app.applied_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+
+                      <td className="px-6 py-4 text-right">
+                        <StatusBadge
+                          status={app.application_status}
+                          size="sm"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -364,18 +459,26 @@ export default function RecruiterDashboard() {
                 <SparklesIcon className="w-6 h-6 text-indigo-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">AI Interview Status</h2>
-                <p className="text-sm text-gray-600">Automated screening results</p>
+                <h2 className="font-semibold text-gray-900">
+                  AI Interview Status
+                </h2>
+                <p className="text-sm text-gray-600">
+                  Automated screening results
+                </p>
               </div>
             </div>
 
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
                 <div>
-                  <p className="text-sm font-medium text-gray-700">Configured Jobs</p>
+                  <p className="text-sm font-medium text-gray-700">
+                    Configured Jobs
+                  </p>
                   <p className="text-xs text-gray-500">With AI interviews</p>
                 </div>
-                <div className="text-2xl font-bold text-indigo-600">{stats.aiInterviews}</div>
+                <div className="text-2xl font-bold text-indigo-600">
+                  {stats.aiInterviews}
+                </div>
               </div>
 
               <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
@@ -383,15 +486,21 @@ export default function RecruiterDashboard() {
                   <p className="text-sm font-medium text-gray-700">Completed</p>
                   <p className="text-xs text-gray-500">Interviews done</p>
                 </div>
-                <div className="text-2xl font-bold text-green-600">{stats.completedInterviews}</div>
+                <div className="text-2xl font-bold text-green-600">
+                  {stats.completedInterviews}
+                </div>
               </div>
 
               <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
                 <div>
-                  <p className="text-sm font-medium text-gray-700">Strong Hires</p>
+                  <p className="text-sm font-medium text-gray-700">
+                    Strong Hires
+                  </p>
                   <p className="text-xs text-gray-500">AI recommended</p>
                 </div>
-                <div className="text-2xl font-bold text-purple-600">{stats.strongHires}</div>
+                <div className="text-2xl font-bold text-purple-600">
+                  {stats.strongHires}
+                </div>
               </div>
             </div>
 
@@ -412,16 +521,34 @@ export default function RecruiterDashboard() {
 
 const MetricCard = ({ title, value, description, icon, color, trend }) => {
   const colorMap = {
-    blue: { bg: "bg-blue-50", text: "text-blue-600", border: "border-blue-100" },
-    green: { bg: "bg-green-50", text: "text-green-600", border: "border-green-100" },
-    purple: { bg: "bg-purple-50", text: "text-purple-600", border: "border-purple-100" },
-    indigo: { bg: "bg-indigo-50", text: "text-indigo-600", border: "border-indigo-100" },
+    blue: {
+      bg: "bg-blue-50",
+      text: "text-blue-600",
+      border: "border-blue-100",
+    },
+    green: {
+      bg: "bg-green-50",
+      text: "text-green-600",
+      border: "border-green-100",
+    },
+    purple: {
+      bg: "bg-purple-50",
+      text: "text-purple-600",
+      border: "border-purple-100",
+    },
+    indigo: {
+      bg: "bg-indigo-50",
+      text: "text-indigo-600",
+      border: "border-indigo-100",
+    },
   };
 
   const colors = colorMap[color] || colorMap.blue;
 
   return (
-    <div className={`bg-white border ${colors.border} rounded-lg p-5 hover:shadow-sm transition-shadow`}>
+    <div
+      className={`bg-white border ${colors.border} rounded-lg p-5 hover:shadow-sm transition-shadow`}
+    >
       <div className="flex items-start justify-between mb-3">
         <div className={`p-2.5 rounded-lg ${colors.bg} ${colors.text}`}>
           {icon}
@@ -435,9 +562,7 @@ const MetricCard = ({ title, value, description, icon, color, trend }) => {
       <div className="space-y-1">
         <p className="text-sm font-medium text-gray-600">{title}</p>
         <p className="text-2xl font-bold text-gray-900">{value}</p>
-        {description && (
-          <p className="text-xs text-gray-500">{description}</p>
-        )}
+        {description && <p className="text-xs text-gray-500">{description}</p>}
       </div>
     </div>
   );
@@ -447,14 +572,14 @@ const JobItem = ({ job }) => {
   const applicationCount = 0; // You would need to calculate this from your data
 
   return (
-    <div
-      className="block px-6 py-4 hover:bg-gray-50 transition-colors group"
-    >
+    <div className="block px-6 py-4 hover:bg-gray-50 transition-colors group">
       <div className="flex justify-between items-start">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <Link
-      href={`/dashboard/recruiter/jobs/${job.id}`} className="font-medium text-gray-900 truncate group-hover:text-blue-600">
+              href={`/dashboard/recruiter/jobs/${job.id}`}
+              className="font-medium text-gray-900 truncate group-hover:text-blue-600"
+            >
               {job.title}
             </Link>
             {/* <StatusBadge status={job.status} /> */}
@@ -462,7 +587,10 @@ const JobItem = ({ job }) => {
           <div className="flex items-center gap-4 text-sm text-gray-500">
             <span>Created {new Date(job.created_at).toLocaleDateString()}</span>
             {applicationCount > 0 && (
-              <span>• {applicationCount} application{applicationCount !== 1 ? 's' : ''}</span>
+              <span>
+                • {applicationCount} application
+                {applicationCount !== 1 ? "s" : ""}
+              </span>
             )}
           </div>
         </div>
@@ -481,20 +609,23 @@ const ApplicationItem = ({ application }) => {
       <div className="flex justify-between items-start">
         <div className="flex-1 flex justify-between min-w-0">
           {/* <div className="flex items-center gap-2 mb-1"> */}
-            <h3 className="font-medium text-gray-900 group-hover:text-blue-600">
-              {application.candidate_profile?.first_name} {application.candidate_profile?.last_name}
-            </h3>
-            {/* <StatusBadge status={application.application_status} size="sm" /> */}
+          <h3 className="font-medium text-gray-900 group-hover:text-blue-600">
+            {application.candidate_profile?.first_name}{" "}
+            {application.candidate_profile?.last_name}
+          </h3>
+          {/* <StatusBadge status={application.application_status} size="sm" /> */}
           {/* </div> */}
           <div className=" items-center gap-2 mb-1">
-
-          
-          <p className="text-sm text-gray-600 truncate mb-1">
-            {application.job_posting?.title}
-          </p>
-          <div className="text-xs text-gray-500">
-            Applied {new Date(application.applied_at).toLocaleDateString()} at {new Date(application.applied_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-          </div>
+            <p className="text-sm text-gray-600 truncate mb-1">
+              {application.job_posting?.title}
+            </p>
+            <div className="text-xs text-gray-500">
+              Applied {new Date(application.applied_at).toLocaleDateString()} at{" "}
+              {new Date(application.applied_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </div>
           </div>
         </div>
         {/* <ChevronRightIcon className="w-5 h-5 text-gray-400 group-hover:text-blue-600 flex-shrink-0" /> */}
@@ -517,15 +648,15 @@ const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
       className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group"
     >
       <div className="flex items-center gap-3">
-        <div className="text-gray-500 group-hover:text-blue-600">
-          {icon}
-        </div>
+        <div className="text-gray-500 group-hover:text-blue-600">{icon}</div>
         <span className="font-medium text-gray-700 group-hover:text-blue-600">
           {label}
         </span>
       </div>
       {badge !== undefined && (
-        <span className={`px-2 py-1 rounded-full text-xs font-medium ${badgeColors[badgeColor]}`}>
+        <span
+          className={`px-2 py-1 rounded-full text-xs font-medium ${badgeColors[badgeColor]}`}
+        >
           {badge}
         </span>
       )}
@@ -566,7 +697,8 @@ const StatusBadge = ({ status, size = "default" }) => {
     icon: <ClockIcon className="w-3 h-3" />,
   };
 
-  const sizeClasses = size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-xs";
+  const sizeClasses =
+    size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-xs";
 
   return (
     <span

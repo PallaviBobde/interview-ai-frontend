@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../../../lib/supabaseClient";
 import { useAuth } from "../../../../../providers/AuthProvider";
 import {
   SparklesIcon,
-  XMarkIcon,
   PlusIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
@@ -17,15 +16,12 @@ export default function CreateJobPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [showAI, setShowAI] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-
-  const [aiForm, setAiForm] = useState({
-    role: "",
-    company: "",
-    skills: "",
-    experience: "",
-  });
+  const [locationQuery, setLocationQuery] = useState("");
+  const [locationResults, setLocationResults] = useState([]);
+  const [locationSelected, setLocationSelected] = useState(false);
+  const [requiredSkills, setRequiredSkills] = useState([]);
+  const [optionalSkills, setOptionalSkills] = useState([]);
 
   const [screeningQuestions, setScreeningQuestions] = useState([]);
 
@@ -51,6 +47,79 @@ export default function CreateJobPage() {
     is_featured: false,
     application_deadline: null,
   });
+
+  const MAX_REQUIRED_SKILLS = 10;
+  const MAX_OPTIONAL_SKILLS = 10;
+
+  const suggestedSkills = [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "JavaScript",
+    "Node.js",
+    "Express",
+    "PostgreSQL",
+    "MongoDB",
+    "AWS",
+    "Docker",
+  ];
+
+  const fetchLocations = async (query) => {
+    if (query.length < 3 || locationSelected) return;
+
+    const res = await fetch(`/api/location/search?q=${query}`);
+    const data = await res.json();
+    setLocationResults(data);
+  };
+
+  const addSkill = (value, type) => {
+    const skill = value.trim();
+    if (!skill) return;
+
+    if (type === "required") {
+      if (
+        requiredSkills.includes(skill) ||
+        requiredSkills.length >= MAX_REQUIRED_SKILLS
+      )
+        return;
+
+      setRequiredSkills([...requiredSkills, skill]);
+    } else {
+      if (
+        optionalSkills.includes(skill) ||
+        optionalSkills.length >= MAX_OPTIONAL_SKILLS
+      )
+        return;
+
+      setOptionalSkills([...optionalSkills, skill]);
+    }
+  };
+
+  const removeSkill = (skill, type) => {
+    if (type === "required") {
+      setRequiredSkills(requiredSkills.filter((s) => s !== skill));
+    } else {
+      setOptionalSkills(optionalSkills.filter((s) => s !== skill));
+    }
+  };
+
+  const handleSkillKeyDown = (e, type) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      addSkill(e.target.value, type);
+      e.target.value = "";
+    }
+  };
+
+  useEffect(() => {
+    if (locationSelected) return;
+
+    const t = setTimeout(() => {
+      fetchLocations(locationQuery);
+    }, 300);
+
+    return () => clearTimeout(t);
+  }, [locationQuery, locationSelected]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -81,14 +150,6 @@ export default function CreateJobPage() {
     setForm({ ...form, screening_questions: updated });
   };
 
-  const parseSkills = (skills) =>
-    skills
-      ? skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [];
-
   const submitJob = async (status) => {
     if (!form.title || !form.description) {
       setError("Job title and description are required.");
@@ -101,7 +162,7 @@ export default function CreateJobPage() {
     const { data, error } = await supabase
       .from("job_posting")
       .insert({
-        recruiter_id: user.id,
+        created_by_recruiter_id: user.id,
         title: form.title,
         description: form.description,
         location: form.location,
@@ -115,8 +176,8 @@ export default function CreateJobPage() {
         salary_max: form.salary_max,
         salary_currency: form.salary_currency,
         salary_period: form.salary_period,
-        skills_required: parseSkills(form.skills_required),
-        skills_optional: parseSkills(form.skills_optional),
+        skills_required: requiredSkills,
+        skills_optional: optionalSkills,
         ai_interview_enabled: form.ai_interview_enabled,
         auto_reject_enabled: form.auto_reject_enabled,
         screening_questions: form.screening_questions,
@@ -142,43 +203,50 @@ export default function CreateJobPage() {
   };
 
   /* ---------------- AI GENERATE ---------------- */
-  const generateJob = async () => {
+  const generateDescriptionFromTitle = async () => {
+    if (!form.title) {
+      setError("Please enter a job title first.");
+      return;
+    }
+
     setAiLoading(true);
+    setError(null);
 
-    const description = `
-We are hiring a ${aiForm.role} at a fast-growing ${aiForm.company}.
-
-Required Skills:
-${aiForm.skills}
-
-Experience: ${aiForm.experience}
-
-You will be responsible for building scalable, modern applications and working with a talented engineering team.
-    `;
-
-    setTimeout(() => {
-      setForm({
-        ...form,
-        title: `${aiForm.role} - ${aiForm.company}`,
-        location: "Remote",
-        employment_type: "full_time",
-        description,
-        skills_required: aiForm.skills,
-        experience_min: aiForm.experience.match(/(\d+)/)?.[0] || 2,
+    try {
+      const res = await fetch("http://localhost:4000/api/job-description/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.title,
+          requiredSkills,
+          optionalSkills,
+          experience_min: form.experience_min,
+          experience_max: form.experience_max,
+        }),
       });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setForm((prev) => ({
+        ...prev,
+        description: data.description,
+      }));
+    } catch (err) {
+      setError(err.message || "Failed to generate description");
+    } finally {
       setAiLoading(false);
-      setShowAI(false);
-    }, 1200);
+    }
   };
 
-  console.log("user::", user);
   return (
-    <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8 text-gray-700">
+    <div className="mx-auto p-6 gap-8 text-gray-700">
       {/* LEFT FORM */}
       <div className="lg:col-span-2">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-gray-900">
               Create Job Posting
             </h1>
             <p className="text-gray-600 mt-1">
@@ -186,16 +254,9 @@ You will be responsible for building scalable, modern applications and working w
               description
             </p>
           </div>
-          {/* <button
-            onClick={() => setShowAI(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg transition-all duration-200"
-          >
-            <SparklesIcon className="w-5 h-5" />
-            AI Generate
-          </button> */}
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 space-y-6">
+        <div className="bg-white border border-gray-200 rounded-lg p-8 space-y-6">
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1">
@@ -209,15 +270,40 @@ You will be responsible for building scalable, modern applications and working w
               />
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 relative">
               <label className="text-sm text-gray-700">Location</label>
+
               <input
-                name="location"
-                value={form.location}
-                onChange={handleChange}
-                placeholder="e.g. Bangalore, KA / Remote"
-                className="w-full border border-gray-200 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                value={locationQuery}
+                onChange={(e) => {
+                  setLocationSelected(false); // allow search again
+                  setLocationQuery(e.target.value);
+                }}
+                onBlur={() => {
+                  setTimeout(() => setLocationResults([]), 150);
+                }}
+                placeholder="Start typing city, state, country"
+                className="w-full border border-gray-200 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500"
               />
+
+              {locationResults.length > 0 && (
+                <div className="absolute z-20 bg-white border border-gray-200 rounded-lg mt-1 w-full divide-y divide-gray-200">
+                  {locationResults.map((loc) => (
+                    <button
+                      key={loc.place_id}
+                      onClick={() => {
+                        setForm({ ...form, location: loc.display_name });
+                        setLocationQuery(loc.display_name);
+                        setLocationResults([]);
+                        setLocationSelected(true);
+                      }}
+                      className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
+                    >
+                      {loc.display_name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -346,25 +432,89 @@ You will be responsible for building scalable, modern applications and working w
 
           {/* Skills */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-1">
+            {/* Required Skills */}
+            <div className="space-y-2">
               <label className="text-sm text-gray-700">Required Skills</label>
-              <input
-                name="skills_required"
-                value={form.skills_required || ""}
-                onChange={handleChange}
-                placeholder="React, Next.js, TypeScript"
-                className="w-full border border-gray-200 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
+              <p className="text-xs text-gray-500">
+                Press Enter or comma to add • Max {MAX_REQUIRED_SKILLS}
+              </p>
+
+              <div className="flex flex-wrap gap-2 border border-gray-200 rounded-lg p-2 focus-within:ring-2 focus-within:ring-indigo-500">
+                {requiredSkills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="flex items-center gap-1 bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm"
+                  >
+                    {skill}
+                    <button
+                      onClick={() => removeSkill(skill, "required")}
+                      className="hover:text-red-500"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+
+                <input
+                  disabled={requiredSkills.length >= MAX_REQUIRED_SKILLS}
+                  placeholder={
+                    requiredSkills.length >= MAX_REQUIRED_SKILLS
+                      ? "Skill limit reached"
+                      : "Type skill and press Enter"
+                  }
+                  onKeyDown={(e) => handleSkillKeyDown(e, "required")}
+                  className="flex-1 min-w-[120px] outline-none p-1 text-sm disabled:opacity-50"
+                />
+              </div>
+              {/* Suggested Skills */}
+              {requiredSkills.length < MAX_REQUIRED_SKILLS && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {suggestedSkills
+                    .filter((s) => !requiredSkills.includes(s))
+                    .slice(0, 8)
+                    .map((skill) => (
+                      <button
+                        key={skill}
+                        onClick={() => addSkill(skill, "required")}
+                        className="px-3 py-1 text-xs bg-gray-100 hover:bg-indigo-100 hover:text-indigo-700 rounded-full transition"
+                      >
+                        + {skill}
+                      </button>
+                    ))}
+                </div>
+              )}
             </div>
-            <div className="space-y-1">
+
+            {/* Optional Skills */}
+            <div className="space-y-2">
               <label className="text-sm text-gray-700">Optional Skills</label>
-              <input
-                name="skills_optional"
-                value={form.skills_optional || ""}
-                onChange={handleChange}
-                placeholder="GraphQL, Docker, AWS"
-                className="w-full border border-gray-200 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
+              <p className="text-xs text-gray-500">
+                Press Enter or comma to add • Max {MAX_REQUIRED_SKILLS}
+              </p>
+
+              <div className="flex flex-wrap gap-2 border border-gray-200 rounded-lg p-2 focus-within:ring-2 focus-within:ring-indigo-500">
+                {optionalSkills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="flex items-center gap-1 bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm"
+                  >
+                    {skill}
+                    <button
+                      onClick={() => removeSkill(skill, "optional")}
+                      className="hover:text-red-500"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+
+                <input
+                  placeholder="Optional skill"
+                  disabled={optionalSkills.length >= MAX_REQUIRED_SKILLS}
+                  onKeyDown={(e) => handleSkillKeyDown(e, "optional")}
+                  className="flex-1 min-w-[120px] outline-none p-1 text-sm"
+                />
+              </div>
             </div>
           </div>
 
@@ -422,7 +572,19 @@ You will be responsible for building scalable, modern applications and working w
 
           {/* Description */}
           <div className="space-y-1">
-            <label className="text-sm text-gray-700">Job Description *</label>
+            <div className="flex items-center justify-between">
+              <label className="text-sm text-gray-700">Job Description *</label>
+              <button
+                type="button"
+                onClick={generateDescriptionFromTitle}
+                disabled={aiLoading || !form.title}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 disabled:opacity-50"
+              >
+                <SparklesIcon className="w-4 h-4" />
+                {aiLoading ? "Generating..." : "Auto-generate"}
+              </button>
+            </div>
+
             <textarea
               name="description"
               value={form.description}
@@ -434,7 +596,7 @@ You will be responsible for building scalable, modern applications and working w
           </div>
 
           {/* Advanced Options */}
-          <div className="p-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl">
+          <div className="p-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg">
             <h3 className="font-semibold text-lg mb-4 text-gray-800">
               Advanced Options
             </h3>
@@ -513,177 +675,6 @@ You will be responsible for building scalable, modern applications and working w
           </div>
         </div>
       </div>
-
-      {/* RIGHT ENHANCED PREVIEW */}
-      {/* <div className="lg:col-span-1">
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 sticky top-24">
-          <h3 className="font-bold text-xl mb-6 text-gray-900 flex items-center gap-2">
-            Live Preview
-          </h3>
-          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-white rounded-2xl p-4">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 leading-tight">
-                  {form.title || "Job Title"}
-                </h2>
-                {form.is_featured && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-yellow-400 to-orange-400 text-xs font-bold text-white rounded-full mt-2">
-                    Featured
-                  </span>
-                )}
-              </div>
-              {form.employment_type !== "full_time" && (
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                    form.employment_type === "internship"
-                      ? "bg-green-100 text-green-800"
-                      : "bg-purple-100 text-purple-800"
-                  }`}
-                >
-                  {form.employment_type
-                    .replace("_", " ")
-                    .replace(/\b\w/g, (l) => l.toUpperCase())}
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-3 mb-6">
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-indigo-500 rounded-full" />
-                <span>{form.location || "Location"}</span>
-              </div>
-
-              {form.salary_min && form.salary_max && (
-                <div className="flex items-center gap-2 text-2xl font-bold text-indigo-600">
-                  <span>₹</span>
-                  <span>{form.salary_min.toLocaleString()}</span>
-                  <span>-</span>
-                  <span>{form.salary_max.toLocaleString()}</span>
-                  <span className="text-sm font-normal text-gray-600">
-                    {form.salary_period === "monthly" ? "/mo" : "/yr"}
-                  </span>
-                </div>
-              )}
-
-              {(form.skills_required || form.experience_min) && (
-                <div className="flex flex-wrap gap-2">
-                  {form.skills_required && (
-                    <span className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">
-                      {form.skills_required}
-                    </span>
-                  )}
-                  {form.experience_min && (
-                    <span className="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">
-                      {form.experience_min}+ years exp
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-gray-200 pt-6">
-              <p className="text-sm text-gray-600 mb-4 line-clamp-4">
-                {form.description || "Job description will appear here..."}
-              </p>
-
-              {screeningQuestions.length > 0 && (
-                <div className="mt-4 p-4 bg-white rounded-lg border">
-                  <h4 className="font-semibold text-sm mb-2 text-gray-800">
-                    📋 Screening Questions ({screeningQuestions.length})
-                  </h4>
-                  <div className="space-y-1">
-                    {screeningQuestions.slice(0, 2).map((q, i) => (
-                      <p key={i} className="text-xs text-gray-600">
-                        {q.question || `Question ${i + 1}`}
-                      </p>
-                    ))}
-                    {screeningQuestions.length > 2 && (
-                      <p className="text-xs text-gray-500">
-                        +{screeningQuestions.length - 2} more
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
-              <span>Posted by {user?.email?.split("@")[0]}</span>
-              <span className="font-semibold text-blue-500 border border-blue-500 p-2 rounded-lg">Apply Now →</span>
-            </div>
-          </div>
-        </div>
-      </div> */}
-
-      {/* AI MODAL */}
-      {showAI && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-8 w-full max-w-md animate-in slide-in-from-bottom-4 duration-300">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                ✨ AI Job Generator
-              </h3>
-              <button
-                onClick={() => setShowAI(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <XMarkIcon className="w-6 h-6" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <input
-                placeholder="Job Role (e.g. Fullstack Developer)"
-                value={aiForm.role}
-                onChange={(e) => setAiForm({ ...aiForm, role: e.target.value })}
-                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-              <input
-                placeholder="Company Type (e.g. SaaS startup, Fintech)"
-                value={aiForm.company}
-                onChange={(e) =>
-                  setAiForm({ ...aiForm, company: e.target.value })
-                }
-                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-              <input
-                placeholder="Key Skills (e.g. React, Node.js, PostgreSQL)"
-                value={aiForm.skills}
-                onChange={(e) =>
-                  setAiForm({ ...aiForm, skills: e.target.value })
-                }
-                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-              <input
-                placeholder="Experience (e.g. 3-5 years)"
-                value={aiForm.experience}
-                onChange={(e) =>
-                  setAiForm({ ...aiForm, experience: e.target.value })
-                }
-                className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-            </div>
-
-            <button
-              onClick={generateJob}
-              disabled={aiLoading || !aiForm.role || !aiForm.company}
-              className="w-full mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-lg font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
-            >
-              {aiLoading ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <SparklesIcon className="w-5 h-5" />
-                  Generate Job Post
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
@@ -13,48 +13,28 @@ import {
 } from "@heroicons/react/24/outline";
 import { useAuth } from "../../providers/AuthProvider";
 
+/* ---------------- CONFIG ---------------- */
+
 const NAV_CONFIG = {
   candidate: {
     loggedIn: [
       { name: "Dashboard", href: "/dashboard/candidate" },
       { name: "Jobs", href: "/jobs" },
-      // { name: "Mock Interviews", href: "/mock-interviews" },
-      // { name: "Applications", href: "/candidate/applications" },
     ],
-    loggedOut: [
-      { name: "Jobs", href: "/jobs" },
-      // { name: "Mock Interviews", href: "/mock-interviews" },
-    ],
+    loggedOut: [{ name: "Jobs", href: "/jobs" }],
     ctas: [
-      {
-        name: "Start Free",
-        href: "/auth/signup?role=candidate",
-        variant: "outline",
-      },
+      { name: "Start Free", href: "/auth/signup?role=candidate", variant: "outline" },
       { name: "Login", href: "/auth/login?role=candidate", variant: "primary" },
     ],
   },
-
   recruiter: {
     loggedIn: [
       { name: "Dashboard", href: "/dashboard/recruiter" },
-      // { name: "Create Job", href: "/dashboard/recruiter/jobs/new" },
       { name: "Jobs", href: "/dashboard/recruiter/jobs" },
-      // { name: "Candidates", href: "/recruiter/candidates" },
-      // { name: "AI Interviews", href: "/recruiter/interviews" },
     ],
-    loggedOut: [
-      { name: "Open Jobs", href: "/jobs" },
-      // { name: "Features", href: "#features" },
-      // { name: "Pricing", href: "/pricing" },
-      // { name: "How It Works", href: "#how-it-works" },
-    ],
+    loggedOut: [{ name: "Open Jobs", href: "/jobs" }],
     ctas: [
-      {
-        name: "Start Free",
-        href: "/auth/signup?role=recruiter",
-        variant: "outline",
-      },
+      { name: "Start Free", href: "/auth/signup?role=recruiter", variant: "outline" },
       { name: "Login", href: "/auth/login?role=recruiter", variant: "primary" },
     ],
   },
@@ -73,23 +53,26 @@ const ROLE_STYLES = {
   },
 };
 
+/* ---------------- HEADER ---------------- */
+
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const shouldRenderHeader = !pathname.startsWith("/dashboard");
-
   const { user, isLoggedIn, role } = useAuth();
 
-  const roleParam = searchParams.get("role");
-  const [landingRole, setLandingRole] = useState(roleParam === "candidate" || roleParam === "recruiter"
-      ? roleParam
-      : "recruiter");
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
+  const shouldRenderHeader = !pathname.startsWith("/dashboard");
   const isLandingPage = pathname === "/";
+
+  const roleParam = searchParams.get("role");
+  const [landingRole, setLandingRole] = useState(
+    roleParam === "candidate" || roleParam === "recruiter"
+      ? roleParam
+      : "recruiter"
+  );
 
   const resolvedRole = isLoggedIn ? role : landingRole;
   const styles = ROLE_STYLES[resolvedRole];
@@ -105,68 +88,76 @@ export default function Header() {
     return NAV_CONFIG[resolvedRole].ctas;
   }, [isLoggedIn, resolvedRole]);
 
-  const isActive = (href) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = useCallback(
+    (href: string) =>
+      href === "/" ? pathname === "/" : pathname.startsWith(href),
+    [pathname]
+  );
 
   const logout = async () => {
     await supabase.auth.signOut();
     router.push("/");
   };
 
-  const switchLandingRole = (role) => {
+  const switchLandingRole = (role: "candidate" | "recruiter") => {
     setLandingRole(role);
     router.push(`${pathname}?role=${role}`, { scroll: false });
   };
 
-  return shouldRenderHeader ? (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
+  if (!shouldRenderHeader) return null;
+
+  return (
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-100 text-gray-700">
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
+        
+        {/* LEFT: LOGO ONLY */}
+        <Link href="/" className="flex items-center gap-2 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center">
             <SparklesIcon className="w-5 h-5 text-white" />
           </div>
-          <span className="font-bold text-lg text-gray-800">InterviewAI</span>
+          <span className="font-bold text-lg">InterviewAI</span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex gap-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
-                isActive(item.href)
-                  ? styles.active
-                  : `text-gray-700 ${styles.hover}`
-              }`}
-            >
-              {item.name}
-            </Link>
-          ))}
-        </nav>
+        {/* RIGHT: EVERYTHING ELSE */}
+        <div className="flex items-center gap-4">
 
-        {/* Landing Role Toggle */}
-        {isLandingPage && !user && (
-          <div className="hidden md:flex gap-2 border rounded-full px-1 py-1">
-            {["recruiter", "candidate"].map((r) => (
-              <button
-                key={r}
-                onClick={() => switchLandingRole(r)}
-                className={`px-3 py-1 text-sm rounded-full ${
-                  landingRole === r
-                    ? `${styles.primary} text-white`
-                    : "text-gray-600"
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex gap-1">
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  isActive(item.href)
+                    ? styles.active
+                    : `text-gray-700 ${styles.hover}`
                 }`}
               >
-                For {r}
-              </button>
+                {item.name}
+              </Link>
             ))}
-          </div>
-        )}
+          </nav>
 
-        {/* Right Section */}
-        <div className="flex items-center gap-3">
+          {/* Landing Role Toggle */}
+          {isLandingPage && !user && (
+            <div className="hidden md:flex gap-1 border border-gray-200 rounded-full p-1">
+              {["recruiter", "candidate"].map((r) => (
+                <button
+                  key={r}
+                  onClick={() => switchLandingRole(r as any)}
+                  className={`px-3 py-1 text-sm rounded-full transition ${
+                    landingRole === r
+                      ? `${styles.primary} text-white`
+                      : "text-gray-600"
+                  }`}
+                >
+                  For {r}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Desktop CTAs */}
           {!user && (
             <div className="hidden md:flex gap-2">
               {ctaItems.map((cta) => (
@@ -176,7 +167,7 @@ export default function Header() {
                   className={`px-4 py-2 rounded-lg text-sm font-medium ${
                     cta.variant === "primary"
                       ? `${styles.primary} text-white`
-                      : "border border-gray-300 text-gray-700"
+                      : "border border-gray-300"
                   }`}
                 >
                   {cta.name}
@@ -185,39 +176,30 @@ export default function Header() {
             </div>
           )}
 
+          {/* Profile */}
           {user && (
             <div className="relative">
               <button
                 onClick={() => setProfileOpen((v) => !v)}
                 className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-100"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 bg-blue-600 rounded-full">
-                    <span className="text-white font-semibold">
-                      {user.email[0].toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="text-left">
-                    <p className="font-semibold text-gray-900 text-sm">
-                      {user.email}
-                    </p>
-                    <p className="text-sm text-gray-500">{role}</p>
-                  </div>
+                <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
+                  {user.email[0].toUpperCase()}
                 </div>
-                <ChevronDownIcon className="w-4 h-4 text-gray-800" />
+                <ChevronDownIcon className="w-4 h-4" />
               </button>
 
               {profileOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white border rounded-lg shadow-lg">
                   <Link
                     href={`/dashboard/${role}/profile`}
-                    className="block px-4 py-2 text-sm hover:bg-gray-100 text-gray-700"
+                    className="block px-4 py-2 text-sm hover:bg-gray-100"
                   >
                     Profile
                   </Link>
                   <Link
                     href={`/dashboard/${role}`}
-                    className="block px-4 py-2 text-sm hover:bg-gray-100 text-gray-700"
+                    className="block px-4 py-2 text-sm hover:bg-gray-100"
                   >
                     Dashboard
                   </Link>
@@ -233,19 +215,47 @@ export default function Header() {
             </div>
           )}
 
-          {/* Mobile menu toggle */}
+          {/* Mobile Toggle */}
           <button
             onClick={() => setMenuOpen((v) => !v)}
             className="md:hidden p-2 rounded-lg hover:bg-gray-100"
           >
-            {menuOpen ? (
-              <XMarkIcon className="w-6 h-6" />
-            ) : (
-              <Bars3Icon className="w-6 h-6" />
-            )}
+            {menuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
           </button>
         </div>
       </div>
+
+      {/* MOBILE MENU (FULL WIDTH) */}
+      {menuOpen && (
+        <div className="md:hidden border-t bg-white px-4 py-4 space-y-3">
+          {navItems.map((item) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className="block py-2 text-sm font-medium"
+            >
+              {item.name}
+            </Link>
+          ))}
+
+          {!user &&
+            ctaItems.map((cta) => (
+              <Link
+                key={cta.name}
+                href={cta.href}
+                onClick={() => setMenuOpen(false)}
+                className={`block text-center py-2 rounded-lg ${
+                  cta.variant === "primary"
+                    ? `${styles.primary} text-white`
+                    : "border"
+                }`}
+              >
+                {cta.name}
+              </Link>
+            ))}
+        </div>
+      )}
     </header>
-  ) : null;
+  );
 }

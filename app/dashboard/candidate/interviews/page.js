@@ -40,7 +40,7 @@ export default function CandidateInterviewsPage() {
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [selectedAttempt, setSelectedAttempt] = useState(null);
+  const [selectedInterview, setSelectedInterview] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -66,10 +66,11 @@ export default function CandidateInterviewsPage() {
               status
             )
           ),
-          interview_attempt (
-            id,
-            status
-          )
+          interview_attempt!left (
+  id,
+  status,
+  job_interview_id
+)
         `
         )
         .eq("candidate_id", user.id)
@@ -124,23 +125,25 @@ export default function CandidateInterviewsPage() {
             <InterviewCard
               key={row.id}
               row={row}
-              setSelectedAttempt={setSelectedAttempt}
+              setSelectedInterview={setSelectedInterview}
               setFeedbackOpen={setFeedbackOpen}
             />
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-lg divide-y">
-          {rows.map((row) => (
-            <InterviewRow key={row.id} row={row} />
-          ))}
+        <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-200">
+          <InterviewTable
+    rows={rows}
+    setSelectedInterview={setSelectedInterview}
+    setFeedbackOpen={setFeedbackOpen}
+  />
         </div>
       )}
 
       <InterviewFeedbackModal
         open={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
-        attemptId={selectedAttempt}
+        interview={selectedInterview}
       />
     </div>
   );
@@ -157,38 +160,37 @@ const Toggle = ({ active, children, onClick }) => (
   </button>
 );
 
-const InterviewCard = ({ row, setSelectedAttempt, setFeedbackOpen }) => {
+const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
   const interview = row.job_posting.job_interview;
   const attempt = row.interview_attempt?.[0];
   const statusKey = attempt?.status || "not_started";
   const status = STATUS[statusKey];
-  const Icon = status.icon;
 
   let action;
 
-  if (attempt) {
-    action =
-      attempt.status === "completed" ? (
-        <button
-          onClick={() => {
-            setSelectedAttempt(attempt.id);
-            setFeedbackOpen(true);
-          }}
-          className="text-green-600 font-medium"
-        >
-          View Feedback
-        </button>
-      ) : (
-        <Link
-          href={`/dashboard/candidate/interviews/${interview.id}`}
-          className="text-purple-600 font-medium"
-        >
-          Resume Interview →
-        </Link>
-      );
+  if (attempt?.status === "completed") {
+  action = (
+    <button
+      onClick={() => {
+        setSelectedInterview({
+          jobInterviewId: interview.id,
+          jobTitle: row.job_posting.title,
+          difficulty: interview.difficulty_level,
+          type: interview.interview_type,
+          duration: interview.time_limit_min,
+        });
+        setFeedbackOpen(true);
+      }}
+      className="text-green-600 font-medium"
+    >
+      View Feedback
+    </button>
+  );
   } else {
     action = (
-      <Button href={`/dashboard/candidate/interviews/${interview.id}`}>
+      <Button
+        href={`/dashboard/candidate/interviews/${interview.id}?applicationId=${row.id}`}
+      >
         Start Interview →
       </Button>
     );
@@ -198,12 +200,11 @@ const InterviewCard = ({ row, setSelectedAttempt, setFeedbackOpen }) => {
     <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between">
       <div>
         <h3 className="font-semibold text-gray-900">{row.job_posting.title}</h3>
-
         <span
-          className={`inline-flex items-center gap-1 mt-3 px-3 py-1 text-xs rounded-full ${status.color}`}
+          className={`inline-flex items-center gap-1 mt-3 px-3 py-1 text-xs rounded-full ${status?.color}`}
         >
-          <Icon className="w-4 h-4" />
-          {status.label}
+          {/* <Icon className="w-4 h-4" /> */}
+          {status?.label}
         </span>
 
         <div className="mt-4 text-sm text-gray-500 space-y-1">
@@ -226,7 +227,11 @@ const InterviewCard = ({ row, setSelectedAttempt, setFeedbackOpen }) => {
 const InterviewRow = ({ row }) => {
   const interview = row.job_posting.job_interview;
   const attempt = row.interview_attempt?.[0];
-  const statusKey = attempt?.status || "not_started";
+  const statusKey = attempt
+    ? attempt.status === "completed"
+      ? "completed"
+      : "in_progress"
+    : "not_started";
   const status = STATUS[statusKey];
 
   let action;
@@ -245,7 +250,7 @@ const InterviewRow = ({ row }) => {
         </button>
       ) : (
         <Link
-          href={`/dashboard/candidate/interviews/${interview.id}`}
+          href={`/dashboard/candidate/interviews/${interview.id}?applicationId=${row.id}`}
           className="text-purple-600 text-sm"
         >
           Resume
@@ -254,7 +259,7 @@ const InterviewRow = ({ row }) => {
   } else {
     action = (
       <Link
-        href={`/dashboard/candidate/interviews/${interview.id}`}
+        href={`/dashboard/candidate/interviews/${interview.id}?applicationId=${row.id}`}
         className="text-blue-600 text-sm"
       >
         Start
@@ -272,6 +277,101 @@ const InterviewRow = ({ row }) => {
       </div>
 
       {action}
+    </div>
+  );
+};
+
+const InterviewTable = ({
+  rows,
+  setSelectedInterview,
+  setFeedbackOpen,
+}) => {
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+      <table className="w-full text-sm">
+        <thead className="bg-gray-50 border-b border-gray-200">
+          <tr className="text-left text-gray-600">
+            <th className="px-5 py-3 font-medium border-r border-gray-200">Job</th>
+            <th className="px-5 py-3 font-medium border-r border-gray-200">Interview</th>
+            <th className="px-5 py-3 font-medium border-r border-gray-200">Difficulty</th>
+            <th className="px-5 py-3 font-medium border-r border-gray-200">Duration</th>
+            <th className="px-5 py-3 font-medium border-r border-gray-200">Status</th>
+            <th className="px-5 py-3 font-medium text-right">Action</th>
+          </tr>
+        </thead>
+
+        <tbody className="divide-y divide-gray-200">
+          {rows.map((row) => {
+            const interview = row.job_posting.job_interview;
+            const attempt = row.interview_attempt?.[0];
+            const statusKey = attempt?.status || "not_started";
+            const status = STATUS[statusKey];
+
+            let action;
+
+            if (attempt?.status === "completed") {
+              action = (
+                <button
+                  onClick={() => {
+                    setSelectedInterview({
+                      jobInterviewId: interview.id,
+                      jobTitle: row.job_posting.title,
+                      difficulty: interview.difficulty_level,
+                      type: interview.interview_type,
+                      duration: interview.time_limit_min,
+                    });
+                    setFeedbackOpen(true);
+                  }}
+                  className="text-green-600 font-medium hover:underline"
+                >
+                  View feedback
+                </button>
+              );
+            } else {
+              action = (
+                <Link
+                  href={`/dashboard/candidate/interviews/${interview.id}?applicationId=${row.id}`}
+                  className="text-blue-600 font-medium hover:underline"
+                >
+                  {attempt ? "Resume" : "Start"}
+                </Link>
+              );
+            }
+
+            return (
+              <tr key={row.id} className="hover:bg-gray-50">
+                <td className="px-5 py-4 font-medium text-gray-900 border-r border-gray-200">
+                  {row.job_posting.title}
+                </td>
+
+                <td className="px-5 py-4 capitalize border-r border-gray-200">
+                  {interview.interview_type}
+                </td>
+
+                <td className="px-5 py-4 capitalize border-r border-gray-200">
+                  {interview.difficulty_level}
+                </td>
+
+                <td className="px-5 py-4 border-r border-gray-200">
+                  {interview.time_limit_min} min
+                </td>
+
+                <td className="px-5 py-4 border-r border-gray-200">
+                  <span
+                    className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${status.color}`}
+                  >
+                    {status.label}
+                  </span>
+                </td>
+
+                <td className="px-5 py-4 text-right">
+                  {action}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 };

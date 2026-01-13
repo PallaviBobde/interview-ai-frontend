@@ -8,7 +8,6 @@ import {
   Squares2X2Icon,
   Bars3BottomLeftIcon,
   UserGroupIcon,
-  ClockIcon,
   ShareIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
@@ -43,7 +42,7 @@ export default function RecruiterInterviewsPage() {
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("*")
-        .eq("recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id);
 
       const jobIds = jobsData?.map((j) => j.id) || [];
 
@@ -204,7 +203,7 @@ const InterviewJobCard = ({ job }) => {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="group bg-white border border-gray-200 rounded-2xl p-6 flex flex-col justify-between hover:shadow-lg transition-all">
+    <div className="group bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between hover:shadow-lg transition-all">
       
       {/* TOP */}
       <div>

@@ -66,7 +66,7 @@ export default function StartInterview() {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <div className="bg-white border rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white border rounded-lg shadow-sm overflow-hidden">
         {/* Header */}
         <div className="border-b p-8">
           <h1 className="text-2xl font-bold text-gray-900">

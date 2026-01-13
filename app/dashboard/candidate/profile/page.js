@@ -344,7 +344,7 @@ export default function CandidateProfilePage() {
       {activeTab === "profile" && (
         <>
           {/* PROFILE SUMMARY */}
-          <div className="bg-white border rounded-2xl p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+          <div className="bg-white border rounded-lg p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
             {/* LEFT */}
             <div className="flex items-start gap-4">
               {/* Avatar */}
@@ -749,7 +749,7 @@ export default function CandidateProfilePage() {
 
             {/* RIGHT */}
             <div className="space-y-6">
-              <div className="bg-white border rounded-2xl p-6 space-y-5">
+              <div className="bg-white border rounded-lg p-6 space-y-5">
                 <h3 className="font-semibold text-gray-900 text-sm">
                   Visibility & Availability
                 </h3>
@@ -877,7 +877,7 @@ export default function CandidateProfilePage() {
                 )}
               </div>
 
-              <div className="bg-white border rounded-2xl p-6 space-y-6">
+              <div className="bg-white border rounded-lg p-6 space-y-6">
                 <div className="space-y-4">
                   <h3 className="font-semibold text-gray-900 text-sm">
                     Profile Strength

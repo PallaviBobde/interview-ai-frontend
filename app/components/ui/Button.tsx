@@ -10,7 +10,7 @@ type ButtonSize = "sm" | "md" | "lg";
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  href?: string; // if provided → acts as Link
+  href?: string;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   isLoading?: boolean;
@@ -67,7 +67,6 @@ export default function Button({
     </>
   );
 
-  // 👉 Render as Link
   if (href) {
     return (
       <Link href={href} className={classes}>
@@ -76,7 +75,6 @@ export default function Button({
     );
   }
 
-  // 👉 Render as Button
   return (
     <button
       className={classes}

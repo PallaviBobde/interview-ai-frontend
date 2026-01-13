@@ -12,8 +12,10 @@ import {
   ArrowTrendingUpIcon,
   ChevronRightIcon,
   UserIcon,
+  ArrowRightIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
+import Button from "../../components/ui/Button";
 
 export default function CandidateDashboard() {
   const router = useRouter();
@@ -137,9 +139,7 @@ export default function CandidateDashboard() {
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b flex justify-between items-center">
               <h2 className="font-semibold text-gray-900">Recommended Jobs</h2>
-              <Link href="/dashboard/candidate/jobs" className="text-sm text-blue-600 flex items-center gap-1">
-                View all <ChevronRightIcon className="w-4 h-4" />
-              </Link>
+              <Button href="/dashboard/candidate/jobs" rightIcon={<ChevronRightIcon className="w-4 h-4" />} variant="outline">View all</Button>
             </div>
 
             {recommendedJobs.length === 0 ? (
@@ -154,12 +154,7 @@ export default function CandidateDashboard() {
                         {job.location || "Remote"} · {job.employment_type?.replace("_", " ")}
                       </p>
                     </div>
-                    <Link
-                      href={`/jobs/${job.id}`}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                    >
-                      View
-                    </Link>
+                    <Button href={`/dashboard/candidate/jobs`} rightIcon={<ArrowRightIcon className="w-4 h-4" />}>View</Button>
                   </div>
                 ))}
               </div>
@@ -170,9 +165,7 @@ export default function CandidateDashboard() {
             interviews.length > 0 && <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="px-6 py-4 border-b flex justify-between items-center">
               <h2 className="font-semibold text-gray-900">AI Interviews</h2>
-              <Link href="/dashboard/candidate/interviews" className="text-sm text-blue-600">
-                View all
-              </Link>
+              <Button href="/dashboard/candidate/interviews">View all</Button>
             </div>
 
             <div className="divide-y">

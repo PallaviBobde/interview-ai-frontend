@@ -145,7 +145,7 @@ export default function EditJobModal({ job, onClose, onSave }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
       <div
         ref={modalRef}
-        className="bg-white w-full max-w-3xl rounded-2xl shadow-xl flex flex-col max-h-[90vh]"
+        className="bg-white w-full max-w-3xl rounded-lg shadow-xl flex flex-col max-h-[90vh]"
       >
         {/* HEADER */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">

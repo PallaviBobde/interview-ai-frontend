@@ -56,7 +56,6 @@ export default function PublicCandidateProfilePage() {
     );
   }
 
-  /* ---------------- PROFILE VIEW ---------------- */
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
         <ResumeView candidateInformation={candidate} />

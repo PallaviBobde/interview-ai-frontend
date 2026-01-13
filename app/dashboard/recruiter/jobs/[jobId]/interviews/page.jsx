@@ -4,9 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../../../lib/supabaseClient";
 import Loader from "../../../../../components/common/Loader";
-import {
-  EyeIcon,
-} from "@heroicons/react/24/outline";
+import { EyeIcon } from "@heroicons/react/24/outline";
 import { InterviewModal } from "../../../../../components/dashboard/InterviewModal";
 
 export default function InterviewPerformancePage() {
@@ -43,17 +41,25 @@ export default function InterviewPerformancePage() {
         .from("interview_attempt")
         .select(
           `
-          id,
-          status,
-          overall_score,
-          candidate_profile ( first_name, last_name ),
-          interview_evaluation (
-            final_summary,
-            strengths,
-            weaknesses,
-            ai_decision
-          )
-        `
+    id,
+    status,
+    integrity_score,
+    started_at,
+    ended_at,
+    created_at,
+
+    candidate_profile (
+      first_name,
+      last_name
+    ),
+
+    interview_evaluation (
+      ai_decision,
+      score,
+      hire_confidence,
+      final_summary
+    )
+  `
         )
         .eq("job_interview_id", interview.id)
         .order("created_at", { ascending: false });
@@ -81,6 +87,8 @@ export default function InterviewPerformancePage() {
     );
   }
 
+  console.log("Attempts:", attempts);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-8">
@@ -90,34 +98,128 @@ export default function InterviewPerformancePage() {
           <p className="text-gray-600">AI Interview Results</p>
         </div>
 
-        {/* List */}
-        <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
-          {attempts.map((a) => (
-            <div
-              key={a.id}
-              className="px-6 py-4 flex justify-between items-center hover:bg-gray-50"
-            >
-              <div>
-                <p className="font-medium text-gray-900">
-                  {a.candidate_profile?.first_name}{" "}
-                  {a.candidate_profile?.last_name}
-                </p>
-                <StatusBadge status={a.status} />
-              </div>
+        {/* Table */}
+        <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
+              <tr>
+                <th className="px-4 py-3 text-left border-r border-gray-200">
+                  Candidate
+                </th>
+                <th className="px-4 py-3 text-left border-r border-gray-200">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-center border-r border-gray-200">
+                  Score
+                </th>
+                <th className="px-6 py-3 text-center font-medium border-r border-gray-200">
+                  AI Decision
+                </th>
+                <th className="px-4 py-3 text-left border-r border-gray-200">
+                  Recommendation
+                </th>
+                <th className="px-4 py-3 text-center border-r border-gray-200">
+                  Summary
+                </th>
+                <th className="px-4 py-3 text-center border-r border-gray-200">
+                  Integrity
+                </th>
+                <th className="px-4 py-3 text-left border-r border-gray-200">
+                  Started
+                </th>
+                <th className="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
 
-              <div className="flex items-center gap-6">
-                <CircularScore score={a.overall_score} />
-                <DecisionBadge value={a.interview_evaluation?.ai_decision} />
-                <button
-                  onClick={() => setSelected(a)}
-                  className="flex items-center gap-2 text-purple-600 text-sm"
-                >
-                  <EyeIcon className="w-4 h-4" />
-                  View
-                </button>
-              </div>
-            </div>
-          ))}
+            <tbody className="divide-y text-gray-700">
+              {attempts.map((a) => (
+                <tr key={a.id} className="hover:bg-gray-50">
+                  {/* Candidate */}
+                  <td className="px-4 py-3 border-r border-gray-100">
+                    <p className="font-medium text-gray-900">
+                      {a.candidate_profile?.first_name}{" "}
+                      {a.candidate_profile?.last_name}
+                    </p>
+                  </td>
+
+                  {/* Status */}
+                  <td className="px-4 py-3 text-gray-500 uppercase border-r border-gray-100">
+                    <StatusBadge status={a.status} />
+                  </td>
+
+                  <td className="px-6 py-4 text-center border-r border-gray-100">
+                    <div className="flex flex-col items-center gap-1">
+                      <CircularScore
+                        score={a.interview_evaluation.score}
+                        max={10}
+                        size={36}
+                      />
+                      <span className="text-xs text-gray-500">Score /10</span>
+                    </div>
+                  </td>
+
+                  <td className="px-6 py-4 text-center border-r border-gray-100">
+                    <div className="flex flex-col items-center gap-1">
+                      <CircularScore
+                        score={a.interview_evaluation.hire_confidence}
+                        max={100}
+                        size={36}
+                      />
+                      <span className="text-xs text-gray-500">
+                        Confidence %
+                      </span>
+                    </div>
+                  </td>
+
+                  {/* Decision */}
+                  <td className="px-6 py-4 text-center border-r border-gray-100">
+                    <DecisionBadge
+                      value={a.interview_evaluation?.ai_decision}
+                    />
+                  </td>
+
+                  <td className="px-6 py-4 border-r border-gray-100">
+                    <span className="text-sm text-gray-700">
+                      {a.interview_evaluation?.final_summary}
+                    </span>
+                  </td>
+
+                  {/* Integrity */}
+                  <td className="px-4 py-3 text-center border-r border-gray-100">
+                    <span
+                      className={`text-sm font-semibold ${
+                        a.integrity_score < 70
+                          ? "text-red-600"
+                          : a.integrity_score < 85
+                          ? "text-yellow-600"
+                          : "text-green-600"
+                      }`}
+                    >
+                      {a.integrity_score}
+                    </span>
+                  </td>
+
+                  {/* Started */}
+                  <td className="px-4 py-3 text-sm text-gray-500 border-r border-gray-100">
+                    {a.started_at
+                      ? new Date(a.started_at).toLocaleString()
+                      : "—"}
+                  </td>
+
+                  {/* Action */}
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      onClick={() => setSelected(a)}
+                      className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-800 font-medium text-sm"
+                    >
+                      <EyeIcon className="w-4 h-4" />
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
           {attempts.length === 0 && (
             <div className="p-10 text-center text-gray-500">
@@ -170,16 +272,30 @@ const DecisionBadge = ({ value }) => {
   );
 };
 
-const CircularScore = ({ score, size = 48 }) => {
+const CircularScore = ({
+  score,
+  max = 10, // 👈 NEW (default /10)
+  size = 48,
+  showValue = true,
+}) => {
   if (score === null || score === undefined) return null;
 
-  const percent = (score / 10) * 100;
+  const safeScore = Math.min(score, max);
+  const percent = (safeScore / max) * 100;
+
   const stroke = 4;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (percent / 100) * circumference;
 
-  const color = score >= 7 ? "#16a34a" : score >= 4 ? "#facc15" : "#dc2626";
+  // 🎨 Scale-aware colors
+  const ratio = safeScore / max;
+  const color =
+    ratio >= 0.7
+      ? "#16a34a" // green
+      : ratio >= 0.4
+      ? "#facc15" // yellow
+      : "#dc2626"; // red
 
   return (
     <div className="relative">
@@ -206,12 +322,14 @@ const CircularScore = ({ score, size = 48 }) => {
         />
       </svg>
 
-      <div
-        className="absolute inset-0 flex items-center justify-center text-xs font-semibold"
-        style={{ color }}
-      >
-        {score}
-      </div>
+      {showValue && (
+        <div
+          className="absolute inset-0 flex items-center justify-center text-xs font-semibold"
+          style={{ color }}
+        >
+          {safeScore}
+        </div>
+      )}
     </div>
   );
 };

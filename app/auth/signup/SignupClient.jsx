@@ -105,7 +105,7 @@ export default function SignupClient() {
   /* UI stays unchanged */
  return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="max-w-md mx-auto bg-white p-8 rounded-2xl border">
+      <div className="max-w-md mx-auto bg-white p-8 rounded-lg border">
         {/* ROLE SWITCH */}
         <div className="flex justify-center mb-6">
           <div className="flex gap-1 border rounded-full p-1">

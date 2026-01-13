@@ -162,7 +162,7 @@ export default function JobApplicationsPage() {
         </div>
 
         {/* TABLE */}
-        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-separate border-spacing-0">
               <thead className="bg-gray-50 border-b border-gray-200">
