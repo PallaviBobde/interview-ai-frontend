@@ -10,6 +10,7 @@ import {
   ClockIcon,
   SparklesIcon,
   CheckCircleIcon,
+  EyeIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 import InterviewFeedbackModal from "../../../components/interview/CandidateFeedbackModal";
@@ -20,6 +21,11 @@ const STATUS = {
     label: "Not started",
     color: "bg-gray-100 text-gray-700",
     icon: ClockIcon,
+  },
+  started: {
+    label: "Started",
+    color: "bg-blue-100 text-blue-700",
+    icon: SparklesIcon,
   },
   in_progress: {
     label: "In progress",
@@ -170,7 +176,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
 
   if (attempt?.status === "completed") {
     action = (
-      <button
+      <Button
         onClick={() => {
           setSelectedInterview({
             jobInterviewId: interview.id,
@@ -181,17 +187,18 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
           });
           setFeedbackOpen(true);
         }}
-        className="text-green-600 font-medium"
+        variant="outline"
+        leftIcon={<EyeIcon className="w-4 h-4" />}
       >
         View Feedback
-      </button>
+      </Button>
     );
   } else {
     action = (
       <Button
-        href={`/dashboard/candidate/interviews/${interview.id}?applicationId=${row.id}`}
+        href={`/interviews/${interview.id}?applicationId=${row.id}`}
       >
-        Start Interview →
+        {attempt ? "Resume Interview →" : "Start Interview →"}
       </Button>
     );
   }
@@ -266,12 +273,13 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
             const attempt = row.interview_attempt?.[0];
             const statusKey = attempt?.status || "not_started";
             const status = STATUS[statusKey];
+            console.log("status: ", statusKey);
 
             let action;
 
             if (attempt?.status === "completed") {
               action = (
-                <button
+                <Button
                   onClick={() => {
                     setSelectedInterview({
                       jobInterviewId: interview.id,
@@ -282,19 +290,19 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
                     });
                     setFeedbackOpen(true);
                   }}
-                  className="text-green-600 font-medium hover:underline"
+                  variant="outline"
+                  leftIcon={<EyeIcon className="w-4 h-4" />}
                 >
                   View feedback
-                </button>
+                </Button>
               );
             } else {
               action = (
-                <Link
-                  href={`/dashboard/candidate/interviews/${interview.id}?applicationId=${row.id}`}
-                  className="text-blue-600 font-medium hover:underline"
+                <Button
+                  href={`/interviews/${interview.id}?applicationId=${row.id}`}
                 >
-                  {attempt ? "Resume" : "Start"}
-                </Link>
+                  {attempt ? "Resume Interview →" : "Start Interview →"}
+                </Button>
               );
             }
 
@@ -322,17 +330,6 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
                   >
                     {status.label}
                   </span>
-                  {statusKey === "completed" && (
-                    <p className="mt-2 text-xs text-gray-500">
-                      Feedback is generated automatically and shared with
-                      recruiters as a summary.
-                    </p>
-                  )}
-                  {statusKey === "completed" && (
-                    <p className="text-xs text-gray-400 mt-1">
-                      Feedback available
-                    </p>
-                  )}
                 </td>
 
                 <td className="px-5 py-4 text-right">{action}</td>

@@ -112,7 +112,7 @@ export default function InterviewPerformancePage() {
                 <th className="px-4 py-3 text-center border-r border-gray-200">
                   Score
                 </th>
-                <th className="px-6 py-3 text-center font-medium border-r border-gray-200">
+                <th className="px-6 py-3 text-center border-r border-gray-200">
                   AI Decision
                 </th>
                 <th className="px-4 py-3 text-left border-r border-gray-200">
@@ -131,7 +131,7 @@ export default function InterviewPerformancePage() {
               </tr>
             </thead>
 
-            <tbody className="divide-y text-gray-700">
+            <tbody className="divide-y divide-gray-100 text-gray-700">
               {attempts.map((a) => (
                 <tr key={a.id} className="hover:bg-gray-50">
                   {/* Candidate */}
@@ -150,24 +150,22 @@ export default function InterviewPerformancePage() {
                   <td className="px-6 py-4 text-center border-r border-gray-100">
                     <div className="flex flex-col items-center gap-1">
                       <CircularScore
-                        score={a.interview_evaluation.score}
+                        score={a.interview_evaluation?.score}
                         max={10}
                         size={36}
                       />
-                      <span className="text-xs text-gray-500">Score /10</span>
+                      {a.interview_evaluation?.score && <span className="text-xs text-gray-500"> {a.interview_evaluation?.score} /10</span>}
                     </div>
                   </td>
 
                   <td className="px-6 py-4 text-center border-r border-gray-100">
                     <div className="flex flex-col items-center gap-1">
                       <CircularScore
-                        score={a.interview_evaluation.hire_confidence}
+                        score={a.interview_evaluation?.hire_confidence}
                         max={100}
                         size={36}
                       />
-                      <span className="text-xs text-gray-500">
-                        Confidence %
-                      </span>
+                      {a.interview_evaluation?.hire_confidence && <span className="text-xs text-gray-500"> {a.interview_evaluation?.hire_confidence} %</span>}
                     </div>
                   </td>
 

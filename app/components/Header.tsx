@@ -72,7 +72,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
-  const shouldRenderHeader = !pathname.startsWith("/dashboard");
+  const shouldRenderHeader = !pathname.startsWith("/dashboard") && !pathname.startsWith("/interviews");
   const isLandingPage = pathname === "/";
 
   const roleParam = searchParams.get("role");

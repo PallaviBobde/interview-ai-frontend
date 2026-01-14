@@ -6,6 +6,12 @@ import { supabase } from "../../../../lib/supabaseClient";
 import { useAuth } from "../../../../providers/AuthProvider";
 import Loader from "../../../components/common/Loader";
 import JobDetailsModal from "../../../components/jobs/JobDetailsModal";
+import Button from "../../../components/ui/Button";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+} from "@heroicons/react/24/outline";
 
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
@@ -101,6 +107,13 @@ export default function CandidateApplicationsPage() {
       : applications.filter((a) => a.application_status === status);
   }, [applications, status]);
 
+  const rowBg = {
+    applied: "bg-blue-50/40",
+    shortlisted: "bg-yellow-50/40",
+    rejected: "bg-red-50/40",
+    hired: "bg-green-50/40",
+  };
+
   if (loading || fetching) {
     return (
       <Loader fullScreen role="candidate" text="Loading your applications..." />
@@ -112,9 +125,7 @@ export default function CandidateApplicationsPage() {
       <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
         {/* ---------- HEADER ---------- */}
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            My Applications
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900">My Applications</h1>
           <p className="text-sm text-gray-600">
             {applications.length} total applications
           </p>
@@ -139,105 +150,125 @@ export default function CandidateApplicationsPage() {
             ))}
           </div>
 
-          {/* ---------- APPLICATION LIST ---------- */}
-          <div className="divide-y divide-gray-100">
-            {filtered.map((app) => (
-              <div
-                key={app.id}
-                className={`relative p-5 md:p-6 bg-white hover:bg-gray-50 transition
-                  ${
-                    app.application_status === "applied" &&
-                    "border-l-4 border-blue-400"
-                  }
-                  ${
-                    app.application_status === "shortlisted" &&
-                    "border-l-4 border-yellow-400"
-                  }
-                  ${
-                    app.application_status === "rejected" &&
-                    "border-l-4 border-red-400"
-                  }
-                  ${
-                    app.application_status === "hired" &&
-                    "border-l-4 border-green-400"
-                  }
-                `}
-              >
-                {/* TOP ROW */}
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <h3 className="text-base font-semibold text-gray-900">
-                      {app.job_posting.title}
-                    </h3>
+          {/* ---------- APPLICATION TABLE ---------- */}
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    Job
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    Location
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    Type
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    Applied On
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
 
-                    <div className="flex flex-wrap gap-2 text-sm text-gray-500 mt-1">
-                      <span>{app.job_posting.location || "Remote"}</span>
-                      <span>•</span>
-                      <span>
+              <tbody className="divide-y divide-gray-100 bg-white">
+                {filtered.map((app) => (
+                  <>
+                    <tr key={app.id} className="">
+                      <td className="px-2 py-2  border-r border-gray-100">
+                        <p className="font-semibold text-gray-900 hover:text-blue-600">
+                          {app.job_posting.title}
+                        </p>
+                      </td>
+
+                      <td className="px-2 py-2 text-sm text-gray-600 border-r border-gray-100">
+                        {app.job_posting.location || "Remote"}
+                      </td>
+
+                      <td className="px-2 py-2 text-sm text-gray-600 capitalize border-r border-gray-100">
                         {app.job_posting.employment_type?.replace("_", " ")}
-                      </span>
-                      <span>•</span>
-                      <span>
-                        Applied{" "}
+                      </td>
+
+                      <td className="px-2 py-2 text-sm text-gray-600 border-r border-gray-100">
                         {new Date(app.applied_at).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
+                      </td>
 
-                  <div className="flex items-center gap-3">
-                    <StatusBadge status={app.application_status} />
-                    <button
-                      onClick={() =>
-                        setSelectedJob({
-                          ...app.job_posting,
-                          screening_answers: app.screening_answers,
-                        })
-                      }
-                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition"
-                    >
-                      View job details
-                    </button>
-                  </div>
-                </div>
+                      <td className="px-2 py-2 border-r border-gray-100">
+                        <StatusBadge status={app.application_status} />
+                      </td>
 
-                {/* ---------- SCREENING ANSWERS ---------- */}
-                {app.screening_answers?.length > 0 && (
-                  <div className="mt-4">
-                    <button
-                      onClick={() =>
-                        setExpandedAppId(
-                          expandedAppId === app.id ? null : app.id
-                        )
-                      }
-                      className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-                    >
-                      {expandedAppId === app.id
-                        ? "Hide screening answers"
-                        : `View screening answers (${app.screening_answers.length})`}
-                      <span>{expandedAppId === app.id ? "▲" : "▼"}</span>
-                    </button>
+                      <td className="px-2 py-2 text-right space-x-2">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() =>
+                            setSelectedJob({
+                              ...app.job_posting,
+                              screening_answers: app.screening_answers,
+                            })
+                          }
+                        >
+                          View Job
+                        </Button>
 
-                    {expandedAppId === app.id && (
-                      <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-2 space-y-2">
-                        {app.screening_answers.map((item, index) => (
-                          <div
-                            key={index}
-                            className=" rounded-lg p-4 border border-gray-200"
+                        {app.screening_answers?.length > 0 && (
+                          <Button
+                            size="sm"
+                            // variant="ghost"
+                            variant="outline"
+                            onClick={() =>
+                              setExpandedAppId(
+                                expandedAppId === app.id ? null : app.id
+                              )
+                            }
+                            rightIcon={
+                              expandedAppId === app.id ? (
+                                <ChevronUpIcon className="w-4 h-4" />
+                              ) : (
+                                <ChevronDownIcon className="w-4 h-4" />
+                              )
+                            }
                           >
-                            <p className="text-sm font-semibold text-gray-800">
-                              {index + 1}. {item.question}
-                            </p>
-                            <p className="text-sm text-gray-700 mt-2 whitespace-pre-line">
-                              {item.answer || "No answer provided"}
-                            </p>
+                            {expandedAppId === app.id
+                              ? "Hide Answers"
+                              : "Open Answers"}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+
+                    {/* ---------- EXPANDED SCREENING ANSWERS ---------- */}
+                    {expandedAppId === app.id && (
+                      <tr
+                        className={` bg-gray-50 ${
+                          rowBg[app.application_status]
+                        }`}
+                      >
+                        <td colSpan={6} className="px-6 py-4">
+                          <div className="space-y-3">
+                            {app.screening_answers.map((item, index) => (
+                              <div key={index}>
+                                <p className="text-sm font-semibold text-gray-800">
+                                  {index + 1}. {item.question}
+                                </p>
+                                <p className="text-sm text-gray-700 mt-1 whitespace-pre-line">
+                                  {item.answer || "No answer provided"}
+                                </p>
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
+                        </td>
+                      </tr>
                     )}
-                  </div>
-                )}
-              </div>
-            ))}
+                  </>
+                ))}
+              </tbody>
+            </table>
 
             {/* ---------- EMPTY STATE ---------- */}
             {filtered.length === 0 && (
