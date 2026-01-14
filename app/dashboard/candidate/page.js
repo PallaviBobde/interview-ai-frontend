@@ -100,15 +100,15 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900">
             Candidate Dashboard
           </h1>
-          <p className="text-gray-600 mt-1">
-            Welcome back{profile?.first_name ? `, ${profile.first_name}` : ""} 👋
+          <p className="text-gray-600">
+            Welcome back{profile?.first_name ? `, ${profile.first_name}` : ""}
           </p>
         </div>
         <div className="text-sm text-gray-500">
@@ -199,7 +199,7 @@ export default function CandidateDashboard() {
           }
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="bg-white border rounded-lg p-5">
             <h2 className="font-semibold text-gray-900 mb-4">Quick Links</h2>
             <QuickLink href="/dashboard/candidate/profile" label="My Profile" icon={<UserIcon className="w-5 h-5" />} />

@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useRouter } from "next/navigation";
 import Button from "../ui/Button";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 
@@ -9,19 +10,56 @@ export default function CandidateJobCard({
   isApplied = false,
   applying = false,
   onApply,
-  onView,
   viewOnly = false,
 }) {
+  const router = useRouter();
+
   const isClosingSoon =
     job.application_deadline &&
     dayjs(job.application_deadline).diff(dayjs(), "day") <= 7;
 
+  const company = job.company;
+
+  const goToJob = () => {
+    router.push(`/jobs/${job.id}`);
+  };
+
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between hover:shadow-lg transition-all">
+    <div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col justify-between hover:shadow-md transition-all">
       {/* TOP */}
       <div>
-        <div className="flex justify-between items-start">
-          <h3 className="font-semibold text-lg text-gray-900">{job.title}</h3>
+        {/* COMPANY + FEATURED */}
+        <div className="flex justify-between items-start mb-4">
+          <button
+            onClick={(e) => {
+    e.stopPropagation();
+    window.location.href = `/companies/${company?.id}`;
+  }}
+            className="flex items-center gap-3 text-left"
+          >
+            {/* LOGO */}
+            {company?.logo_url ? (
+              <img
+                src={company.logo_url}
+                alt={company.name}
+                className="h-10 w-10 rounded-md object-contain border bg-white"
+              />
+            ) : (
+              <div className="h-10 w-10 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-gray-600">
+                {company?.name?.[0] || "C"}
+              </div>
+            )}
+
+            {/* COMPANY NAME */}
+            <div className="leading-tight">
+              <p className="text-sm font-medium text-gray-900 hover:underline">
+                {company?.name || "Company"}
+              </p>
+              <p className="text-xs text-gray-500">
+                {company?.location || job.location || "Remote"}
+              </p>
+            </div>
+          </button>
 
           {job.is_featured && (
             <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700 rounded-full">
@@ -30,11 +68,18 @@ export default function CandidateJobCard({
           )}
         </div>
 
+        {/* JOB TITLE */}
+        <button onClick={goToJob} className="text-left">
+          <h3 className="font-semibold text-lg text-gray-900 leading-snug hover:underline">
+            {job.title}
+          </h3>
+        </button>
+
         {/* META */}
         <div className="mt-2 text-sm text-gray-500 flex flex-wrap gap-3">
-          <span>{job.location || "Remote"}</span>
-
-          {job.work_mode && <span className="capitalize">{job.work_mode}</span>}
+          {job.work_mode && (
+            <span className="capitalize">{job.work_mode}</span>
+          )}
 
           {job.employment_type && (
             <span className="capitalize">
@@ -80,28 +125,24 @@ export default function CandidateJobCard({
 
         {viewOnly ? (
           <Button
-            onClick={onView}
+            onClick={goToJob}
             rightIcon={<ArrowRightIcon className="w-4 h-4" />}
             variant="secondary"
           >
             View details
           </Button>
+        ) : isApplied ? (
+          <span className="px-4 py-2 text-sm bg-green-100 text-green-700 rounded-lg">
+            Applied
+          </span>
         ) : (
-          <>
-            {isApplied ? (
-              <span className="px-4 py-2 text-sm bg-green-100 text-green-700 rounded-lg">
-                Applied
-              </span>
-            ) : (
-              <Button
-                onClick={onApply}
-                disabled={applying}
-                rightIcon={<ArrowRightIcon className="w-4 h-4" />}
-              >
-                {applying ? "Applying..." : "Apply"}
-              </Button>
-            )}
-          </>
+          <Button
+            onClick={onApply}
+            disabled={applying}
+            rightIcon={<ArrowRightIcon className="w-4 h-4" />}
+          >
+            {applying ? "Applying..." : "Apply"}
+          </Button>
         )}
       </div>
     </div>

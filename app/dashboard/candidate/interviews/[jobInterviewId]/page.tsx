@@ -10,6 +10,7 @@ import {
   VideoCameraIcon,
 } from "@heroicons/react/24/solid";
 import { useAuth } from "../../../../../providers/AuthProvider";
+import Button from "../../../../components/ui/Button";
 
 const getSpeechRecognition = () =>
   typeof window !== "undefined"
@@ -115,7 +116,6 @@ export default function InterviewAttemptPage() {
       streamRef.current = stream;
 
       await enterFullscreen();
-      // await loadInterview();
 
       setStatus("WAITING"); // render video first
     } catch (err) {
@@ -304,6 +304,16 @@ export default function InterviewAttemptPage() {
             Please allow camera and microphone access to continue.
           </p>
 
+          <div className="text-xs text-gray-500 space-y-2 text-left bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <p className="font-medium text-gray-700">Why we need this:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Camera ensures interview integrity</li>
+              <li>Microphone records your spoken answers</li>
+              <li>No video or audio is shared publicly</li>
+              <li>Only a summary is shown to recruiters</li>
+            </ul>
+          </div>
+
           {permissionError && (
             <p className="text-sm text-red-600">{permissionError}</p>
           )}
@@ -334,6 +344,15 @@ export default function InterviewAttemptPage() {
               <li>Your responses are being evaluated</li>
             </ul>
 
+            <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+              <p className="font-medium mb-2">Important rules</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>You can attempt this interview only once</li>
+                <li>You cannot pause or restart after beginning</li>
+                <li>Leaving fullscreen may end the interview</li>
+              </ul>
+            </div>
+
             <button
               onClick={startInterviewFromBackend}
               className="mt-6 px-6 py-3 bg-blue-600 text-white rounded-lg flex items-center gap-2"
@@ -361,48 +380,70 @@ export default function InterviewAttemptPage() {
     );
   }
 
-  const STATUS_TEXT = {
-    AI_SPEAKING: "AI is asking a question…",
-    LISTENING: "Listening to your answer…",
-    IDLE: "You may answer now",
-    WAITING: "Get ready to begin",
-  };
-
   const lastAIMessage = [...messages].reverse().find((m) => m.role === "ai");
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
-      {/* Header */}
-      <div className="bg-white border rounded-lg px-6 py-4 flex justify-between items-center">
+      {/* HEADER */}
+      <div className="sticky top-0 z-10 bg-white border rounded-xl px-6 py-4 flex justify-between items-center shadow-sm">
         <div className="flex items-center gap-3">
           <ChatBubbleLeftRightIcon className="w-6 h-6 text-blue-600" />
           <div>
-            <h1 className="font-semibold text-gray-700">AI Interview</h1>
-            <p className="text-sm text-gray-500">Live interview simulation</p>
+            <h1 className="font-semibold text-gray-900">AI Interview</h1>
+            <p className="text-xs text-gray-500">
+              Answer naturally • One question at a time
+            </p>
           </div>
         </div>
-        <span className="text-sm text-gray-500">
-          Interview #{jobInterviewId.slice(0, 6)}
-        </span>
+
+        {/* ACTIONS */}
+        {status !== "COMPLETED" && status !== "FINALIZING" && (
+          <div className="flex items-center gap-3">
+            {status === "IDLE" && (
+              <Button
+                leftIcon={<MicrophoneIcon className="w-4 h-4" />}
+                className="bg-blue-600 hover:bg-blue-700"
+                onClick={startListening}
+              >
+                Answer now
+              </Button>
+            )}
+
+            {status === "LISTENING" && (
+              <div className="flex items-center gap-2 text-sm text-green-600">
+                <span className="w-2 h-2 rounded-full bg-green-600 animate-pulse" />
+                Listening…
+              </div>
+            )}
+
+            <button
+              onClick={endInterview}
+              className="px-4 py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 flex items-center gap-2"
+            >
+              <PhoneXMarkIcon className="w-4 h-4" />
+              End
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 text-blue-700 text-sm rounded-lg px-4 py-2 flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-        {STATUS_TEXT[status]}
-      </div>
-
-      {/* Panels */}
+      {/* PANELS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border rounded-lg p-6 flex flex-col items-center space-y-4">
-          <p className="font-medium text-gray-700">AI Interviewer</p>
+        {/* AI PANEL */}
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border rounded-xl p-6 flex flex-col items-center space-y-4">
+          <p className="text-sm font-medium text-gray-700">AI Interviewer</p>
           <AIAvatar speaking={status === "AI_SPEAKING"} />
+          <p className="text-xs text-gray-500 text-center">
+            Listen carefully before responding
+          </p>
         </div>
 
-        <div className="bg-white border rounded-lg p-6 flex flex-col items-center space-y-4">
-          <p className="font-medium text-gray-700">You</p>
+        {/* CANDIDATE PANEL */}
+        <div className="relative bg-white border rounded-xl p-6 flex flex-col items-center space-y-4">
+          <p className="text-sm font-medium text-gray-700">You</p>
 
-          {/* Camera Feed */}
-          <div className="w-full aspect-video rounded-lg overflow-hidden bg-black">
+          {/* CAMERA */}
+          <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
             <video
               ref={videoRef}
               autoPlay
@@ -410,38 +451,47 @@ export default function InterviewAttemptPage() {
               playsInline
               className="w-full h-full object-cover scale-x-[-1]"
             />
-            {/* <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
-  Camera On
-</div> */}
-          </div>
-          <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
-            Camera On
-          </div>
 
-          {status === "LISTENING" && (
-            <div className="absolute bottom-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded animate-pulse">
-              Listening
+            {/* CAMERA STATUS */}
+            <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+              Camera on
             </div>
-          )}
 
-          {/* Mic Activity */}
+            {status === "LISTENING" && (
+              <div className="absolute bottom-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded animate-pulse">
+                Listening
+              </div>
+            )}
+          </div>
+
+          {/* MIC */}
           <MicWaveform active={status === "LISTENING"} />
+
+          <p className="text-xs text-gray-500 text-center">
+            Speak clearly — pauses are okay
+          </p>
         </div>
       </div>
 
+      {/* CURRENT QUESTION (PRIMARY FOCUS) */}
       {lastAIMessage && (
-        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-          <p className="text-xs text-indigo-500 font-medium mb-1">
-            Current Question
+        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5">
+          <p className="text-xs uppercase tracking-wide text-indigo-500 font-semibold mb-1">
+            Current question
           </p>
-          <p className="text-indigo-900 font-medium">{lastAIMessage.content}</p>
+          <p className="text-indigo-900 font-medium leading-relaxed">
+            {lastAIMessage.content}
+          </p>
+          <p className="text-xs text-indigo-600 mt-2">
+            Take a moment — clarity matters more than speed
+          </p>
         </div>
       )}
 
-      {/* Chat */}
+      {/* CHAT (SECONDARY) */}
       <div
         ref={chatRef}
-        className="bg-white border rounded-lg p-4 max-h-80 overflow-y-auto space-y-4"
+        className="bg-white border rounded-xl p-4 max-h-72 overflow-y-auto space-y-4"
       >
         {messages.map((m, i) => (
           <div
@@ -450,56 +500,31 @@ export default function InterviewAttemptPage() {
               m.role === "ai" ? "justify-start" : "justify-end"
             }`}
           >
-            <div
-              className={`max-w-[70%] px-4 py-2 rounded-lg text-sm ${
-                m.role === "ai"
-                  ? "bg-gray-100 text-gray-800"
-                  : "bg-blue-600 text-white"
-              }`}
-            >
-              {m.content}
+            <div className="max-w-[70%]">
+              <p className="text-[10px] text-gray-400 mb-1">
+                {m.role === "ai" ? "AI Interviewer" : "You"}
+              </p>
+              <div
+                className={`px-4 py-2 rounded-lg text-sm ${
+                  m.role === "ai"
+                    ? "bg-gray-100 text-gray-800"
+                    : "bg-blue-600 text-white"
+                }`}
+              >
+                {m.content}
+              </div>
             </div>
           </div>
         ))}
       </div>
 
+      {/* FINALIZING */}
       {status === "FINALIZING" && (
-        <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 text-sm rounded-lg px-4 py-3 flex items-center gap-2">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-yellow-800">
           <span className="w-2 h-2 rounded-full bg-yellow-600 animate-pulse" />
-          Finalizing your interview and generating feedback…
+          Finalizing your interview — generating feedback summary…
         </div>
       )}
-
-      {/* Controls */}
-      <div className="bg-white border rounded-lg p-6 flex justify-center gap-6">
-        {status !== "COMPLETED" && status !== "FINALIZING" && (
-          <>
-            {status === "IDLE" && (
-              <button
-                onClick={startListening}
-                className="px-6 py-3 bg-blue-600 text-white rounded-lg flex items-center gap-2"
-              >
-                <MicrophoneIcon className="w-5 h-5" />
-                Answer Now
-              </button>
-            )}
-
-            {status === "LISTENING" && (
-              <div className="text-sm text-gray-500">
-                Listening… speak clearly
-              </div>
-            )}
-
-            <button
-              onClick={endInterview}
-              className="px-6 py-3 border border-red-200 text-red-600 rounded-lg flex items-center gap-2"
-            >
-              <PhoneXMarkIcon className="w-5 h-5" />
-              End
-            </button>
-          </>
-        )}
-      </div>
     </div>
   );
 }

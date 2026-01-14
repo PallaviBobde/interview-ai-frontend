@@ -2,20 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import { supabase } from "../../../../../lib/supabaseClient";
 import Loader from "../../../../components/common/Loader";
+import Button from "../../../../components/ui/Button";
 
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
   const map = {
-    open: "bg-green-100 text-green-800",
-    closed: "bg-red-100 text-red-800",
+    open: "bg-green-50 text-green-700",
+    closed: "bg-red-50 text-red-700",
     draft: "bg-gray-100 text-gray-700",
   };
 
   return (
-    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${map[status]}`}>
+    <span className={`px-3 py-1 text-xs font-medium rounded-full ${map[status]}`}>
       {status?.toUpperCase()}
     </span>
   );
@@ -27,19 +27,31 @@ export default function JobDetailPage() {
 
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [companyId, setCompanyId] = useState(null);
 
+  /* ---------------- FETCH JOB ---------------- */
   useEffect(() => {
     const load = async () => {
       setLoading(true);
 
       const { data, error } = await supabase
         .from("job_posting")
-        .select("*")
+        .select(
+          `
+          *,
+          company:companies (
+            id,
+            name,
+            logo_url,
+            location,
+            description
+          )
+        `
+        )
         .eq("id", jobId)
         .single();
 
       if (error) console.error(error);
-
       setJob(data);
       setLoading(false);
     };
@@ -47,151 +59,249 @@ export default function JobDetailPage() {
     load();
   }, [jobId]);
 
+  /* ---------------- FETCH RECRUITER ---------------- */
+  useEffect(() => {
+    const fetchRecruiter = async () => {
+      const { data } = await supabase
+        .from("recruiter_profile")
+        .select("company_id")
+        .single();
+
+      setCompanyId(data?.company_id);
+    };
+
+    fetchRecruiter();
+  }, []);
+
+  /* ---------------- STATES ---------------- */
   if (loading) {
     return <Loader fullScreen role="recruiter" text="Loading job..." />;
   }
 
   if (!job) {
-    return <div className="p-12 text-center">Job not found</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-gray-500">
+        Job not found
+      </div>
+    );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50 text-gray-500">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+  if (companyId && job.company_id !== companyId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-red-600">
+        You do not have access to this job.
+      </div>
+    );
+  }
 
+  /* ---------------- UI ---------------- */
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
         {/* BACK */}
         <button
-          onClick={() => router.back()}
-          className="text-sm text-gray-500 hover:text-gray-700"
+          onClick={() => router.push("/dashboard/recruiter/jobs")}
+          className="text-sm text-gray-500 hover:text-gray-800 mb-6"
         >
           ← Back to jobs
         </button>
 
-        {/* HEADER */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                {job.location || "—"} · {job.work_mode || "—"} · {job.employment_type || "—"}
-              </p>
-            </div>
-            <StatusBadge status={job.status} />
-          </div>
+        {/* HEADER (FLAT – WELLFOUND STYLE) */}
+        <div className="mb-10">
+          <h1 className="text-3xl font-semibold text-gray-900">
+            {job.title}
+          </h1>
 
-          {/* ACTIONS */}
-          <div className="flex gap-3">
-            <Link
-              href={`/dashboard/recruiter/jobs/${job.id}/applications`}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
-              View Applications
-            </Link>
-
-            {job.ai_interview_enabled && (
-              <Link
-                href={`/dashboard/recruiter/jobs/${job.id}/interview`}
-                className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                AI Interview
-              </Link>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-500">
+            {job.company?.logo_url ? (
+              <img
+                src={job.company.logo_url}
+                alt={job.company.name}
+                className="h-8 w-8 rounded-md object-contain border border-gray-200 bg-white"
+              />
+            ) : (
+              <div className="h-8 w-8 rounded-md bg-gray-100 flex items-center justify-center text-xs font-semibold text-gray-600">
+                {job.company?.name?.[0] || "C"}
+              </div>
             )}
 
-            {/* <Link
-              href={`/dashboard/recruiter/jobs/${job.id}/edit`}
-              className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
-            >
-              Edit Job
-            </Link> */}
+            <span className="font-medium text-gray-700">
+              {job.company?.name}
+            </span>
+            <span>•</span>
+            <span>{job.location || job.company?.location || "—"}</span>
+            <span>•</span>
+            <span>{job.work_mode || "—"}</span>
+            <span>•</span>
+            <span>{job.employment_type || "—"}</span>
+
+            <StatusBadge status={job.status} />
           </div>
         </div>
 
-        {/* CONTENT */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* LEFT */}
-          <div className="lg:col-span-2 space-y-6">
-
+        {/* MAIN GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {/* LEFT CONTENT */}
+          <div className="lg:col-span-2 space-y-12">
             {/* DESCRIPTION */}
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <h2 className="font-semibold text-gray-900 mb-3">Job Description</h2>
-              <p className="text-sm text-gray-700 whitespace-pre-line">
+            <section>
+              <h2 className="text-lg font-medium text-gray-900 mb-3">
+                Job Description
+              </h2>
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
                 {job.description}
               </p>
-            </div>
+            </section>
 
             {/* SKILLS */}
-            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Required Skills</h3>
-                <div className="flex flex-wrap gap-2">
-                  {(job.skills_required || []).map((s, i) => (
-                    <span key={i} className="px-3 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
-                      {s}
-                    </span>
-                  ))}
+            <section className="space-y-6">
+              {job.skills_required && job.skills_required.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-3">
+                    Required Skills
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {job.skills_required.map((s, i) => (
+                      <span
+                        key={i}
+                        className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-full"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Optional Skills</h3>
-                <div className="flex flex-wrap gap-2">
-                  {(job.skills_optional || []).map((s, i) => (
-                    <span key={i} className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                      {s}
-                    </span>
-                  ))}
+              {job.skills_optional && job.skills_optional.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-3">
+                    Optional Skills
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {job.skills_optional.map((s, i) => (
+                      <span
+                        key={i}
+                        className="px-3 py-1 text-xs border border-gray-200 rounded-full text-gray-600"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* SCREENING QUESTIONS */}
+            {!!job?.screening_questions &&
+              job?.screening_questions?.length > 0 && (
+                <section>
+                  <h2 className="text-lg font-medium text-gray-900 mb-3">
+                    Screening Questions
+                  </h2>
+                  <ul className="list-decimal pl-5 text-sm text-gray-700 space-y-2">
+                    {job.screening_questions.map((q, i) => (
+                      <li key={i}>{q.question}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+          </div>
+
+          {/* RIGHT SIDEBAR (STICKY – WELLFOUND STYLE) */}
+          <aside className="lg:sticky lg:top-24 h-fit border border-gray-200 rounded-xl p-6 space-y-6">
+            {/* ACTIONS */}
+            <div className="space-y-3">
+              <Button
+                href={`/dashboard/recruiter/jobs/${job.id}/applications`}
+                className="w-full"
+              >
+                View Applications
+              </Button>
+
+              {job.ai_interview_enabled && (
+                <Button
+                  href={`/dashboard/recruiter/jobs/${job.id}/interview`}
+                  variant="outline"
+                  className="w-full"
+                >
+                  AI Interview
+                </Button>
+              )}
+            </div>
+
+            {/* COMPANY */}
+            <div className="pt-4 border-t text-sm">
+              <h3 className="font-medium text-gray-900 mb-3">Company</h3>
+
+              <div className="flex gap-3">
+                {job.company?.logo_url ? (
+                  <img
+                    src={job.company.logo_url}
+                    alt={job.company.name}
+                    className="h-10 w-10 rounded-md object-contain border border-gray-200 bg-white"
+                  />
+                ) : (
+                  <div className="h-10 w-10 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-gray-600">
+                    {job.company?.name?.[0] || "C"}
+                  </div>
+                )}
+
+                <div>
+                  <p className="font-medium text-gray-900">
+                    {job.company?.name}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {job.company?.location || "—"}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {job.company?.description || "—"}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* SCREENING QUESTIONS */}
-            {!!job?.screening_questions && job?.screening_questions?.length > 0 && (
-              <div className="bg-white border border-gray-200 rounded-lg p-6">
-                <h2 className="font-semibold text-gray-900 mb-3">
-                  Screening Questions
-                </h2>
-                <ul className="list-decimal pl-5 text-sm text-gray-700 space-y-2">
-                  {job?.screening_questions?.map((q, i) => (
-                    <li key={i}>{q.question}</li>
-                  ))}
-                </ul>
+            {/* JOB OVERVIEW */}
+            <div className="pt-4 border-t border-gray-200 text-sm space-y-2 text-gray-600">
+              <div>
+                <span className="font-medium">Experience:</span>{" "}
+                {job.experience_min ?? "—"} – {job.experience_max ?? "—"} yrs
               </div>
-            )}
-          </div>
-
-          {/* RIGHT SIDEBAR */}
-          <div className="space-y-6">
-
-            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-3 text-sm">
-              <h3 className="font-semibold text-gray-900">Job Overview</h3>
-
-              <div><span className="font-bold"> Experience:</span> {job.experience_min ?? "—"} – {job.experience_max ?? "—"} yrs</div>
-              <div><span className="font-bold">Openings:</span> {job.openings_count}</div>
 
               <div>
-                <span className="font-bold">
-                Salary:</span>{" "}
+                <span className="font-medium">Openings:</span>{" "}
+                {job.openings_count}
+              </div>
+
+              <div>
+                <span className="font-medium">Salary:</span>{" "}
                 {job.salary_min && job.salary_max
                   ? `${job.salary_currency} ${job.salary_min} – ${job.salary_max} / ${job.salary_period}`
                   : "—"}
               </div>
 
               <div>
-                <span className="font-bold">Deadline:</span> {job.application_deadline
+                <span className="font-medium">Deadline:</span>{" "}
+                {job.application_deadline
                   ? new Date(job.application_deadline).toLocaleDateString()
                   : "—"}
               </div>
 
-              <div><span className="font-bold">AI Interview:</span> {job.ai_interview_enabled ? "Enabled" : "Disabled"}</div>
-              <div><span className="font-bold">Auto Reject:</span> {job.auto_reject_enabled ? "Enabled" : "Disabled"}</div>
+              <div>
+                <span className="font-medium">AI Interview:</span>{" "}
+                {job.ai_interview_enabled ? "Enabled" : "Disabled"}
+              </div>
 
-              <div className="text-xs text-gray-400 mt-2 italic">
+              <div>
+                <span className="font-medium">Auto Reject:</span>{" "}
+                {job.auto_reject_enabled ? "Enabled" : "Disabled"}
+              </div>
+
+              <div className="text-xs text-gray-400 pt-3">
                 Posted on {new Date(job.created_at).toLocaleDateString()}
               </div>
             </div>
-
-          </div>
+          </aside>
         </div>
       </div>
     </div>

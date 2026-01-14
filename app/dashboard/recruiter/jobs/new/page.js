@@ -4,11 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../../../lib/supabaseClient";
 import { useAuth } from "../../../../../providers/AuthProvider";
-import {
-  SparklesIcon,
-  PlusIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+import { SparklesIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 
 export default function CreateJobPage() {
   const router = useRouter();
@@ -31,7 +27,7 @@ export default function CreateJobPage() {
     employment_type: "full_time",
     description: "",
     status: "draft",
-    work_mode: null,
+    work_mode: "remote",
     experience_min: null,
     experience_max: null,
     openings_count: 1,
@@ -43,10 +39,32 @@ export default function CreateJobPage() {
     skills_optional: null,
     ai_interview_enabled: false,
     auto_reject_enabled: false,
-    screening_questions: null,
     is_featured: false,
     application_deadline: null,
   });
+
+  const [companyId, setCompanyId] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchRecruiter = async () => {
+      const { data, error } = await supabase
+        .from("recruiter_profile")
+        .select("id, company_id")
+        .eq("user_id", user.id)
+        .single();
+
+      if (error || !data?.company_id) {
+        setError("Recruiter profile or company not found.");
+        return;
+      }
+
+      setCompanyId(data.company_id);
+    };
+
+    fetchRecruiter();
+  }, [user]);
 
   const MAX_REQUIRED_SKILLS = 10;
   const MAX_OPTIONAL_SKILLS = 10;
@@ -141,16 +159,21 @@ export default function CreateJobPage() {
       i === index ? { ...q, [field]: value } : q
     );
     setScreeningQuestions(updated);
-    setForm({ ...form, screening_questions: updated });
+    // setForm({ ...form, screening_questions: updated });
   };
 
   const removeScreeningQuestion = (index) => {
     const updated = screeningQuestions.filter((_, i) => i !== index);
     setScreeningQuestions(updated);
-    setForm({ ...form, screening_questions: updated });
+    // setForm({ ...form, screening_questions: updated });
   };
 
   const submitJob = async (status) => {
+    if (!companyId) {
+      setError("Please complete your company profile before posting a job.");
+      return;
+    }
+
     if (!form.title || !form.description) {
       setError("Job title and description are required.");
       return;
@@ -159,9 +182,19 @@ export default function CreateJobPage() {
     setLoading(true);
     setError(null);
 
+    if (
+      form.experience_min &&
+      form.experience_max &&
+      form.experience_min > form.experience_max
+    ) {
+      setError("Minimum experience cannot exceed maximum experience.");
+      return;
+    }
+
     const { data, error } = await supabase
       .from("job_posting")
       .insert({
+        company_id: companyId,
         created_by_recruiter_id: user.id,
         title: form.title,
         description: form.description,
@@ -180,7 +213,7 @@ export default function CreateJobPage() {
         skills_optional: optionalSkills,
         ai_interview_enabled: form.ai_interview_enabled,
         auto_reject_enabled: form.auto_reject_enabled,
-        screening_questions: form.screening_questions,
+        screening_questions: screeningQuestions,
         is_featured: form.is_featured,
         application_deadline: form.application_deadline,
       })
@@ -213,17 +246,20 @@ export default function CreateJobPage() {
     setError(null);
 
     try {
-      const res = await fetch("http://localhost:4000/api/job-description/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: form.title,
-          requiredSkills,
-          optionalSkills,
-          experience_min: form.experience_min,
-          experience_max: form.experience_max,
-        }),
-      });
+      const res = await fetch(
+        "http://localhost:4000/api/job-description/generate",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: form.title,
+            requiredSkills,
+            optionalSkills,
+            experience_min: form.experience_min,
+            experience_max: form.experience_max,
+          }),
+        }
+      );
 
       const data = await res.json();
 

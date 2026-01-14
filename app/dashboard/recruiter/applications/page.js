@@ -6,6 +6,7 @@ import { supabase } from "../../../../lib/supabaseClient";
 import { useAuth } from "../../../../providers/AuthProvider";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
+import Button from "../../../components/ui/Button";
 
 const StatusBadge = ({ status }) => {
   const map = {
@@ -184,7 +185,7 @@ export default function RecruiterApplicationsPage() {
                 className="bg-white border border-gray-200 rounded-lg overflow-hidden"
               >
                 {/* JOB HEADER */}
-                <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <Link href={`/dashboard/recruiter/jobs/${job.id}`} className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
                   <div>
                     <h3 className="font-semibold text-gray-900">{job.title}</h3>
                     <p className="text-sm text-gray-500">
@@ -194,22 +195,19 @@ export default function RecruiterApplicationsPage() {
 
                   <div className="flex items-center gap-3">
                     {/* JOB DETAIL */}
-                    <Link
+                    {/* <Link
                       href={`/dashboard/recruiter/jobs/${job.id}`}
                       className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
                     >
                       View Job
-                    </Link>
+                    </Link> */}
 
-                    {/* APPLICATIONS */}
-                    <Link
-                      href={`/dashboard/recruiter/jobs/${job.id}/applications`}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-700"
-                    >
+                    <Button href={`/dashboard/recruiter/jobs/${job.id}/applications`}>
                       View all →
-                    </Link>
+                    </Button>
+
                   </div>
-                </div>
+                </Link>
 
                 {/* TABLE */}
                 <div className="overflow-x-auto">

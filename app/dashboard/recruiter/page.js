@@ -39,9 +39,18 @@ export default function RecruiterDashboard() {
       const { data: jobsData } = await supabase
         .from("job_posting")
         .select("*")
-        .eq("created_by_recruiter_id", user.id);
+        .eq("created_by_recruiter_id", user.id)
+        .order("created_at", { ascending: false });
 
       const jobIds = jobsData?.map((j) => j.id) || [];
+
+      // 🔹 Fetch application counts per job
+      const { data: applicationCounts } = jobIds.length
+        ? await supabase
+            .from("job_application")
+            .select("job_posting_id, id", { count: "exact" })
+            .in("job_posting_id", jobIds)
+        : { data: [] };
 
       const { data: applicationsData } = jobIds.length
         ? await supabase
@@ -64,7 +73,20 @@ export default function RecruiterDashboard() {
             .order("applied_at", { ascending: false })
         : { data: [] };
 
-      setJobs(jobsData || []);
+      const applicationsByJob = {};
+
+      applicationCounts?.forEach((app) => {
+        applicationsByJob[app.job_posting_id] =
+          (applicationsByJob[app.job_posting_id] || 0) + 1;
+      });
+
+      setJobs(
+        (jobsData || []).map((job) => ({
+          ...job,
+          applicationCount: applicationsByJob[job.id] || 0,
+        }))
+      );
+
       setApplications(applicationsData || []);
 
       // Fetch job interviews
@@ -250,46 +272,22 @@ export default function RecruiterDashboard() {
                 }
               />
             ) : (
-              // <div className="divide-y divide-gray-100">
-              //   {jobs
-              //     .filter(job => job.status === "open")
-              //     .slice(0, 4)
-              //     .map((job) => (
-              //       <JobItem key={job.id} job={job} />
-              //     ))}
-
-              //   {stats.draftJobs > 0 && (
-              //     <div className="px-6 py-4 bg-gray-50">
-              //       <div className="flex items-center justify-between">
-              //         <div className="flex items-center gap-3">
-              //           <PencilIcon className="w-5 h-5 text-gray-400" />
-              //           <span className="text-sm text-gray-600">
-              //             {stats.draftJobs} draft job{stats.draftJobs !== 1 ? 's' : ''} pending
-              //           </span>
-              //         </div>
-              //         <Link
-              //           href="/dashboard/recruiter/jobs?status=draft"
-              //           className="text-sm text-blue-600 hover:text-blue-700"
-              //         >
-              //           Review drafts
-              //         </Link>
-              //       </div>
-              //     </div>
-              //   )}
-              // </div>
-
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse">
                   <thead className="bg-gray-50 border-b">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Job Title
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Created
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                        Applications
                       </th>
                       <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">
                         Actions
@@ -303,7 +301,7 @@ export default function RecruiterDashboard() {
                       .slice(0, 5)
                       .map((job) => (
                         <tr key={job.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4">
+                          <td className="px-6 py-4 border-r border-gray-100">
                             <Link
                               href={`/dashboard/recruiter/jobs/${job.id}`}
                               className="font-medium text-gray-900 hover:text-blue-600"
@@ -312,12 +310,16 @@ export default function RecruiterDashboard() {
                             </Link>
                           </td>
 
-                          <td className="px-6 py-4">
+                          <td className="px-6 py-4  border-r border-gray-100">
                             <StatusBadge status={job.status} size="sm" />
                           </td>
 
-                          <td className="px-6 py-4 text-sm text-gray-500">
+                          <td className="px-6 py-4 text-sm text-gray-500  border-r border-gray-100">
                             {new Date(job.created_at).toLocaleDateString()}
+                          </td>
+
+                          <td className="px-6 py-4 text-sm text-gray-700 border-r border-gray-100">
+                            {job.applicationCount}
                           </td>
 
                           <td className="px-6 py-4 text-right">
@@ -361,16 +363,16 @@ export default function RecruiterDashboard() {
               <table className="min-w-full border-collapse">
                 <thead className="bg-gray-50 border-b">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase  border-r border-gray-200">
                       Candidate
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase  border-r border-gray-200">
                       Job
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                       Applied On
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                       Status
                     </th>
                   </tr>
@@ -379,16 +381,16 @@ export default function RecruiterDashboard() {
                 <tbody className="divide-y">
                   {applications.slice(0, 6).map((app) => (
                     <tr key={app.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 font-medium text-gray-900">
+                      <td className="px-6 py-4 font-medium text-gray-900  border-r border-gray-100">
                         {app.candidate_profile?.first_name}{" "}
                         {app.candidate_profile?.last_name}
                       </td>
 
-                      <td className="px-6 py-4 text-sm text-gray-600">
+                      <td className="px-6 py-4 text-sm text-gray-600  border-r border-gray-100">
                         {app.job_posting?.title}
                       </td>
 
-                      <td className="px-6 py-4 text-sm text-gray-500">
+                      <td className="px-6 py-4 text-sm text-gray-500  border-r border-gray-100">
                         {new Date(app.applied_at).toLocaleDateString()}{" "}
                         {new Date(app.applied_at).toLocaleTimeString([], {
                           hour: "2-digit",
@@ -517,8 +519,6 @@ export default function RecruiterDashboard() {
   );
 }
 
-/* ---------------- UI COMPONENTS ---------------- */
-
 const MetricCard = ({ title, value, description, icon, color, trend }) => {
   const colorMap = {
     blue: {
@@ -563,72 +563,6 @@ const MetricCard = ({ title, value, description, icon, color, trend }) => {
         <p className="text-sm font-medium text-gray-600">{title}</p>
         <p className="text-2xl font-bold text-gray-900">{value}</p>
         {description && <p className="text-xs text-gray-500">{description}</p>}
-      </div>
-    </div>
-  );
-};
-
-const JobItem = ({ job }) => {
-  const applicationCount = 0; // You would need to calculate this from your data
-
-  return (
-    <div className="block px-6 py-4 hover:bg-gray-50 transition-colors group">
-      <div className="flex justify-between items-start">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <Link
-              href={`/dashboard/recruiter/jobs/${job.id}`}
-              className="font-medium text-gray-900 truncate group-hover:text-blue-600"
-            >
-              {job.title}
-            </Link>
-            {/* <StatusBadge status={job.status} /> */}
-          </div>
-          <div className="flex items-center gap-4 text-sm text-gray-500">
-            <span>Created {new Date(job.created_at).toLocaleDateString()}</span>
-            {applicationCount > 0 && (
-              <span>
-                • {applicationCount} application
-                {applicationCount !== 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-        </div>
-        {/* <ChevronRightIcon className="w-5 h-5 text-gray-400 group-hover:text-blue-600 flex-shrink-0" /> */}
-      </div>
-    </div>
-  );
-};
-
-const ApplicationItem = ({ application }) => {
-  return (
-    <div
-      // href={`/dashboard/recruiter/applications/${application.id}`}
-      className="block px-6 py-4 hover:bg-gray-50 transition-colors group"
-    >
-      <div className="flex justify-between items-start">
-        <div className="flex-1 flex justify-between min-w-0">
-          {/* <div className="flex items-center gap-2 mb-1"> */}
-          <h3 className="font-medium text-gray-900 group-hover:text-blue-600">
-            {application.candidate_profile?.first_name}{" "}
-            {application.candidate_profile?.last_name}
-          </h3>
-          {/* <StatusBadge status={application.application_status} size="sm" /> */}
-          {/* </div> */}
-          <div className=" items-center gap-2 mb-1">
-            <p className="text-sm text-gray-600 truncate mb-1">
-              {application.job_posting?.title}
-            </p>
-            <div className="text-xs text-gray-500">
-              Applied {new Date(application.applied_at).toLocaleDateString()} at{" "}
-              {new Date(application.applied_at).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </div>
-          </div>
-        </div>
-        {/* <ChevronRightIcon className="w-5 h-5 text-gray-400 group-hover:text-blue-600 flex-shrink-0" /> */}
       </div>
     </div>
   );

@@ -129,19 +129,19 @@ export default function RecruiterAnalyticsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-10 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
       <div className="flex justify-between items-start gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900">
             Hiring Analytics
           </h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-gray-600">
             Insights across your hiring pipeline
           </p>
         </div>
 
-        <select
+        {/* <select
           value={range}
           onChange={(e) => setRange(e.target.value)}
           className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-500"
@@ -149,7 +149,7 @@ export default function RecruiterAnalyticsPage() {
           <option value="7">Last 7 days</option>
           <option value="30">Last 30 days</option>
           <option value="all">All time</option>
-        </select>
+        </select> */}
       </div>
 
       {/* KPI */}
@@ -164,13 +164,13 @@ export default function RecruiterAnalyticsPage() {
       {/* INSIGHT */}
       <Card>
         <p className="text-sm text-gray-500">Key Insight</p>
-        <p className="text-lg font-semibold text-gray-900 mt-2">
+        <p className="text-lg font-semibold text-gray-900">
           {completionRate}% of applicants complete AI interviews
         </p>
       </Card>
 
       {/* CHARTS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
           <Card title="Hiring Funnel" subtitle="Candidate conversion flow">
             <ChartWrapper>

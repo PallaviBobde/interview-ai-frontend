@@ -195,10 +195,10 @@ export default function RecruiterProfilePage() {
     <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-gray-900">
           Company Profile
         </h1>
-        <p className="text-gray-600 mt-1">
+        <p className="text-gray-600">
           This information is visible to candidates during applications & AI
           interviews
         </p>

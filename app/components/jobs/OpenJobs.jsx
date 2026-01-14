@@ -40,6 +40,7 @@ export default function OpenJobsPage() {
     salary_period: "",
     min_exp: "",
     featured_only: false,
+    application_status: "all", // 👈 NEW: all | applied | not_applied
   });
 
   /* ---------------- LOAD JOBS ---------------- */
@@ -68,39 +69,28 @@ export default function OpenJobsPage() {
           created_at,
           skills_required,
           skills_optional,
-          screening_questions
+          screening_questions,
+          company:companies (
+            id,
+            name,
+            logo_url,
+            location
+          )
         `
         )
         .eq("status", "open")
         .order("created_at", { ascending: false });
 
-      if (filters.search) {
-        query = query.ilike("title", `%${filters.search}%`);
-      }
-
-      if (filters.location) {
+      if (filters.search) query = query.ilike("title", `%${filters.search}%`);
+      if (filters.location)
         query = query.ilike("location", `%${filters.location}%`);
-      }
-
-      if (filters.work_mode) {
-        query = query.eq("work_mode", filters.work_mode);
-      }
-
-      if (filters.employment_type) {
+      if (filters.work_mode) query = query.eq("work_mode", filters.work_mode);
+      if (filters.employment_type)
         query = query.eq("employment_type", filters.employment_type);
-      }
-
-      if (filters.salary_period) {
+      if (filters.salary_period)
         query = query.eq("salary_period", filters.salary_period);
-      }
-
-      if (filters.featured_only) {
-        query = query.eq("is_featured", true);
-      }
-
-      if (filters.min_exp) {
-        query = query.gte("experience_min", filters.min_exp);
-      }
+      if (filters.featured_only) query = query.eq("is_featured", true);
+      if (filters.min_exp) query = query.gte("experience_min", filters.min_exp);
 
       const { data: jobsData } = await query;
 
@@ -121,10 +111,30 @@ export default function OpenJobsPage() {
   }, [user, filters]);
 
   /* ---------------- DASHBOARD FILTER ---------------- */
+  // const visibleJobs = useMemo(() => {
+  //   if (!isDashboard) return jobs;
+  //   return jobs.filter((job) => !appliedJobs.has(job.id));
+  // }, [jobs, appliedJobs, isDashboard]);
+
   const visibleJobs = useMemo(() => {
-    if (!isDashboard) return jobs;
-    return jobs.filter((job) => !appliedJobs.has(job.id));
-  }, [jobs, appliedJobs, isDashboard]);
+    let list = jobs;
+
+    // dashboard filter (existing)
+    if (isDashboard) {
+      list = list.filter((job) => !appliedJobs.has(job.id));
+    }
+
+    // applied / not applied filter (NEW)
+    if (filters.application_status === "applied") {
+      list = list.filter((job) => appliedJobs.has(job.id));
+    }
+
+    if (filters.application_status === "not_applied") {
+      list = list.filter((job) => !appliedJobs.has(job.id));
+    }
+
+    return list;
+  }, [jobs, appliedJobs, isDashboard, filters.application_status]);
 
   /* ---------------- APPLY ---------------- */
   const applyToJob = async (jobId, screeningAnswers = {}) => {
@@ -139,9 +149,7 @@ export default function OpenJobsPage() {
 
     setApplyingId(jobId);
 
-    // build screening answers payload
     let screeningPayload = null;
-
     if (selectedJob?.screening_questions?.length && screeningAnswers) {
       screeningPayload = selectedJob.screening_questions.map((q, index) => ({
         question: q.question,
@@ -153,7 +161,7 @@ export default function OpenJobsPage() {
       job_posting_id: jobId,
       candidate_id: user.id,
       application_status: "applied",
-      screening_answers: screeningPayload, // 👈 stored here
+      screening_answers: screeningPayload,
     });
 
     if (!error) {
@@ -164,38 +172,39 @@ export default function OpenJobsPage() {
     setApplyingId(null);
   };
 
-  // if (loading) {
-  //   return <Loader fullScreen role="candidate" text="Loading jobs..." />;
-  // }
-
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 space-y-8">
       {/* HEADER */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl font-semibold text-gray-900">
             {isDashboard ? "Recommended Jobs" : "Open Jobs"}
           </h1>
-          <p className="text-gray-600">{visibleJobs.length} roles available</p>
+          <p className="text-sm text-gray-500">
+            {visibleJobs.length} roles available
+          </p>
         </div>
 
         <div className="flex bg-gray-100 rounded-lg p-1">
           <button
             onClick={() => setView("grid")}
-            className={`p-2 ${view === "grid" && "bg-white rounded-lg"}`}
+            className={`p-2 rounded-md ${
+              view === "grid" ? "bg-white shadow-sm" : "hover:bg-gray-200"
+            }`}
           >
             <Squares2X2Icon className="w-5 h-5 text-gray-500" />
           </button>
           <button
             onClick={() => setView("list")}
-            className={`p-2 ${view === "list" && "bg-white rounded-lg"}`}
+            className={`p-2 rounded-md ${
+              view === "list" ? "bg-white shadow-sm" : "hover:bg-gray-200"
+            }`}
           >
             <Bars3BottomLeftIcon className="w-5 h-5 text-gray-500" />
           </button>
         </div>
       </div>
 
-      {/* FILTER BAR */}
       <div className="bg-white border border-gray-200 rounded-lg p-4 grid md:grid-cols-6 gap-4 text-gray-500">
         <input
           placeholder="Search role"
@@ -259,96 +268,152 @@ export default function OpenJobsPage() {
           />
           Featured
         </label>
+
+        <select
+          className="border border-gray-200 p-2 rounded-lg"
+          value={filters.application_status}
+          onChange={(e) =>
+            setFilters({ ...filters, application_status: e.target.value })
+          }
+        >
+          <option value="all">All Jobs</option>
+          <option value="not_applied">Not Applied</option>
+          <option value="applied">Applied</option>
+        </select>
       </div>
 
-      {
-        loading && <Loader fullScreen role="candidate" text="Loading jobs..." />
-      }
+      {loading && <Loader fullScreen role="candidate" text="Loading jobs..." />}
 
-      {/* JOBS */}
-      {view === "grid" ? (
+      {/* GRID VIEW */}
+      {view === "grid" && (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {visibleJobs.map((job) => (
             <CandidateJobCard
               key={job.id}
               job={job}
+              company={job.company}
               isApplied={appliedJobs.has(job.id)}
               applying={applyingId === job.id}
               onApply={() => setSelectedJob(job)}
-              onView={() => setSelectedJob(job)}
+              // onView={() => setSelectedJob(job)}
+              onView={() => router.push(`/jobs/${job.id}`)}
             />
           ))}
         </div>
-      ) : (
-        <div className="bg-white border border-gray-200 rounded-lg divide-y">
-          {visibleJobs.map((job) => {
-            const isApplied = appliedJobs.has(job.id);
+      )}
 
-            return (
-              <div
-                key={job.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-gray-50 transition"
-              >
-                {/* LEFT */}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-medium text-gray-900">{job.title}</p>
+      {/* TABLE LIST VIEW */}
+      {view === "list" && (
+        <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 text-gray-500">
+              <tr className="border-b border-gray-200">
+                <th className="px-4 py-3 text-left border-r border-gray-200">
+                  Company
+                </th>
+                <th className="px-4 py-3 text-left border-r border-gray-200">
+                  Role
+                </th>
+                <th className="px-4 py-3 text-center border-r border-gray-200">
+                  Experience
+                </th>
+                <th className="px-4 py-3 text-center border-r border-gray-200">
+                  Salary
+                </th>
+                <th className="px-4 py-3 text-center border-r border-gray-200">
+                  Posted
+                </th>
+                <th className="px-4 py-3 text-right border-r border-gray-200">
+                  Action
+                </th>
+              </tr>
+            </thead>
 
-                    {job.is_featured && (
-                      <span className="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded-full">
-                        Featured
-                      </span>
-                    )}
-                  </div>
+            <tbody className="divide-y divide-gray-100 text-gray-500">
+              {visibleJobs.map((job) => {
+                const isApplied = appliedJobs.has(job.id);
 
-                  <p className="text-sm text-gray-500">
-                    {job.location || "Remote"}
-                    {job.work_mode && ` · ${job.work_mode}`}
-                    {job.employment_type &&
-                      ` · ${job.employment_type.replace("_", " ")}`}
-                  </p>
-
-                  <div className="flex flex-wrap gap-3 text-xs text-gray-500">
-                    {job.experience_min !== null && (
-                      <span>
-                        {job.experience_min}
-                        {job.experience_max
-                          ? ` - ${job.experience_max}`
-                          : "+"}{" "}
-                        yrs
-                      </span>
-                    )}
-
-                    {job.salary_min && job.salary_max && (
-                      <span className="font-medium text-indigo-600">
-                        ₹{job.salary_min} – {job.salary_max}
-                        {job.salary_period === "monthly" ? "/mo" : "/yr"}
-                      </span>
-                    )}
-
-                    <span>Posted {dayjs(job.created_at).fromNow()}</span>
-                  </div>
-                </div>
-
-                {/* RIGHT */}
-                <div className="flex items-center gap-3">
-                  {isApplied ? (
-                    <span className="px-4 py-2 text-sm bg-green-100 text-green-700 rounded-lg">
-                      Applied
-                    </span>
-                  ) : (
-                    <Button
-                      onClick={() => applyToJob(job.id)}
-                      disabled={applyingId === job.id}
-                      rightIcon={<ArrowRightIcon className="w-4 h-4" />}
+                return (
+                  <tr
+                    key={job.id}
+                    className="hover:bg-gray-50 cursor-pointer"
+                    // onClick={() => setSelectedJob(job)}
+                    onClick={() => router.push(`/jobs/${job.id}`)} // ✅ OPEN JOB PAGE
+                  >
+                    {/* COMPANY */}
+                    <td
+                      className="px-4 py-3 flex items-center gap-3 border-r border-gray-100"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        router.push(`/companies/${job.company.id}`);
+                      }}
                     >
-                      {applyingId === job.id ? "Applying..." : "Apply"}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                      {job.company?.logo_url ? (
+                        <img
+                          src={job.company.logo_url}
+                          className="h-8 w-8 rounded-md border border-gray-200 bg-white"
+                        />
+                      ) : (
+                        <div className="h-8 w-8 rounded-md bg-gray-100 flex items-center justify-center font-semibold">
+                          {job.company?.name?.[0] || "C"}
+                        </div>
+                      )}
+                      <span>{job.company?.name}</span>
+                    </td>
+
+                    {/* ROLE */}
+                    <td className="px-4 py-3 border-r border-gray-100">
+                      <p className="font-medium text-gray-900">{job.title}</p>
+                      <p className="text-xs text-gray-500">
+                        {job.work_mode} ·{" "}
+                        {job.employment_type?.replace("_", " ")}
+                      </p>
+                    </td>
+
+                    {/* EXPERIENCE */}
+                    <td className="px-4 py-3 text-center border-r border-gray-100">
+                      {job.experience_min ?? 0}
+                      {job.experience_max ? `–${job.experience_max}` : "+"} yrs
+                    </td>
+
+                    {/* SALARY */}
+                    <td className="px-4 py-3 text-center text-indigo-600 border-r border-gray-100">
+                      {job.salary_min
+                        ? `₹${job.salary_min}–${job.salary_max}${
+                            job.salary_period === "monthly" ? "/mo" : "/yr"
+                          }`
+                        : "—"}
+                    </td>
+
+                    {/* POSTED */}
+                    <td className="px-4 py-3 text-center border-r border-gray-100">
+                      {dayjs(job.created_at).fromNow()}
+                    </td>
+
+                    {/* ACTION */}
+                    <td
+                      className="px-4 py-3 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {isApplied ? (
+                        <span className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-lg">
+                          Applied
+                        </span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          onClick={() => setSelectedJob(job)}
+                          rightIcon={<ArrowRightIcon className="w-4 h-4" />}
+                        >
+                          Apply
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 

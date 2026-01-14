@@ -11,6 +11,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   href?: string;
+  target?: string;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   isLoading?: boolean;
@@ -42,6 +43,7 @@ export default function Button({
   variant = "primary",
   size = "md",
   href,
+  target,
   leftIcon,
   rightIcon,
   isLoading = false,
@@ -69,7 +71,7 @@ export default function Button({
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} target={target} className={classes}>
         {content}
       </Link>
     );

@@ -18,23 +18,31 @@ import { useAuth } from "../../providers/AuthProvider";
 const NAV_CONFIG = {
   candidate: {
     loggedIn: [
-      { name: "Dashboard", href: "/dashboard/candidate" },
       { name: "Jobs", href: "/jobs" },
+      { name: "Dashboard", href: "/dashboard/candidate" },
     ],
     loggedOut: [{ name: "Jobs", href: "/jobs" }],
     ctas: [
-      { name: "Start Free", href: "/auth/signup?role=candidate", variant: "outline" },
+      {
+        name: "Start Free",
+        href: "/auth/signup?role=candidate",
+        variant: "outline",
+      },
       { name: "Login", href: "/auth/login?role=candidate", variant: "primary" },
     ],
   },
   recruiter: {
     loggedIn: [
       { name: "Dashboard", href: "/dashboard/recruiter" },
-      { name: "Jobs", href: "/dashboard/recruiter/jobs" },
+      // { name: "Jobs", href: "/dashboard/recruiter/jobs" },
     ],
     loggedOut: [{ name: "Open Jobs", href: "/jobs" }],
     ctas: [
-      { name: "Start Free", href: "/auth/signup?role=recruiter", variant: "outline" },
+      {
+        name: "Start Free",
+        href: "/auth/signup?role=recruiter",
+        variant: "outline",
+      },
       { name: "Login", href: "/auth/login?role=recruiter", variant: "primary" },
     ],
   },
@@ -109,7 +117,6 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-gray-100 text-gray-700">
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-        
         {/* LEFT: LOGO ONLY */}
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center">
@@ -120,7 +127,6 @@ export default function Header() {
 
         {/* RIGHT: EVERYTHING ELSE */}
         <div className="flex items-center gap-4">
-
           {/* Desktop Nav */}
           <nav className="hidden md:flex gap-1">
             {navItems.map((item) => (
@@ -178,19 +184,27 @@ export default function Header() {
 
           {/* Profile */}
           {user && (
-            <div className="relative">
+            <div className="relative border border-gray-100 rounded-lg">
               <button
                 onClick={() => setProfileOpen((v) => !v)}
-                className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-100"
+                className={`flex items-center gap-3 px-2 py-1 rounded-lg ${styles.hover}`}
               >
                 <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
                   {user.email[0].toUpperCase()}
                 </div>
-                <ChevronDownIcon className="w-4 h-4" />
+
+                <div className="text-left hidden sm:block">
+                  <p className="text-sm font-semibold text-gray-900">
+                    {user.email}
+                  </p>
+                  <p className="text-xs text-gray-500 capitalize">{role}</p>
+                </div>
+
+                <ChevronDownIcon className="w-4 h-4 text-gray-700" />
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border rounded-lg shadow-lg">
+                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg">
                   <Link
                     href={`/dashboard/${role}/profile`}
                     className="block px-4 py-2 text-sm hover:bg-gray-100"
@@ -220,7 +234,11 @@ export default function Header() {
             onClick={() => setMenuOpen((v) => !v)}
             className="md:hidden p-2 rounded-lg hover:bg-gray-100"
           >
-            {menuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
+            {menuOpen ? (
+              <XMarkIcon className="w-6 h-6" />
+            ) : (
+              <Bars3Icon className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>

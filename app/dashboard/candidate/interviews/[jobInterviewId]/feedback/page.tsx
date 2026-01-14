@@ -11,14 +11,14 @@ export default function FeedbackPage() {
   const { jobInterviewId } = useParams();
   const { user } = useAuth();
 
-  const [data, setData] = useState<any>(null);
+  const [evaluation, setEvaluation] = useState<any>(null);
   const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
 
-    const loadFeedback = async () => {
+    const load = async () => {
       setLoading(true);
 
       const { data: jobData } = await supabase
@@ -36,164 +36,163 @@ export default function FeedbackPage() {
         .eq("job_interview_id", Number(jobInterviewId))
         .single();
 
-      if (!attempt) {
-        setLoading(false);
-        return;
-      }
+      if (!attempt) return setLoading(false);
 
-      const { data: evaluation } = await supabase
+      const { data } = await supabase
         .from("interview_evaluation")
         .select("*")
         .eq("interview_attempt_id", attempt.id)
         .single();
 
-      setData(evaluation);
+      setEvaluation(data);
       setLoading(false);
     };
 
-    loadFeedback();
+    load();
   }, [user, jobInterviewId]);
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <Loader
         fullScreen
         role="candidate"
-        text="Preparing your interview feedback..."
+        text="Preparing your interview feedback…"
       />
     );
   }
 
-  const performance =
-    data.score >= 8
+  return (
+    <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-3xl mx-auto space-y-6 bg-white p-4 rounded-lg border border-gray-200">
+        <p className="text-xl font-semibold text-gray-700 mt-1">
+          Your Interview Feedback
+        </p>
+        {/* HEADER */}
+        <div className="bg-white border rounded-lg p-4">
+          <h1 className="text-lg font-semibold text-gray-900">
+            Title : {job.title}
+          </h1>
+
+          {job && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {job.difficulty_level && (
+                <Badge label={`Difficulty: ${job.difficulty_level}`} />
+              )}
+              {job.interview_type && (
+                <Badge label={`${job.interview_type} interview`} />
+              )}
+              {job.time_limit_min && (
+                <Badge label={`${job.time_limit_min} minutes`} />
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* CONTENT */}
+        {!evaluation ? (
+          <EmptyState text="Your feedback is being generated. Please check back shortly." />
+        ) : (
+          <div className="space-y-4">
+            {/* PERFORMANCE SUMMARY */}
+            <PerformanceSummary score={evaluation.score} />
+
+            {/* STRENGTHS */}
+            <FeedbackCard
+              title="What you did well"
+              description="These are the areas where you performed confidently."
+              tone="positive"
+              text={evaluation.strengths}
+            />
+
+            {/* IMPROVEMENTS */}
+            <FeedbackCard
+              title="What you can improve"
+              description="Focus on these to perform even better next time."
+              tone="neutral"
+              text={evaluation.weaknesses}
+            />
+
+            {/* OVERALL TAKEAWAY */}
+            <FeedbackCard
+              title="Overall takeaway"
+              description="A short summary of your interview."
+              tone="summary"
+              text={evaluation.final_summary}
+            />
+          </div>
+        )}
+
+        {/* CTA */}
+        <div className="pt-6 flex flex-col sm:flex-row justify-center gap-3">
+          <Button href="/dashboard/candidate/interviews" variant="outline">
+            Back to interviews
+          </Button>
+          <Button href="/dashboard/candidate/jobs">Explore more jobs</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- UI HELPERS ---------- */
+
+const Badge = ({ label }) => (
+  <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
+    {label}
+  </span>
+);
+
+const EmptyState = ({ text }) => (
+  <div className="bg-white border rounded-lg p-10 text-center text-sm text-gray-500">
+    {text}
+  </div>
+);
+
+const PerformanceSummary = ({ score }: { score: number }) => {
+  const band =
+    score >= 8
       ? {
-          label: "Strong performance",
-          tone: "You handled the interview confidently and showed strong potential.",
-          color: "bg-green-50 text-green-700",
+          title: "Strong performance",
+          message:
+            "You handled the interview confidently and demonstrated strong skills.",
+          color: "bg-green-50 border-green-200 text-green-700",
         }
-      : data.score >= 5
+      : score >= 5
       ? {
-          label: "Good progress",
-          tone: "You did well overall — a few focused improvements can help you stand out.",
-          color: "bg-yellow-50 text-yellow-700",
+          title: "Good progress",
+          message:
+            "You showed solid understanding. A few improvements can help you stand out.",
+          color: "bg-yellow-50 border-yellow-200 text-yellow-700",
         }
       : {
-          label: "Developing",
-          tone: "This interview highlighted areas to work on — a normal part of growth.",
-          color: "bg-gray-50 text-gray-700",
+          title: "Growing stage",
+          message:
+            "This interview highlighted learning opportunities — which is completely normal.",
+          color: "bg-gray-50 border-gray-200 text-gray-700",
         };
 
   return (
-    <>
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="w-full max-w-3xl bg-white rounded-lg border p-8">
-          {/* Job Context */}
-          {job && (
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold text-gray-900 capitalize">
-                {job.title}
-              </h2>
-
-              <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                {job.difficulty_level && (
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-gray-700">
-                    Difficulty:{" "}
-                    <span className="font-medium capitalize">
-                      {job.difficulty_level}
-                    </span>
-                  </span>
-                )}
-
-                {job.interview_type && (
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-gray-700 capitalize">
-                    {job.interview_type} interview
-                  </span>
-                )}
-
-                {job.time_limit_min && (
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-gray-700">
-                    {job.time_limit_min} min
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-
-          <hr className="mb-6" />
-
-          {/* Header */}
-          <div className="mb-6">
-            <h1 className="text-md font-bold text-gray-900">
-              Interview feedback
-            </h1>
-            <p className="text-sm text-gray-600 mt-1">
-              This feedback is designed to help you learn and improve for future
-              interviews.
-            </p>
-          </div>
-
-          {/* Performance */}
-          <div className="mb-6 gap-4">
-            <div className="flex items-center gap-3">
-              <span
-                className={`rounded-full px-4 py-1.5 text-sm font-medium ${performance.color}`}
-              >
-                {performance.label}
-              </span>
-            </div>
-
-            <p className="text-sm italic text-gray-400">{performance.tone}</p>
-          </div>
-
-          <hr className="my-6" />
-
-          {/* Strengths */}
-          <div className="mb-6 flex gap-3">
-            <div>
-              <h2 className="font-semibold text-gray-900 mb-1">
-                What you did well
-              </h2>
-              <p className="text-gray-700 leading-relaxed">
-                {data.strengths || "No specific strengths were highlighted."}
-              </p>
-            </div>
-          </div>
-
-          {/* Improvements */}
-          <div className="mb-6 flex gap-3">
-            <div>
-              <h2 className="font-semibold text-gray-900 mb-1">
-                Areas to improve
-              </h2>
-              <p className="text-gray-700 leading-relaxed">
-                {data.weaknesses || "No major improvement areas were noted."}
-              </p>
-            </div>
-          </div>
-
-          {/* Summary */}
-          <div className="flex gap-3">
-            <div>
-              <h2 className="font-semibold text-gray-900 mb-1">
-                Overall summary
-              </h2>
-              <p className="text-gray-700 leading-relaxed">
-                {data.final_summary}
-              </p>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="mt-8 text-center text-xs text-gray-500">
-            Every interview is a step forward. Use this feedback to keep
-            improving.
-          </div>
-        </div>
-      </div>
-      <div className="my-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button href={'/dashboard/candidate/interviews'} variant="outline">Back to my interviews</Button>
-        <Button href={'/dashboard/candidate/jobs'}>Explore more jobs</Button>
-      </div>
-    </>
+    <div className={`border rounded-lg p-5 ${band.color}`}>
+      <h3 className="font-semibold mb-1">{band.title}</h3>
+      <p className="text-sm">{band.message}</p>
+    </div>
   );
-}
+};
+
+const FeedbackCard = ({ title, description, text, tone }) => {
+  const styles = {
+    positive: "bg-green-50 border-green-200",
+    neutral: "bg-yellow-50 border-yellow-200",
+    summary: "bg-gray-50 border-gray-200",
+  };
+
+  return (
+    <div className={`border rounded-lg p-5 ${styles[tone]}`}>
+      <h3 className="font-semibold text-gray-900">{title}</h3>
+      <p className="text-xs text-gray-600 mt-1 mb-3">{description}</p>
+      <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
+        {text || "—"}
+      </p>
+    </div>
+  );
+};

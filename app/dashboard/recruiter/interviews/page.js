@@ -101,10 +101,9 @@ export default function RecruiterInterviewsPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
       <div>
-        <h1 className="text-2xl font-bold">AI Interviews</h1>
+        <h1 className="text-2xl font-bold text-gray-900">AI Interviews</h1>
         <p className="text-gray-600">Manage candidate interviews by job</p>
       </div>
-
       <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
         <div className="relative w-full md:w-96">
           <input

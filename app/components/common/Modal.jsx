@@ -31,7 +31,7 @@ export default function Modal({ open, onClose, title, children }) {
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-3xl mx-4 bg-white rounded-lg shadow-xl animate-scaleIn">
+      <div className="relative w-full max-w-4xl mx-4 bg-white rounded-lg shadow-xl animate-scaleIn">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-2 border-b text-gray-200">
           <h2 className="text-xs text-gray-400">
@@ -46,7 +46,7 @@ export default function Modal({ open, onClose, title, children }) {
         </div>
 
         {/* Content */}
-        <div className="p-4 max-h-[70vh] overflow-y-auto">
+        <div className="p-4 max-h-[80vh] overflow-y-auto">
           {children}
         </div>
       </div>

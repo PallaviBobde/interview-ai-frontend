@@ -298,13 +298,13 @@ export default function CandidateProfilePage() {
   console.log("form the skills :", form.skills);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-gray-900">
           Candidate Profile
         </h1>
-        <p className="text-gray-600 mt-1">
+        <p className="text-gray-600">
           This is what recruiters & AI interviews see
         </p>
       </div>
@@ -421,9 +421,9 @@ export default function CandidateProfilePage() {
           </div>
 
           {/* MAIN GRID */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* LEFT */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 space-y-4">
               <Card title="Personal Information">
                 {/* <Card title="Personal Information"> */}
                 {/* First & Last Name */}
