@@ -9,8 +9,18 @@ import {
 } from "@heroicons/react/24/solid";
 import { useAuth } from "../../../providers/AuthProvider";
 import Button from "../../components/ui/Button";
+import { supabase } from "../../../lib/supabaseClient";
 
 type Stage = "permission" | "instructions" | "interview" | "finalizing";
+
+type InterviewMeta = {
+  jobTitle: string;
+  interviewTitle: string;
+  interviewType: string;
+  difficulty: string;
+  totalQuestions: number;
+  durationMin: number;
+};
 
 const StageWrapper = ({
   active,
@@ -115,14 +125,6 @@ type Status =
 export default function InterviewAttemptPage() {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
   const router = useRouter();
-
-  type InterviewMeta = {
-    title: string;
-    type: string;
-    difficulty: string;
-    totalQuestions: number;
-    durationMin: number;
-  };
 
   const [interviewMeta, setInterviewMeta] = useState<InterviewMeta | null>(
     null
@@ -377,17 +379,6 @@ export default function InterviewAttemptPage() {
     );
 
     const data = await res.json();
-    console.log("Interview start/resume data:", data);
-
-    if (data.interview) {
-      setInterviewMeta({
-        title: data.interview.title,
-        type: data.interview.interview_type,
-        difficulty: data.interview.difficulty_level,
-        totalQuestions: data.interview.total_questions,
-        durationMin: data.interview.time_limit_min,
-      });
-    }
 
     if (data.resumed && data.messages?.length) {
       setMessages(data.messages);
@@ -444,6 +435,45 @@ export default function InterviewAttemptPage() {
   };
 
   useEffect(() => {
+  if (!jobInterviewId) return;
+
+  const loadInterviewMeta = async () => {
+    const { data, error } = await supabase
+      .from("job_interview")
+      .select(`
+        id,
+        title,
+        interview_type,
+        difficulty_level,
+        total_questions,
+        time_limit_min,
+        job_posting (
+          title
+        )
+      `)
+      .eq("id", jobInterviewId)
+      .single();
+
+    if (error) {
+      console.error("Failed to load interview meta", error);
+      return;
+    }
+
+    setInterviewMeta({
+      jobTitle: data.job_posting?.title,
+      interviewTitle: data.title,
+      interviewType: data.interview_type,
+      difficulty: data.difficulty_level,
+      totalQuestions: data.total_questions,
+      durationMin: data.time_limit_min,
+    });
+  };
+
+  loadInterviewMeta();
+}, [jobInterviewId]);
+
+
+  useEffect(() => {
     const onExit = () => {
       if (
         !document.fullscreenElement &&
@@ -467,6 +497,7 @@ export default function InterviewAttemptPage() {
 
   const lastAIMessage = [...messages].reverse().find((m) => m.role === "ai");
 
+  console.log("Interview :", interviewMeta);
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="relative w-full h-screen bg-white overflow-hidden">
@@ -475,6 +506,7 @@ export default function InterviewAttemptPage() {
           <PermissionStage
             error={permissionError}
             onAllow={requestPermissions}
+            interviewMeta={interviewMeta}
           />
         </StageWrapper>
 
@@ -509,7 +541,7 @@ export default function InterviewAttemptPage() {
   );
 }
 
-const PermissionStage = ({ error, onAllow }) => (
+const PermissionStage = ({ error, onAllow, interviewMeta }) => (
   <div className="h-full flex items-center justify-center p-8">
     <div className="max-w-md text-center space-y-4">
       <VideoCameraIcon className="w-12 h-12 mx-auto text-blue-600" />
@@ -529,6 +561,27 @@ const PermissionStage = ({ error, onAllow }) => (
           <li>No recording is published</li>
         </ul>
       </div>
+
+      {interviewMeta && (
+        <div className="mt-4 bg-gray-50 border border-gray-200 rounded-sm p-4 text-left text-sm text-gray-600">
+          <p className="font-medium text-gray-900">{interviewMeta.jobTitle}</p>
+
+          <div className="mt-2 flex flex-wrap gap-2 text-xs">
+            <span className="px-2 py-1 bg-white border rounded-sm">
+              {interviewMeta.interviewType}
+            </span>
+            <span className="px-2 py-1 bg-white border rounded-sm capitalize">
+              {interviewMeta.difficulty}
+            </span>
+            <span className="px-2 py-1 bg-white border rounded-sm">
+              {interviewMeta.totalQuestions} questions
+            </span>
+            <span className="px-2 py-1 bg-white border rounded-sm">
+              {interviewMeta.durationMin} min
+            </span>
+          </div>
+        </div>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -557,25 +610,18 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
       </div>
 
       {interviewMeta && (
-        <div className="bg-gray-50 border border-gray-200 rounded-sm p-4 text-sm text-gray-700 space-y-1">
-          <p className="font-medium text-gray-900">{interviewMeta.title}</p>
+        <div className="bg-gray-50 border border-gray-200 rounded-sm p-4 space-y-2">
+          <p className="font-semibold text-gray-900">
+            {interviewMeta.jobTitle}
+          </p>
 
-          <div className="flex flex-wrap gap-2 text-xs text-gray-600">
-            <span className="px-2 py-1 bg-white border rounded">
-              {interviewMeta.type}
-            </span>
-
-            <span className="px-2 py-1 bg-white border rounded capitalize">
-              {interviewMeta.difficulty}
-            </span>
-
-            <span className="px-2 py-1 bg-white border rounded">
-              {interviewMeta.totalQuestions} questions
-            </span>
-
-            <span className="px-2 py-1 bg-white border rounded">
+          <div className="text-sm text-gray-600 space-y-1">
+            <p>Type: {interviewMeta.interviewType}</p>
+            <p>Difficulty: {interviewMeta.difficulty}</p>
+            <p>
+              {interviewMeta.totalQuestions} questions ·{" "}
               {interviewMeta.durationMin} min
-            </span>
+            </p>
           </div>
         </div>
       )}
@@ -616,44 +662,28 @@ const LiveInterviewStage = ({
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   return (
     <div className="h-full flex flex-col p-6 space-y-4">
-      {/* HEADER */}
-      <div className="flex justify-between items-center border-b pb-3">
-        <h1 className="font-semibold text-gray-900">AI Interview</h1>
 
-        <div className="flex gap-2">
-          <Button
-            onClick={onEnd}
-            variant="danger"
-            leftIcon={<PhoneXMarkIcon className="w-4 h-4 inline" />}
-          >
-            End
-          </Button>
+      <div className="flex justify-between items-center border-b border-gray-200 pb-3">
+        <div>
+          <h1 className="font-semibold text-gray-900">
+            {interviewMeta?.jobTitle || "AI Interview"}
+          </h1>
+
+          <p className="text-xs text-gray-500">
+            {interviewMeta?.interviewType} · {interviewMeta?.difficulty} ·{" "}
+            {interviewMeta?.totalQuestions} questions ·{" "}
+            {interviewMeta?.durationMin} min
+          </p>
         </div>
+
+        <Button
+          onClick={onEnd}
+          variant="danger"
+          leftIcon={<PhoneXMarkIcon className="w-4 h-4" />}
+        >
+          End
+        </Button>
       </div>
-
-      {interviewMeta && (
-        <div className="flex flex-wrap gap-2 text-xs text-gray-600">
-          <span className="px-2 py-1 rounded-md bg-gray-100">
-            {interviewMeta.title}
-          </span>
-
-          <span className="px-2 py-1 rounded-md bg-gray-100 capitalize">
-            {interviewMeta.type}
-          </span>
-
-          <span className="px-2 py-1 rounded-md bg-gray-100 capitalize">
-            {interviewMeta.difficulty}
-          </span>
-
-          <span className="px-2 py-1 rounded-md bg-gray-100">
-            {interviewMeta.totalQuestions} questions
-          </span>
-
-          <span className="px-2 py-1 rounded-md bg-gray-100">
-            {interviewMeta.durationMin} min
-          </span>
-        </div>
-      )}
 
       <div className="flex items-center gap-4 text-xs text-gray-600">
         <div className="px-3 py-1 rounded-full bg-gray-100">

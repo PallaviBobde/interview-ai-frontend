@@ -38,10 +38,11 @@ const STATUS = {
   },
 };
 
+
 export default function CandidateInterviewsPage() {
   const { user } = useAuth();
 
-  const [rows, setRows] = useState([]);
+  const [rows, setRows] = useState([]); 
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
