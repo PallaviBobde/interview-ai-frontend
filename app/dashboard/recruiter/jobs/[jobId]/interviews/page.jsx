@@ -99,7 +99,7 @@ export default function InterviewPerformancePage() {
         </div>
 
         {/* Table */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
+        <div className="bg-white border border-gray-200 rounded-sm overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
               <tr>
@@ -112,7 +112,7 @@ export default function InterviewPerformancePage() {
                 <th className="px-4 py-3 text-center border-r border-gray-200">
                   Score
                 </th>
-                <th className="px-6 py-3 text-center border-r border-gray-200">
+                <th className="px-4 py-3 text-center border-r border-gray-200">
                   AI Decision
                 </th>
                 <th className="px-4 py-3 text-left border-r border-gray-200">
@@ -147,7 +147,7 @@ export default function InterviewPerformancePage() {
                     <StatusBadge status={a.status} />
                   </td>
 
-                  <td className="px-6 py-4 text-center border-r border-gray-100">
+                  <td className="px-4 py-4 text-center border-r border-gray-100">
                     <div className="flex flex-col items-center gap-1">
                       <CircularScore
                         score={a.interview_evaluation?.score}
@@ -158,7 +158,7 @@ export default function InterviewPerformancePage() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-center border-r border-gray-100">
+                  <td className="px-4 py-4 text-center border-r border-gray-100">
                     <div className="flex flex-col items-center gap-1">
                       <CircularScore
                         score={a.interview_evaluation?.hire_confidence}
@@ -170,13 +170,13 @@ export default function InterviewPerformancePage() {
                   </td>
 
                   {/* Decision */}
-                  <td className="px-6 py-4 text-center border-r border-gray-100">
+                  <td className="px-4 py-4 text-center border-r border-gray-100">
                     <DecisionBadge
                       value={a.interview_evaluation?.ai_decision}
                     />
                   </td>
 
-                  <td className="px-6 py-4 border-r border-gray-100">
+                  <td className="px-4 py-4 border-r border-gray-100">
                     <span className="text-sm text-gray-700">
                       {a.interview_evaluation?.final_summary}
                     </span>

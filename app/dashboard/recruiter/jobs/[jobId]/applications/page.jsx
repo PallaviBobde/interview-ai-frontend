@@ -120,7 +120,7 @@ export default function JobApplicationsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-500">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
 
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -139,13 +139,13 @@ export default function JobApplicationsPage() {
               placeholder="Search candidate..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20"
+              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-sm focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
         </div>
 
         {/* STATUS FILTER */}
-        <div className="flex gap-6 border-b border-gray-200">
+        <div className="flex gap-4 border-b border-gray-200">
           {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
             <button
               key={s}
@@ -162,7 +162,7 @@ export default function JobApplicationsPage() {
         </div>
 
         {/* TABLE */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-separate border-spacing-0">
               <thead className="bg-gray-50 border-b border-gray-200">

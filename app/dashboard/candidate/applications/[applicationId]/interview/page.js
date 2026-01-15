@@ -59,14 +59,14 @@ export default function StartInterview() {
 
   if (!jobInterview)
     return (
-      <div className="max-w-xl mx-auto bg-white p-8 rounded-lg border text-center text-gray-500">
+      <div className="max-w-xl mx-auto bg-white p-8 rounded-sm border text-center text-gray-500">
         No interview assigned for this job yet.
       </div>
     );
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <div className="bg-white border rounded-lg shadow-sm overflow-hidden">
+      <div className="bg-white border rounded-sm shadow-sm overflow-hidden">
         {/* Header */}
         <div className="border-b p-8">
           <h1 className="text-2xl font-bold text-gray-900">
@@ -78,9 +78,9 @@ export default function StartInterview() {
         </div>
 
         {/* Body */}
-        <div className="p-8 space-y-8">
+        <div className="p-8 space-y-4">
           {/* Info grid */}
-          <div className="grid sm:grid-cols-2 gap-6">
+          <div className="grid sm:grid-cols-2 gap-4">
             <Info
               icon={AcademicCapIcon}
               label="Difficulty"
@@ -108,7 +108,7 @@ export default function StartInterview() {
 
           {/* Instructions */}
           {jobInterview.instructions && (
-            <div className="bg-gray-50 border rounded-lg p-6 flex gap-4">
+            <div className="bg-gray-50 border rounded-sm p-6 flex gap-4">
               <InformationCircleIcon className="w-6 h-6 text-blue-600 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold text-gray-900 mb-1">
@@ -130,7 +130,7 @@ export default function StartInterview() {
 
             <button
               onClick={startInterview}
-              className="flex items-center gap-2 px-7 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 shadow-sm"
+              className="flex items-center gap-2 px-7 py-3 bg-blue-600 text-white rounded-sm font-semibold hover:bg-blue-700 shadow-sm"
             >
               <MicrophoneIcon className="w-5 h-5" />
               Start Interview
@@ -144,7 +144,7 @@ export default function StartInterview() {
 
 function Info({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center gap-4 bg-gray-50 p-5 rounded-lg border">
+    <div className="flex items-center gap-4 bg-gray-50 p-5 rounded-sm border">
       <Icon className="w-6 h-6 text-gray-600" />
       <div>
         <p className="text-sm text-gray-500">{label}</p>

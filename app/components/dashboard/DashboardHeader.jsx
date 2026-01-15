@@ -34,12 +34,12 @@ export default function DashboardHeader() {
   };
 
   return (
-    <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-end px-6">
+    <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-end px-4">
       {user && (
         <div className="relative">
           <button
             onClick={() => setOpen(v => !v)}
-            className={`flex items-center gap-3 px-2 py-1 rounded-lg ${styles.hover}`}
+            className={`flex items-center gap-3 px-2 py-1 rounded-sm ${styles.hover}`}
           >
             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${styles.avatar}`}>
               <span className="text-white font-semibold">
@@ -60,7 +60,7 @@ export default function DashboardHeader() {
           </button>
 
           {open && (
-            <div className="absolute right-0 mt-2 w-48 bg-white border rounded-lg shadow-lg z-50">
+            <div className="absolute right-0 mt-2 w-48 bg-white border rounded-sm shadow-lg z-50">
               <Link
                 href={`/dashboard/${role}/profile`}
                 className="block px-4 py-2 text-sm hover:bg-gray-100 text-gray-700"

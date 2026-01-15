@@ -25,7 +25,7 @@ export default function VoiceRecorder({ onTranscript }) {
   return (
     <button
       onClick={startListening}
-      className="bg-green-600 text-white px-6 py-3 rounded-full"
+      className="bg-green-600 text-white px-4 py-3 rounded-full"
     >
       🎤 Answer
     </button>

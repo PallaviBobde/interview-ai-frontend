@@ -105,7 +105,7 @@ export default function SignupClient() {
   /* UI stays unchanged */
  return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="max-w-md mx-auto bg-white p-8 rounded-lg border">
+      <div className="max-w-md mx-auto bg-white p-8 rounded-sm border">
         {/* ROLE SWITCH */}
         <div className="flex justify-center mb-6">
           <div className="flex gap-1 border rounded-full p-1">
@@ -150,7 +150,7 @@ export default function SignupClient() {
             <input
               type="email"
               required
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+              className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
               onChange={e => handleChange('email', e.target.value)}
             />
           </div>
@@ -161,7 +161,7 @@ export default function SignupClient() {
             <input
               type="password"
               required
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+              className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
               onChange={e => handleChange('password', e.target.value)}
             />
           </div>
@@ -173,7 +173,7 @@ export default function SignupClient() {
               <input
                 type="text"
                 required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+                className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
                 onChange={e =>
                   handleChange('fullName', e.target.value)
                 }
@@ -189,7 +189,7 @@ export default function SignupClient() {
                 <input
                   type="text"
                   required
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+                  className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
                   onChange={e =>
                     handleChange('companyName', e.target.value)
                   }
@@ -202,7 +202,7 @@ export default function SignupClient() {
                 </label>
                 <input
                   type="url"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+                  className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
                   onChange={e =>
                     handleChange('companyWebsite', e.target.value)
                   }
@@ -213,7 +213,7 @@ export default function SignupClient() {
                 <label className="text-sm font-medium text-gray-700">Industry</label>
                 <input
                   type="text"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+                  className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
                   onChange={e =>
                     handleChange('industry', e.target.value)
                   }
@@ -224,7 +224,7 @@ export default function SignupClient() {
 
           <button
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-sm font-semibold hover:bg-blue-700 transition"
           >
             {loading ? 'Creating account...' : 'Create Account'}
           </button>
@@ -234,7 +234,7 @@ export default function SignupClient() {
 
         <button
           onClick={handleGoogleSignup}
-          className="w-full border py-3 rounded-lg flex items-center justify-center gap-2 text-gray-700"
+          className="w-full border py-3 rounded-sm flex items-center justify-center gap-2 text-gray-700"
         >
           <GoogleIcon />
           Continue with Google

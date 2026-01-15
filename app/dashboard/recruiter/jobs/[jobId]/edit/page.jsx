@@ -111,7 +111,7 @@ export default function EditJobPosting() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 text-gray-700">
+    <div className="min-h-screen bg-gray-50 py-4 px-4 text-gray-700">
       <div className="max-w-4xl mx-auto">
 
         {/* HEADER */}
@@ -123,27 +123,27 @@ export default function EditJobPosting() {
         </div>
 
         {/* BASIC INFO */}
-        <div className="bg-white rounded-lg border border-gray-200 mb-6">
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center">
+        <div className="bg-white rounded-sm border border-gray-200 mb-6">
+          <div className="px-4 py-4 border-b border-gray-200 flex items-center">
             <BriefcaseIcon className="h-5 w-5 mr-2 text-blue-600" />
             <h2 className="font-semibold">Basic Information</h2>
           </div>
 
-          <div className="p-6 space-y-6">
+          <div className="p-6 space-y-4">
             <input
               value={jobData.title}
               onChange={(e) => update("title", e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg"
+              className="w-full px-4 py-3 border border-gray-200 rounded-sm"
               placeholder="Job Title"
             />
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-4">
               <div className="relative">
                 <MapPinIcon className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
                 <input
                   value={jobData.location}
                   onChange={(e) => update("location", e.target.value)}
-                  className="pl-10 w-full px-4 py-3 border border-gray-200 rounded-lg"
+                  className="pl-10 w-full px-4 py-3 border border-gray-200 rounded-sm"
                   placeholder="Location"
                 />
               </div>
@@ -151,7 +151,7 @@ export default function EditJobPosting() {
               <select
                 value={jobData.employment_type}
                 onChange={(e) => update("employment_type", e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-200 rounded-sm"
               >
                 <option>Full-time</option>
                 <option>Part-time</option>
@@ -159,28 +159,28 @@ export default function EditJobPosting() {
               </select>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-4">
               <input
                 type="number"
                 placeholder="Min Experience"
                 value={jobData.experience_min}
                 onChange={(e) => update("experience_min", e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-200 rounded-sm"
               />
               <input
                 type="number"
                 placeholder="Max Experience"
                 value={jobData.experience_max}
                 onChange={(e) => update("experience_max", e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-200 rounded-sm"
               />
             </div>
           </div>
         </div>
 
         {/* DESCRIPTION */}
-        <div className="bg-white rounded-lg border border-gray-200 mb-6">
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center">
+        <div className="bg-white rounded-sm border border-gray-200 mb-6">
+          <div className="px-4 py-4 border-b border-gray-200 flex items-center">
             <ClockIcon className="h-5 w-5 mr-2 text-blue-600" />
             <h2 className="font-semibold">Job Description</h2>
           </div>
@@ -189,14 +189,14 @@ export default function EditJobPosting() {
               rows={6}
               value={jobData.description}
               onChange={(e) => update("description", e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg"
+              className="w-full px-4 py-3 border border-gray-200 rounded-sm"
             />
           </div>
         </div>
 
         {/* SKILLS */}
-        <div className="bg-white rounded-lg border border-gray-200 mb-8">
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center">
+        <div className="bg-white rounded-sm border border-gray-200 mb-8">
+          <div className="px-4 py-4 border-b border-gray-200 flex items-center">
             <TagIcon className="h-5 w-5 mr-2 text-blue-600" />
             <h2 className="font-semibold">Skills</h2>
           </div>
@@ -205,13 +205,13 @@ export default function EditJobPosting() {
               <input
                 value={newSkill}
                 onChange={(e) => setNewSkill(e.target.value)}
-                className="flex-1 px-4 py-3 border border-gray-200 rounded-lg"
+                className="flex-1 px-4 py-3 border border-gray-200 rounded-sm"
                 placeholder="Add skill"
               />
               <button
                 type="button"
                 onClick={addSkill}
-                className="px-4 py-3 bg-blue-600 text-white rounded-lg"
+                className="px-4 py-3 bg-blue-600 text-white rounded-sm"
               >
                 <PlusIcon className="h-5 w-5" />
               </button>
@@ -221,7 +221,7 @@ export default function EditJobPosting() {
               {jobData.skills_required.map((skill) => (
                 <span
                   key={skill}
-                  className="flex items-center bg-blue-50 text-blue-700 px-3 py-1 rounded-lg"
+                  className="flex items-center bg-blue-50 text-blue-700 px-3 py-1 rounded-sm"
                 >
                   {skill}
                   <button
@@ -240,14 +240,14 @@ export default function EditJobPosting() {
         <div className="flex justify-end gap-4">
           <button
             onClick={() => saveJob(false)}
-            className="px-6 py-3 border border-gray-200 rounded-lg"
+            className="px-4 py-3 border border-gray-200 rounded-sm"
           >
             Save Draft
           </button>
           <button
             disabled={saving}
             onClick={() => saveJob(true)}
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg"
+            className="px-4 py-3 bg-blue-600 text-white rounded-sm"
           >
             {saving ? "Saving..." : "Update Job"}
           </button>

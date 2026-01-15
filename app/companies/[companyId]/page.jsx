@@ -82,7 +82,7 @@ export default function CompanyDetailsPage() {
   /* ---------------- UI ---------------- */
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-4">
+      <div className="max-w-6xl mx-auto px-4 md:px-4 py-4 space-y-4">
         {/* BACK */}
         <button
           onClick={() => router.back()}
@@ -92,8 +92,8 @@ export default function CompanyDetailsPage() {
         </button>
 
         {/* COMPANY HERO */}
-        <section className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <section className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-center gap-5">
               {company.logo_url ? (
                 <img
@@ -159,7 +159,7 @@ export default function CompanyDetailsPage() {
           </div>
 
           {jobs.length === 0 ? (
-            <div className="bg-white border border-gray-200 rounded-xl p-6 text-sm text-gray-500">
+            <div className="bg-white border border-gray-200 rounded-sm p-6 text-sm text-gray-500">
               No open roles at the moment.
             </div>
           ) : (
@@ -183,7 +183,7 @@ export default function CompanyDetailsPage() {
 /* ---------------- SMALL COMPONENTS ---------------- */
 
 const Info = ({ label, value }) => (
-  <div className="rounded-xl bg-gray-50 border border-gray-200 p-4">
+  <div className="rounded-sm bg-gray-50 border border-gray-200 p-4">
     <p className="text-xs text-gray-500">{label}</p>
     <p className="text-sm font-semibold text-gray-900 mt-1">
       {value || "—"}

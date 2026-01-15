@@ -143,7 +143,7 @@ export default function RecruiterDashboard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
@@ -161,7 +161,7 @@ export default function RecruiterDashboard() {
         </div>
 
         {/* QUICK ACTIONS */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-5">
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-sm p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="font-semibold text-gray-900 mb-1">
@@ -174,14 +174,14 @@ export default function RecruiterDashboard() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href="/dashboard/recruiter/jobs/new"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium shadow-sm"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-sm hover:bg-blue-700 transition-colors font-medium shadow-sm"
               >
                 <PlusIcon className="w-5 h-5" />
                 New Job Posting
               </Link>
               <Link
                 href="/dashboard/recruiter/jobs"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-700 rounded-sm hover:bg-gray-50 transition-colors"
               >
                 <BriefcaseIcon className="w-5 h-5" />
                 View Jobs
@@ -233,12 +233,12 @@ export default function RecruiterDashboard() {
       </div>
 
       {/* MAIN CONTENT GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* JOBS SECTION */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           {/* ACTIVE JOBS */}
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+          <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+            <div className="px-4 py-4 border-b border-gray-200 flex justify-between items-center">
               <div>
                 <h2 className="font-semibold text-gray-900">
                   Active Job Postings
@@ -264,7 +264,7 @@ export default function RecruiterDashboard() {
                 action={
                   <Link
                     href="/dashboard/recruiter/jobs/new"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-sm hover:bg-blue-700 transition-colors"
                   >
                     <PlusIcon className="w-4 h-4" />
                     Create Job
@@ -276,20 +276,20 @@ export default function RecruiterDashboard() {
                 <table className="min-w-full border-collapse">
                   <thead className="bg-gray-50 border-b">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Job Title
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Status
                       </th>
 
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Created
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                         Applications
                       </th>
-                      <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">
+                      <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">
                         Actions
                       </th>
                     </tr>
@@ -301,7 +301,7 @@ export default function RecruiterDashboard() {
                       .slice(0, 5)
                       .map((job) => (
                         <tr key={job.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 border-r border-gray-100">
+                          <td className="px-4 py-4 border-r border-gray-100">
                             <Link
                               href={`/dashboard/recruiter/jobs/${job.id}`}
                               className="font-medium text-gray-900 hover:text-blue-600"
@@ -310,19 +310,19 @@ export default function RecruiterDashboard() {
                             </Link>
                           </td>
 
-                          <td className="px-6 py-4  border-r border-gray-100">
+                          <td className="px-4 py-4  border-r border-gray-100">
                             <StatusBadge status={job.status} size="sm" />
                           </td>
 
-                          <td className="px-6 py-4 text-sm text-gray-500  border-r border-gray-100">
+                          <td className="px-4 py-4 text-sm text-gray-500  border-r border-gray-100">
                             {new Date(job.created_at).toLocaleDateString()}
                           </td>
 
-                          <td className="px-6 py-4 text-sm text-gray-700 border-r border-gray-100">
+                          <td className="px-4 py-4 text-sm text-gray-700 border-r border-gray-100">
                             {job.applicationCount}
                           </td>
 
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-4 py-4 text-right">
                             <Link
                               href={`/dashboard/recruiter/jobs/${job.id}`}
                               className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
@@ -340,8 +340,8 @@ export default function RecruiterDashboard() {
           </div>
 
           {/* RECENT APPLICATIONS */}
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+          <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+            <div className="px-4 py-4 border-b border-gray-200 flex justify-between items-center">
               <div>
                 <h2 className="font-semibold text-gray-900">
                   Recent Applications
@@ -363,16 +363,16 @@ export default function RecruiterDashboard() {
               <table className="min-w-full border-collapse">
                 <thead className="bg-gray-50 border-b">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase  border-r border-gray-200">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase  border-r border-gray-200">
                       Candidate
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase  border-r border-gray-200">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase  border-r border-gray-200">
                       Job
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                       Applied On
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                       Status
                     </th>
                   </tr>
@@ -381,16 +381,16 @@ export default function RecruiterDashboard() {
                 <tbody className="divide-y">
                   {applications.slice(0, 6).map((app) => (
                     <tr key={app.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 font-medium text-gray-900  border-r border-gray-100">
+                      <td className="px-4 py-4 font-medium text-gray-900  border-r border-gray-100">
                         {app.candidate_profile?.first_name}{" "}
                         {app.candidate_profile?.last_name}
                       </td>
 
-                      <td className="px-6 py-4 text-sm text-gray-600  border-r border-gray-100">
+                      <td className="px-4 py-4 text-sm text-gray-600  border-r border-gray-100">
                         {app.job_posting?.title}
                       </td>
 
-                      <td className="px-6 py-4 text-sm text-gray-500  border-r border-gray-100">
+                      <td className="px-4 py-4 text-sm text-gray-500  border-r border-gray-100">
                         {new Date(app.applied_at).toLocaleDateString()}{" "}
                         {new Date(app.applied_at).toLocaleTimeString([], {
                           hour: "2-digit",
@@ -398,7 +398,7 @@ export default function RecruiterDashboard() {
                         })}
                       </td>
 
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-4 py-4 text-right">
                         <StatusBadge
                           status={app.application_status}
                           size="sm"
@@ -413,9 +413,9 @@ export default function RecruiterDashboard() {
         </div>
 
         {/* SIDEBAR - QUICK LINKS & AI INTERVIEWS */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* QUICK LINKS */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
+          <div className="bg-white border border-gray-200 rounded-sm p-5">
             <h2 className="font-semibold text-gray-900 mb-4">Quick Links</h2>
             <div className="space-y-3">
               <QuickLink
@@ -455,9 +455,9 @@ export default function RecruiterDashboard() {
           </div>
 
           {/* AI INTERVIEW STATUS */}
-          <div className="bg-gradient-to-b from-indigo-50 to-white border border-indigo-100 rounded-lg p-5">
+          <div className="bg-gradient-to-b from-indigo-50 to-white border border-indigo-100 rounded-sm p-5">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-indigo-100 rounded-lg">
+              <div className="p-2 bg-indigo-100 rounded-sm">
                 <SparklesIcon className="w-6 h-6 text-indigo-600" />
               </div>
               <div>
@@ -471,7 +471,7 @@ export default function RecruiterDashboard() {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+              <div className="flex items-center justify-between p-3 bg-white rounded-sm border">
                 <div>
                   <p className="text-sm font-medium text-gray-700">
                     Configured Jobs
@@ -483,7 +483,7 @@ export default function RecruiterDashboard() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+              <div className="flex items-center justify-between p-3 bg-white rounded-sm border">
                 <div>
                   <p className="text-sm font-medium text-gray-700">Completed</p>
                   <p className="text-xs text-gray-500">Interviews done</p>
@@ -493,7 +493,7 @@ export default function RecruiterDashboard() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+              <div className="flex items-center justify-between p-3 bg-white rounded-sm border">
                 <div>
                   <p className="text-sm font-medium text-gray-700">
                     Strong Hires
@@ -508,7 +508,7 @@ export default function RecruiterDashboard() {
 
             <Link
               href="/dashboard/recruiter/interviews"
-              className="block mt-6 w-full py-3 bg-indigo-600 text-white text-center rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+              className="block mt-6 w-full py-3 bg-indigo-600 text-white text-center rounded-sm hover:bg-indigo-700 transition-colors font-medium"
             >
               View All Interviews
             </Link>
@@ -547,10 +547,10 @@ const MetricCard = ({ title, value, description, icon, color, trend }) => {
 
   return (
     <div
-      className={`bg-white border ${colors.border} rounded-lg p-5 hover:shadow-sm transition-shadow`}
+      className={`bg-white border ${colors.border} rounded-sm p-5 hover:shadow-sm transition-shadow`}
     >
       <div className="flex items-start justify-between mb-3">
-        <div className={`p-2.5 rounded-lg ${colors.bg} ${colors.text}`}>
+        <div className={`p-2.5 rounded-sm ${colors.bg} ${colors.text}`}>
           {icon}
         </div>
         {trend === "positive" && (
@@ -579,7 +579,7 @@ const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
   return (
     <Link
       href={href}
-      className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group"
+      className="flex items-center justify-between p-3 rounded-sm hover:bg-gray-50 transition-colors group"
     >
       <div className="flex items-center gap-3">
         <div className="text-gray-500 group-hover:text-blue-600">{icon}</div>

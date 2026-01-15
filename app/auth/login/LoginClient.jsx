@@ -110,7 +110,7 @@ export default function LoginClient() {
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="max-w-md mx-auto bg-white p-8 rounded-lg border">
+      <div className="max-w-md mx-auto bg-white p-8 rounded-sm border">
 
         {/* ROLE SWITCH */}
         <div className="flex justify-center mb-6">
@@ -149,7 +149,7 @@ export default function LoginClient() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+              className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
             />
           </div>
 
@@ -160,13 +160,13 @@ export default function LoginClient() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-gray-700"
+              className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
             />
           </div>
 
           <button
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-sm font-semibold hover:bg-blue-700 transition"
           >
             {loading ? 'Signing in…' : currentConfig.cta}
           </button>
@@ -177,7 +177,7 @@ export default function LoginClient() {
         <button
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="w-full border py-3 rounded-lg flex items-center justify-center gap-2 text-gray-700"
+          className="w-full border py-3 rounded-sm flex items-center justify-center gap-2 text-gray-700"
         >
           <GoogleIcon />
           Continue with Google

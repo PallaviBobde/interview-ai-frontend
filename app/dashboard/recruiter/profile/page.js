@@ -192,7 +192,7 @@ export default function RecruiterProfilePage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6 text-gray-700">
       {/* HEADER */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
@@ -205,7 +205,7 @@ export default function RecruiterProfilePage() {
       </div>
 
       {/* PROFILE SUMMARY */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+      <div className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
         {/* LEFT */}
         <div className="flex items-start gap-4">
 
@@ -246,7 +246,7 @@ export default function RecruiterProfilePage() {
         {!editMode && (
           <button
             onClick={() => setEditMode(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-500 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-500 rounded-sm text-sm font-medium hover:bg-gray-50 transition"
           >
             <PencilSquareIcon className="w-4 h-4" />
             Edit profile
@@ -255,9 +255,9 @@ export default function RecruiterProfilePage() {
       </div>
 
       {/* MAIN GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* LEFT */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           <Card title="Company Information">
             <Field
               icon={<BuildingOffice2Icon />}
@@ -269,7 +269,7 @@ export default function RecruiterProfilePage() {
                   name="name"
                   value={companyForm.name}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <Value>{companyForm.name || "—"}</Value>
@@ -286,7 +286,7 @@ export default function RecruiterProfilePage() {
                   name="website"
                   value={companyForm.website}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <LinkValue href={companyForm.website}>
@@ -305,7 +305,7 @@ export default function RecruiterProfilePage() {
                   name="industry"
                   value={companyForm.industry}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <Value>{companyForm.industry || "—"}</Value>
@@ -324,7 +324,7 @@ export default function RecruiterProfilePage() {
                   onChange={handleCompanyChange}
                   rows={3}
                   maxLength={300}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg resize-none"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm resize-none"
                   placeholder="Short description about your company (max 2–3 lines)"
                 />
               ) : (
@@ -339,7 +339,7 @@ export default function RecruiterProfilePage() {
                     name="logo_url"
                     value={companyForm.logo_url}
                     onChange={handleCompanyChange}
-                    className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                    className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     placeholder="https://logo.clearbit.com/company.com"
                   />
 
@@ -347,7 +347,7 @@ export default function RecruiterProfilePage() {
                     <img
                       src={companyForm.logo_url}
                       alt="Company logo"
-                      className="h-12 w-12 rounded-lg border border-gray-200 object-contain"
+                      className="h-12 w-12 rounded-sm border border-gray-200 object-contain"
                     />
                   )}
                 </div>
@@ -355,7 +355,7 @@ export default function RecruiterProfilePage() {
                 <img
                   src={companyForm.logo_url}
                   alt="Company logo"
-                  className="h-12 w-12 rounded-lg border border-gray-200 object-contain"
+                  className="h-12 w-12 rounded-sm border border-gray-200 object-contain"
                 />
               ) : (
                 <Value>—</Value>
@@ -368,7 +368,7 @@ export default function RecruiterProfilePage() {
                   name="company_size"
                   value={companyForm.company_size}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 >
                   <option value="">Select size</option>
                   <option value="1-10">1–10</option>
@@ -387,7 +387,7 @@ export default function RecruiterProfilePage() {
                   name="location"
                   value={companyForm.location}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                   placeholder="City, Country or Remote"
                 />
               ) : (
@@ -401,7 +401,7 @@ export default function RecruiterProfilePage() {
                   name="work_mode"
                   value={companyForm.work_mode}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 >
                   <option value="">Select work mode</option>
                   <option value="remote">Remote</option>
@@ -430,7 +430,7 @@ export default function RecruiterProfilePage() {
                   name="full_name"
                   value={recruiterForm.full_name}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <Value>{recruiterForm.full_name || "—"}</Value>
@@ -447,7 +447,7 @@ export default function RecruiterProfilePage() {
                   name="designation"
                   value={recruiterForm.designation}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <Value>{recruiterForm.designation || "—"}</Value>
@@ -464,7 +464,7 @@ export default function RecruiterProfilePage() {
                   name="phone_no"
                   value={recruiterForm.phone_no}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <Value>{recruiterForm.phone_no || "—"}</Value>
@@ -481,7 +481,7 @@ export default function RecruiterProfilePage() {
                   name="linkedin_url"
                   value={recruiterForm.linkedin_url}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                 />
               ) : (
                 <LinkValue href={recruiterForm.linkedin_url}>
@@ -493,10 +493,10 @@ export default function RecruiterProfilePage() {
         </div>
 
         {/* RIGHT */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* COMPLETION CARD */}
           {completionPercentage !== 100 && (
-            <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
+            <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
               <div className="flex items-center gap-5">
                 <CircularProgress percentage={completionPercentage} />
 
@@ -512,7 +512,7 @@ export default function RecruiterProfilePage() {
                 </div>
               </div>
               {missingFields.length > 0 && (
-                <div className="bg-gray-50 rounded-lg p-4">
+                <div className="bg-gray-50 rounded-sm p-4">
                   <p className="text-sm font-medium text-gray-800 mb-2 flex items-center gap-2">
                     <ExclamationTriangleIcon className="w-4 h-4 text-amber-500" />
                     Missing fields
@@ -528,7 +528,7 @@ export default function RecruiterProfilePage() {
           )}
 
           {/* INFO */}
-          <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-5">
+          <div className="bg-indigo-50 border border-indigo-100 rounded-sm p-5">
             <h3 className="font-semibold text-gray-900 mb-2">
               Why this matters
             </h3>
@@ -542,10 +542,10 @@ export default function RecruiterProfilePage() {
 
       {/* STICKY SAVE BAR */}
       {editMode && (
-        <div className="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+        <div className="sticky bottom-0 bg-white border-t border-gray-200 px-4 py-4 flex justify-end gap-3">
           <button
             onClick={() => setEditMode(false)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500"
+            className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-sm hover:bg-gray-50 text-gray-500"
           >
             <XMarkIcon className="w-4 h-4" />
             Cancel
@@ -554,7 +554,7 @@ export default function RecruiterProfilePage() {
           <button
             onClick={saveProfile}
             disabled={saving}
-            className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-sm hover:bg-blue-700"
           >
             <CheckIcon className="w-4 h-4" />
             {saving ? "Saving..." : "Save Changes"}
@@ -568,11 +568,11 @@ export default function RecruiterProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-    <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+  <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+    <div className="px-4 py-4 border-b border-gray-200 bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
-    <div className="p-6 space-y-6">{children}</div>
+    <div className="p-6 space-y-4">{children}</div>
   </div>
 );
 
@@ -583,7 +583,7 @@ const Field = ({ icon, label, children, highlight }) => (
     }`}
   >
     <div
-      className={`p-2 rounded-lg ${
+      className={`p-2 rounded-sm ${
         highlight ? "bg-amber-100 text-amber-600" : "bg-gray-100 text-gray-400"
       }`}
     >

@@ -110,12 +110,6 @@ export default function OpenJobsPage() {
     loadJobs();
   }, [user, filters]);
 
-  /* ---------------- DASHBOARD FILTER ---------------- */
-  // const visibleJobs = useMemo(() => {
-  //   if (!isDashboard) return jobs;
-  //   return jobs.filter((job) => !appliedJobs.has(job.id));
-  // }, [jobs, appliedJobs, isDashboard]);
-
   const visibleJobs = useMemo(() => {
     let list = jobs;
 
@@ -172,12 +166,23 @@ export default function OpenJobsPage() {
     setApplyingId(null);
   };
 
+  const Toggle = ({ active, children, onClick }) => (
+    <button
+      onClick={onClick}
+      className={`px-4 py-2 rounded-sm text-sm flex items-center gap-2 ${
+        active ? "bg-gray-100" : ""
+      }`}
+    >
+      {children}
+    </button>
+  );
+
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 md:px-4 py-4 space-y-4">
       {/* HEADER */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-xl font-semibold text-gray-900">
             {isDashboard ? "Recommended Jobs" : "Open Jobs"}
           </h1>
           <p className="text-sm text-gray-500">
@@ -185,43 +190,33 @@ export default function OpenJobsPage() {
           </p>
         </div>
 
-        <div className="flex bg-gray-100 rounded-lg p-1">
-          <button
-            onClick={() => setView("grid")}
-            className={`p-2 rounded-md ${
-              view === "grid" ? "bg-white shadow-sm" : "hover:bg-gray-200"
-            }`}
-          >
-            <Squares2X2Icon className="w-5 h-5 text-gray-500" />
-          </button>
-          <button
-            onClick={() => setView("list")}
-            className={`p-2 rounded-md ${
-              view === "list" ? "bg-white shadow-sm" : "hover:bg-gray-200"
-            }`}
-          >
-            <Bars3BottomLeftIcon className="w-5 h-5 text-gray-500" />
-          </button>
+        <div className="flex bg-white border border-gray-200 rounded-sm p-1 text-gray-500">
+          <Toggle active={view === "grid"} onClick={() => setView("grid")}>
+            <Squares2X2Icon className="w-4 h-4" /> Grid
+          </Toggle>
+          <Toggle active={view === "list"} onClick={() => setView("list")}>
+            <Bars3BottomLeftIcon className="w-4 h-4" /> List
+          </Toggle>
         </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-lg p-4 grid md:grid-cols-6 gap-4 text-gray-500">
+      <div className="bg-white border border-gray-200 rounded-sm p-2 grid md:grid-cols-6 gap-2 text-gray-500 text-sm">
         <input
           placeholder="Search role"
-          className="border border-gray-200 p-2 rounded-lg"
+          className="border border-gray-200 p-2 rounded-sm"
           value={filters.search}
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
         />
 
         <input
           placeholder="Location"
-          className="border border-gray-200 p-2 rounded-lg"
+          className="border border-gray-200 p-2 rounded-sm"
           value={filters.location}
           onChange={(e) => setFilters({ ...filters, location: e.target.value })}
         />
 
         <select
-          className="border border-gray-200 p-2 rounded-lg"
+          className="border border-gray-200 p-2 rounded-sm"
           value={filters.work_mode}
           onChange={(e) =>
             setFilters({ ...filters, work_mode: e.target.value })
@@ -234,7 +229,7 @@ export default function OpenJobsPage() {
         </select>
 
         <select
-          className="border border-gray-200 p-2 rounded-lg"
+          className="border border-gray-200 p-2 rounded-sm"
           value={filters.employment_type}
           onChange={(e) =>
             setFilters({ ...filters, employment_type: e.target.value })
@@ -247,7 +242,7 @@ export default function OpenJobsPage() {
         </select>
 
         <select
-          className="border border-gray-200 p-2 rounded-lg"
+          className="border border-gray-200 p-2 rounded-sm"
           value={filters.salary_period}
           onChange={(e) =>
             setFilters({ ...filters, salary_period: e.target.value })
@@ -258,7 +253,7 @@ export default function OpenJobsPage() {
           <option value="monthly">Monthly</option>
         </select>
 
-        <label className="flex items-center gap-2 text-sm text-gray-600">
+        <label className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 rounded-sm px-2">
           <input
             type="checkbox"
             checked={filters.featured_only}
@@ -270,7 +265,7 @@ export default function OpenJobsPage() {
         </label>
 
         <select
-          className="border border-gray-200 p-2 rounded-lg"
+          className="border border-gray-200 p-2 rounded-sm"
           value={filters.application_status}
           onChange={(e) =>
             setFilters({ ...filters, application_status: e.target.value })
@@ -284,9 +279,18 @@ export default function OpenJobsPage() {
 
       {loading && <Loader fullScreen role="candidate" text="Loading jobs..." />}
 
+      {!loading && visibleJobs.length === 0 && (
+        <div className="bg-white border border-dashed border-gray-200 rounded-lg py-16 text-center">
+          <p className="text-sm text-gray-600">No jobs match your filters</p>
+          <p className="mt-1 text-xs text-gray-400">
+            Try adjusting filters or clearing search
+          </p>
+        </div>
+      )}
+
       {/* GRID VIEW */}
       {view === "grid" && (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleJobs.map((job) => (
             <CandidateJobCard
               key={job.id}
@@ -304,7 +308,7 @@ export default function OpenJobsPage() {
 
       {/* TABLE LIST VIEW */}
       {view === "list" && (
-        <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
+        <div className="bg-white border border-gray-200 rounded-sm overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-gray-500">
               <tr className="border-b border-gray-200">
@@ -396,7 +400,7 @@ export default function OpenJobsPage() {
                       onClick={(e) => e.stopPropagation()}
                     >
                       {isApplied ? (
-                        <span className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-lg">
+                        <span className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-sm">
                           Applied
                         </span>
                       ) : (

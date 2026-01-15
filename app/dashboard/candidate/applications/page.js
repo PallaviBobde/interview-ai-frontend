@@ -125,21 +125,21 @@ export default function CandidateApplicationsPage() {
       <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
         {/* ---------- HEADER ---------- */}
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">My Applications</h1>
+          <h1 className="text-xl font-bold text-gray-900">My Applications</h1>
           <p className="text-sm text-gray-600">
             {applications.length} total applications
           </p>
         </div>
 
         {/* ---------- MAIN CARD ---------- */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
           {/* ---------- FILTERS ---------- */}
-          <div className="px-4 md:px-6 py-3 border-b border-gray-200 flex flex-wrap gap-2">
+          <div className="px-4 md:px-4 py-3 border-b border-gray-200 flex flex-wrap gap-2">
             {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
               <button
                 key={s}
                 onClick={() => setStatus(s)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition ${
+                className={`px-4 py-1.5 rounded-sm text-sm font-medium transition ${
                   status === s
                     ? "bg-blue-50 text-blue-700"
                     : "text-gray-600 hover:bg-gray-100"
@@ -170,7 +170,7 @@ export default function CandidateApplicationsPage() {
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase border-r border-gray-200">
                     Actions
                   </th>
                 </tr>
@@ -181,7 +181,7 @@ export default function CandidateApplicationsPage() {
                   <>
                     <tr key={app.id} className="">
                       <td className="px-2 py-2  border-r border-gray-100">
-                        <p className="font-semibold text-gray-900 hover:text-blue-600">
+                        <p className=" text-gray-700 hover:text-blue-600">
                           {app.job_posting.title}
                         </p>
                       </td>
@@ -202,7 +202,7 @@ export default function CandidateApplicationsPage() {
                         <StatusBadge status={app.application_status} />
                       </td>
 
-                      <td className="px-2 py-2 text-right space-x-2">
+                      <td className="px-2 py-2 text-left space-x-2">
                         <Button
                           size="sm"
                           variant="secondary"
@@ -212,6 +212,7 @@ export default function CandidateApplicationsPage() {
                               screening_answers: app.screening_answers,
                             })
                           }
+                          rightIcon={<ChevronRightIcon className="w-4 h-4"/>}
                         >
                           View Job
                         </Button>
@@ -219,7 +220,6 @@ export default function CandidateApplicationsPage() {
                         {app.screening_answers?.length > 0 && (
                           <Button
                             size="sm"
-                            // variant="ghost"
                             variant="outline"
                             onClick={() =>
                               setExpandedAppId(
@@ -249,14 +249,14 @@ export default function CandidateApplicationsPage() {
                           rowBg[app.application_status]
                         }`}
                       >
-                        <td colSpan={6} className="px-6 py-4">
+                        <td colSpan={6} className="px-4 py-4">
                           <div className="space-y-3">
                             {app.screening_answers.map((item, index) => (
                               <div key={index}>
                                 <p className="text-sm font-semibold text-gray-800">
-                                  {index + 1}. {item.question}
+                                   Que {index + 1}. {item.question}
                                 </p>
-                                <p className="text-sm text-gray-700 mt-1 whitespace-pre-line">
+                                <p className="text-sm text-gray-700 whitespace-pre-line">
                                   {item.answer || "No answer provided"}
                                 </p>
                               </div>

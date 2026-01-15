@@ -116,6 +116,18 @@ export default function InterviewAttemptPage() {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
   const router = useRouter();
 
+  type InterviewMeta = {
+    title: string;
+    type: string;
+    difficulty: string;
+    totalQuestions: number;
+    durationMin: number;
+  };
+
+  const [interviewMeta, setInterviewMeta] = useState<InterviewMeta | null>(
+    null
+  );
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<Status>("PERMISSION");
   const [permissionError, setPermissionError] = useState<string | null>(null);
@@ -303,7 +315,7 @@ export default function InterviewAttemptPage() {
 
       await cleanup();
 
-      router.push(`/dashboard/candidate/interviews/${jobInterviewId}/feedback`);
+      router.push(`/interviews/${jobInterviewId}/feedback`);
       return;
     }
 
@@ -365,6 +377,17 @@ export default function InterviewAttemptPage() {
     );
 
     const data = await res.json();
+    console.log("Interview start/resume data:", data);
+
+    if (data.interview) {
+      setInterviewMeta({
+        title: data.interview.title,
+        type: data.interview.interview_type,
+        difficulty: data.interview.difficulty_level,
+        totalQuestions: data.interview.total_questions,
+        durationMin: data.interview.time_limit_min,
+      });
+    }
 
     if (data.resumed && data.messages?.length) {
       setMessages(data.messages);
@@ -417,7 +440,7 @@ export default function InterviewAttemptPage() {
 
     setStatus("COMPLETED");
 
-    router.push(`/dashboard/candidate/interviews/${jobInterviewId}/feedback`);
+    router.push(`/interviews/${jobInterviewId}/feedback`);
   };
 
   useEffect(() => {
@@ -444,12 +467,9 @@ export default function InterviewAttemptPage() {
 
   const lastAIMessage = [...messages].reverse().find((m) => m.role === "ai");
 
-  const formatTime = (s: number) =>
-    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="relative w-[90vw] h-[90vh] bg-white border rounded-lg overflow-hidden">
+      <div className="relative w-full h-screen bg-white overflow-hidden">
         {/* PERMISSION STAGE */}
         <StageWrapper active={stage === "permission"}>
           <PermissionStage
@@ -463,6 +483,7 @@ export default function InterviewAttemptPage() {
           <InstructionStage
             videoRef={videoRef}
             onStart={startInterviewFromBackend}
+            interviewMeta={interviewMeta}
           />
         </StageWrapper>
 
@@ -475,6 +496,7 @@ export default function InterviewAttemptPage() {
             onEnd={endInterview}
             interviewSecondsLeft={interviewSecondsLeft}
             answerSecondsLeft={answerSecondsLeft}
+            interviewMeta={interviewMeta}
           />
         </StageWrapper>
 
@@ -500,7 +522,7 @@ const PermissionStage = ({ error, onAllow }) => (
         We need access to conduct a secure AI interview.
       </p>
 
-      <div className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-lg p-4 text-left">
+      <div className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-sm p-4 text-left">
         <ul className="list-disc pl-5 space-y-1">
           <li>Your interview is private</li>
           <li>Only feedback is shared</li>
@@ -517,8 +539,8 @@ const PermissionStage = ({ error, onAllow }) => (
   </div>
 );
 
-const InstructionStage = ({ videoRef, onStart }) => (
-  <div className="h-full items-center grid md:grid-cols-2 gap-6 p-8">
+const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
+  <div className="h-full items-center grid md:grid-cols-2 gap-4 p-8">
     <div className="space-y-4">
       <h2 className="text-2xl font-semibold text-gray-800">
         Interview Instructions
@@ -530,9 +552,33 @@ const InstructionStage = ({ videoRef, onStart }) => (
         <li>Do not leave fullscreen</li>
       </ul>
 
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+      <div className="bg-yellow-50 border border-yellow-200 rounded-sm p-4 text-sm text-yellow-800">
         Leaving this screen may end your interview.
       </div>
+
+      {interviewMeta && (
+        <div className="bg-gray-50 border border-gray-200 rounded-sm p-4 text-sm text-gray-700 space-y-1">
+          <p className="font-medium text-gray-900">{interviewMeta.title}</p>
+
+          <div className="flex flex-wrap gap-2 text-xs text-gray-600">
+            <span className="px-2 py-1 bg-white border rounded">
+              {interviewMeta.type}
+            </span>
+
+            <span className="px-2 py-1 bg-white border rounded capitalize">
+              {interviewMeta.difficulty}
+            </span>
+
+            <span className="px-2 py-1 bg-white border rounded">
+              {interviewMeta.totalQuestions} questions
+            </span>
+
+            <span className="px-2 py-1 bg-white border rounded">
+              {interviewMeta.durationMin} min
+            </span>
+          </div>
+        </div>
+      )}
 
       <Button
         onClick={onStart}
@@ -551,7 +597,7 @@ const InstructionStage = ({ videoRef, onStart }) => (
         autoPlay
         muted
         playsInline
-        className="w-full aspect-video rounded-lg bg-black object-cover scale-x-[-1]"
+        className="w-full aspect-video rounded-sm bg-black object-cover scale-x-[-1]"
       />
     </div>
   </div>
@@ -564,6 +610,7 @@ const LiveInterviewStage = ({
   onEnd,
   interviewSecondsLeft,
   answerSecondsLeft,
+  interviewMeta,
 }) => {
   const formatTime = (s: number) =>
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -584,6 +631,30 @@ const LiveInterviewStage = ({
         </div>
       </div>
 
+      {interviewMeta && (
+        <div className="flex flex-wrap gap-2 text-xs text-gray-600">
+          <span className="px-2 py-1 rounded-md bg-gray-100">
+            {interviewMeta.title}
+          </span>
+
+          <span className="px-2 py-1 rounded-md bg-gray-100 capitalize">
+            {interviewMeta.type}
+          </span>
+
+          <span className="px-2 py-1 rounded-md bg-gray-100 capitalize">
+            {interviewMeta.difficulty}
+          </span>
+
+          <span className="px-2 py-1 rounded-md bg-gray-100">
+            {interviewMeta.totalQuestions} questions
+          </span>
+
+          <span className="px-2 py-1 rounded-md bg-gray-100">
+            {interviewMeta.durationMin} min
+          </span>
+        </div>
+      )}
+
       <div className="flex items-center gap-4 text-xs text-gray-600">
         <div className="px-3 py-1 rounded-full bg-gray-100">
           Interview: {formatTime(interviewSecondsLeft)}
@@ -599,7 +670,7 @@ const LiveInterviewStage = ({
       {/* PANELS */}
       <div className="grid md:grid-cols-2 gap-4 flex-1">
         <div
-          className={`border border-gray-200 rounded-lg p-6
+          className={`border border-gray-200 rounded-sm p-6
               flex flex-col items-center justify-center transition
               ${
                 status === "AI_SPEAKING" ? "ring-2 ring-blue-400 shadow-lg" : ""
@@ -619,7 +690,7 @@ const LiveInterviewStage = ({
         </div>
 
         <div
-          className={`border border-gray-200 rounded-lg p-6 transition
+          className={`border border-gray-200 rounded-sm p-6 transition
               ${
                 status === "LISTENING" ? "ring-2 ring-green-400 shadow-lg" : ""
               }`}
@@ -650,7 +721,7 @@ const LiveInterviewStage = ({
         <div
           className="animate-fade-in-up
                 bg-indigo-50 border border-indigo-100
-                rounded-lg p-5"
+                rounded-sm p-5"
         >
           <p className="text-xs uppercase text-indigo-500 mb-1">
             Current Question

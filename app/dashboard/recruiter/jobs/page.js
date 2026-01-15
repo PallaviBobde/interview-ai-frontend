@@ -98,7 +98,7 @@ export default function RecruiterJobsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6 text-gray-700">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
@@ -107,7 +107,7 @@ export default function RecruiterJobsPage() {
         </div>
         <Link
           href="/dashboard/recruiter/jobs/new"
-          className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-lg"
+          className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-sm"
         >
           <PlusIcon className="w-5 h-5" /> New Job
         </Link>
@@ -122,13 +122,13 @@ export default function RecruiterJobsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4 flex justify-between items-center">
+      <div className="bg-white border border-gray-200 rounded-sm p-4 flex justify-between items-center">
         <div className="flex gap-2">
           {["all", "open", "draft", "closed"].map((s) => (
             <button
               key={s}
               onClick={() => setFilter(s)}
-              className={`px-4 py-2 rounded-lg text-sm capitalize ${
+              className={`px-4 py-2 rounded-sm text-sm capitalize ${
                 filter === s ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
               }`}
             >
@@ -137,16 +137,16 @@ export default function RecruiterJobsPage() {
           ))}
         </div>
 
-        <div className="flex bg-gray-100 rounded-lg p-1">
+        <div className="flex bg-gray-100 rounded-sm p-1">
           <button
             onClick={() => setView("grid")}
-            className={`p-2 ${view === "grid" && "bg-white rounded-lg"}`}
+            className={`p-2 ${view === "grid" && "bg-white rounded-sm"}`}
           >
             <Squares2X2Icon className="w-5 h-5" />
           </button>
           <button
             onClick={() => setView("list")}
-            className={`p-2 ${view === "list" && "bg-white rounded-lg"}`}
+            className={`p-2 ${view === "list" && "bg-white rounded-sm"}`}
           >
             <Bars3BottomLeftIcon className="w-5 h-5" />
           </button>
@@ -155,7 +155,7 @@ export default function RecruiterJobsPage() {
 
       {/* Jobs */}
       {view === "grid" ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredJobs.map((job) => (
             <RecruiterJobCard
               key={job.id}
@@ -167,7 +167,7 @@ export default function RecruiterJobsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-200">
+        <div className="bg-white border border-gray-200 rounded-sm divide-y divide-gray-200">
           {filteredJobs.map((job) => (
             <div key={job.id} className="p-4 flex justify-between items-center">
               <div>
@@ -218,7 +218,7 @@ export default function RecruiterJobsPage() {
 /* ---------- UI ---------- */
 
 const Stat = ({ label, value }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4">
+  <div className="bg-white border border-gray-200 rounded-sm p-4">
     <p className="text-sm text-gray-500">{label}</p>
     <p className="text-2xl font-bold">{value}</p>
   </div>

@@ -1,4 +1,6 @@
+import { ArrowDownIcon } from "@heroicons/react/24/outline";
 import html2pdf from "html2pdf.js";
+import Button from "../../ui/Button";
 
 export const ResumeView = ({ candidateInformation }) => {
   const downloadResumePDF = () => {
@@ -88,17 +90,11 @@ export const ResumeView = ({ candidateInformation }) => {
     <div className="max-w-4xl mx-auto">
       {/* ACTION BAR */}
       <div className="flex justify-end mb-6">
-        <button
-          onClick={downloadResumePDF}
-          className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition"
-        >
-          Download PDF
-        </button>
+        <Button onClick={downloadResumePDF} leftIcon={<ArrowDownIcon className="h-4 w-4"/>}>Download PDF</Button>
       </div>
 
       {/* RESUME */}
       <div id="resume-pdf" className="bg-white p-10">
-        {/* TOP RIGHT WATERMARK */}
         {/* TOP RIGHT WATERMARK */}
         <div className="relative mb-4">
           <span

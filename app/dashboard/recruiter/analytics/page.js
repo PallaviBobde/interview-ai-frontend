@@ -144,7 +144,7 @@ export default function RecruiterAnalyticsPage() {
         {/* <select
           value={range}
           onChange={(e) => setRange(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-500"
+          className="border border-gray-200 rounded-sm px-3 py-2 text-sm bg-white text-gray-500"
         >
           <option value="7">Last 7 days</option>
           <option value="30">Last 30 days</option>
@@ -190,7 +190,7 @@ export default function RecruiterAnalyticsPage() {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           <Card title="Job Status">
             <ChartWrapper>
               <PieChart>
@@ -243,10 +243,10 @@ function SectionHeader({ title }) {
 
 function Metric({ title, value }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md transition-all">
+    <div className="bg-white border border-gray-200 rounded-sm p-5 hover:shadow-md transition-all">
       <div className="flex justify-between items-center">
         <p className="text-sm font-medium text-gray-600">{title}</p>
-        <div className="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+        <div className="h-8 w-8 rounded-sm bg-gray-100 flex items-center justify-center text-gray-500">
           •
         </div>
       </div>
@@ -257,9 +257,9 @@ function Metric({ title, value }) {
 
 function Card({ title, subtitle, children }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+    <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
       {(title || subtitle) && (
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="px-4 py-4 border-b border-gray-200">
           <h3 className="font-semibold text-gray-900">{title}</h3>
           {subtitle && (
             <p className="text-sm text-gray-500 mt-1">{subtitle}</p>
@@ -283,14 +283,14 @@ function ChartWrapper({ children }) {
 
 function AnalyticsSkeleton() {
   return (
-    <div className="p-6 animate-pulse space-y-8">
+    <div className="p-6 animate-pulse space-y-4">
       <div className="h-8 w-1/3 bg-gray-200 rounded" />
       <div className="grid grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-24 bg-gray-200 rounded-lg" />
+          <div key={i} className="h-24 bg-gray-200 rounded-sm" />
         ))}
       </div>
-      <div className="h-72 bg-gray-200 rounded-lg" />
+      <div className="h-72 bg-gray-200 rounded-sm" />
     </div>
   );
 }

@@ -69,9 +69,9 @@ export default function DashboardSidebar() {
   return (
     <aside className="hidden md:flex w-64 flex-col bg-white border-r border-gray-200">
       {/* Brand */}
-      <div className="h-16 flex items-center px-6 border-b shrink-0">
+      <div className="h-16 flex items-center px-4 border-b shrink-0">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-pink-500 flex items-center justify-center text-white font-bold shadow">
+          <div className="h-10 w-10 rounded-sm bg-pink-500 flex items-center justify-center text-white font-bold shadow">
             AI
           </div>
           <div>
@@ -82,14 +82,14 @@ export default function DashboardSidebar() {
       </div>
 
       {/* Role badge */}
-      <div className="px-6 py-4 shrink-0">
+      <div className="px-4 py-4 shrink-0">
         <span className={`inline-flex px-3 py-1 text-xs font-medium rounded-full ${theme.badge}`}>
           {role === "recruiter" ? "Recruiter" : "Candidate"} Dashboard
         </span>
       </div>
 
       {/* Scrollable nav */}
-      <div className="flex-1 overflow-y-auto px-3 space-y-6">
+      <div className="flex-1 overflow-y-auto px-3 space-y-4">
         {/* Main */}
         <NavSection
           title="Main"
@@ -108,7 +108,7 @@ export default function DashboardSidebar() {
       </div>
 
       {/* Footer */}
-      <div className="px-6 py-4 border-t border-gray-200 text-xs text-gray-400 shrink-0">
+      <div className="px-4 py-4 border-t border-gray-200 text-xs text-gray-400 shrink-0">
         © {new Date().getFullYear()} InterviewAI
       </div>
     </aside>
@@ -130,7 +130,7 @@ function NavSection({ title, items, theme, isActive }) {
             <Link
               key={item.name}
               href={item.href}
-              className={`group relative flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium transition
+              className={`group relative flex items-center gap-3 rounded-sm px-4 py-2 text-sm font-medium transition
                 ${
                   active
                     ? `${theme.activeBg} ${theme.activeText}`

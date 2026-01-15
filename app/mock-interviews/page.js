@@ -165,7 +165,7 @@ export default function MockInterviewPage() {
       <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center mb-4">
-            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mr-4">
+            <div className="w-12 h-12 bg-white/20 rounded-sm flex items-center justify-center mr-4">
               <AcademicCapIcon className="w-6 h-6" />
             </div>
             <div>
@@ -177,7 +177,7 @@ export default function MockInterviewPage() {
           </div>
           
           {/* Value Proposition */}
-          <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 max-w-3xl mt-6">
+          <div className="bg-white/10 backdrop-blur-sm rounded-sm p-6 max-w-3xl mt-6">
             <p className="text-lg font-semibold mb-2">Interview preparation without pressure.</p>
             <p className="text-blue-100">
               Practice as many times as you want and learn exactly how to improve. No recruiters watching. No judgment.
@@ -192,7 +192,7 @@ export default function MockInterviewPage() {
           <div className="flex">
             <button
               onClick={() => setActiveTab('practice')}
-              className={`px-6 py-4 font-medium text-sm border-b-2 transition-all ${
+              className={`px-4 py-4 font-medium text-sm border-b-2 transition-all ${
                 activeTab === 'practice'
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -203,7 +203,7 @@ export default function MockInterviewPage() {
             </button>
             <button
               onClick={() => setActiveTab('study')}
-              className={`px-6 py-4 font-medium text-sm border-b-2 transition-all ${
+              className={`px-4 py-4 font-medium text-sm border-b-2 transition-all ${
                 activeTab === 'study'
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -214,7 +214,7 @@ export default function MockInterviewPage() {
             </button>
             <button
               onClick={() => setActiveTab('progress')}
-              className={`px-6 py-4 font-medium text-sm border-b-2 transition-all ${
+              className={`px-4 py-4 font-medium text-sm border-b-2 transition-all ${
                 activeTab === 'progress'
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -227,12 +227,12 @@ export default function MockInterviewPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 py-4">
         {activeTab === 'practice' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Left Column - Interview Configuration */}
             <div className="lg:col-span-2">
-              <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+              <div className="bg-white rounded-sm border border-gray-200 p-8 mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">Choose Your Practice Mode</h2>
                 <p className="text-gray-600 mb-6">Customize your mock interview based on your target role and skills</p>
 
@@ -247,10 +247,10 @@ export default function MockInterviewPage() {
                       <button
                         key={role.id}
                         onClick={() => setSelectedRole(role.id)}
-                        className={`p-4 rounded-lg border text-left transition-all ${
+                        className={`p-4 rounded-sm border text-left transition-all ${
                           selectedRole === role.id
                             ? 'border-blue-600 bg-blue-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                            : 'border-gray-200 hover:border-gray-200'
                         }`}
                       >
                         <div className="text-2xl mb-2">{role.icon}</div>
@@ -272,10 +272,10 @@ export default function MockInterviewPage() {
                       <button
                         key={skill.id}
                         onClick={() => setSelectedSkill(skill.id)}
-                        className={`p-4 rounded-lg border text-center transition-all ${
+                        className={`p-4 rounded-sm border text-center transition-all ${
                           selectedSkill === skill.id
                             ? 'border-blue-600 bg-blue-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                            : 'border-gray-200 hover:border-gray-200'
                         }`}
                       >
                         <div className="text-2xl mb-2">{skill.icon}</div>
@@ -293,10 +293,10 @@ export default function MockInterviewPage() {
                       <button
                         key={level.id}
                         onClick={() => setSelectedExperience(level.id)}
-                        className={`px-6 py-3 rounded-lg border transition-all ${
+                        className={`px-4 py-3 rounded-sm border transition-all ${
                           selectedExperience === level.id
                             ? 'border-blue-600 bg-blue-600 text-white'
-                            : 'border-gray-200 text-gray-700 hover:border-gray-300'
+                            : 'border-gray-200 text-gray-700 hover:border-gray-200'
                         }`}
                       >
                         <p className="font-medium">{level.name}</p>
@@ -311,7 +311,7 @@ export default function MockInterviewPage() {
                   <button
                     onClick={handleStartMockInterview}
                     disabled={!selectedRole}
-                    className={`flex-1 py-4 rounded-lg font-bold transition flex items-center justify-center ${
+                    className={`flex-1 py-4 rounded-sm font-bold transition flex items-center justify-center ${
                       selectedRole
                         ? 'bg-blue-600 hover:bg-blue-700 text-white'
                         : 'bg-gray-100 text-gray-400 cursor-not-allowed'
@@ -322,7 +322,7 @@ export default function MockInterviewPage() {
                   </button>
                   <button
                     onClick={handleViewStudyMaterials}
-                    className="flex-1 py-4 rounded-lg font-bold border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition flex items-center justify-center"
+                    className="flex-1 py-4 rounded-sm font-bold border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition flex items-center justify-center"
                   >
                     <BookOpenIcon className="w-5 h-5 mr-2" />
                     View Study Materials
@@ -331,9 +331,9 @@ export default function MockInterviewPage() {
               </div>
 
               {/* What You Get Section */}
-              <div className="bg-white rounded-lg border border-gray-200 p-8">
+              <div className="bg-white rounded-sm border border-gray-200 p-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">What You Get From Mock Interviews</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <BenefitCard
                     icon={<LightBulbIcon className="w-6 h-6" />}
                     title="Realistic Interview Questions"
@@ -359,9 +359,9 @@ export default function MockInterviewPage() {
             </div>
 
             {/* Right Column - Learning Flow & Stats */}
-            <div className="space-y-8">
+            <div className="space-y-4">
               {/* Suggested Learning Flow */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <div className="bg-white rounded-sm border border-gray-200 p-6">
                 <h3 className="font-bold text-gray-900 mb-4 flex items-center">
                   <SparklesIcon className="w-5 h-5 mr-2" />
                   Recommended Learning Flow
@@ -377,7 +377,7 @@ export default function MockInterviewPage() {
 
               {/* Performance Tracking */}
               {user && (
-                <div className="bg-white rounded-lg border border-gray-200 p-6">
+                <div className="bg-white rounded-sm border border-gray-200 p-6">
                   <h3 className="font-bold text-gray-900 mb-4 flex items-center">
                     <ChartBarIcon className="w-5 h-5 mr-2" />
                     Your Progress
@@ -413,7 +413,7 @@ export default function MockInterviewPage() {
               )}
 
               {/* Quick Tip */}
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
+              <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-sm p-6">
                 <div className="flex items-start">
                   <LightBulbIcon className="w-6 h-6 text-green-600 mr-3 flex-shrink-0" />
                   <div>
@@ -428,7 +428,7 @@ export default function MockInterviewPage() {
           </div>
         ) : activeTab === 'study' ? (
           <div>
-            <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+            <div className="bg-white rounded-sm border border-gray-200 p-8 mb-8">
               <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">Prepare Before You Practice</h2>
@@ -451,7 +451,7 @@ export default function MockInterviewPage() {
                   <button
                     key={category.id}
                     onClick={() => setActiveStudyCategory(category.id)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+                    className={`px-4 py-2 rounded-sm text-sm font-medium transition ${
                       activeStudyCategory === category.id
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -463,7 +463,7 @@ export default function MockInterviewPage() {
               </div>
 
               {/* Study Materials Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {studyMaterials
                   .filter(item => activeStudyCategory === 'all' || item.category === activeStudyCategory)
                   .map((item, index) => (
@@ -477,9 +477,9 @@ export default function MockInterviewPage() {
             </div>
 
             {/* Study Resources List */}
-            <div className="bg-white rounded-lg border border-gray-200 p-8">
+            <div className="bg-white rounded-sm border border-gray-200 p-8">
               <h3 className="text-xl font-semibold text-gray-900 mb-6">Study Resources Include:</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <ResourceItem
                   title="Common interview questions & ideal answer structures"
                   examples={["Tell me about yourself", "Why do you want to work here?", "Describe a challenge you faced"]}
@@ -508,24 +508,24 @@ export default function MockInterviewPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-lg border border-gray-200 p-8">
+          <div className="bg-white rounded-sm border border-gray-200 p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Your Progress & Improvement</h2>
             
             {/* Stats Overview */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-              <div className="bg-blue-50 rounded-lg p-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              <div className="bg-blue-50 rounded-sm p-6">
                 <p className="text-sm text-blue-600 font-medium mb-2">Interviews Completed</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.completedInterviews}</p>
               </div>
-              <div className="bg-green-50 rounded-lg p-6">
+              <div className="bg-green-50 rounded-sm p-6">
                 <p className="text-sm text-green-600 font-medium mb-2">Average Score</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.averageScore}%</p>
               </div>
-              <div className="bg-purple-50 rounded-lg p-6">
+              <div className="bg-purple-50 rounded-sm p-6">
                 <p className="text-sm text-purple-600 font-medium mb-2">Improvement</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.improvement}</p>
               </div>
-              <div className="bg-orange-50 rounded-lg p-6">
+              <div className="bg-orange-50 rounded-sm p-6">
                 <p className="text-sm text-orange-600 font-medium mb-2">Hours Practiced</p>
                 <p className="text-3xl font-bold text-gray-900">8.5</p>
               </div>
@@ -534,7 +534,7 @@ export default function MockInterviewPage() {
             {/* Improvement Timeline */}
             <div className="mb-8">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Improvement Over Time</h3>
-              <div className="bg-gray-50 rounded-lg p-6">
+              <div className="bg-gray-50 rounded-sm p-6">
                 <div className="flex items-center justify-center h-64">
                   <div className="text-center">
                     <ChartBarIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
@@ -545,7 +545,7 @@ export default function MockInterviewPage() {
             </div>
 
             {/* Recommendation */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-sm p-6">
               <div className="flex items-center">
                 <ArrowPathIcon className="w-6 h-6 text-blue-600 mr-3 flex-shrink-0" />
                 <div>
@@ -560,9 +560,9 @@ export default function MockInterviewPage() {
         )}
 
         {/* FAQ Section */}
-        <div className="mt-12 bg-white rounded-lg border border-gray-200 p-8">
+        <div className="mt-12 bg-white rounded-sm border border-gray-200 p-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h2>
-          <div className="space-y-6">
+          <div className="space-y-4">
             <FAQ
               question="Can I use mock interviews without applying for jobs?"
               answer="Yes. Mock interviews are independent and pressure-free. You can practice as much as you want without any job applications."
@@ -586,7 +586,7 @@ export default function MockInterviewPage() {
       {/* Login Modal */}
       {showLoginModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg p-8 max-w-md w-full">
+          <div className="bg-white rounded-sm p-8 max-w-md w-full">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-bold text-gray-900">Sign in to practice</h3>
               <button
@@ -602,13 +602,13 @@ export default function MockInterviewPage() {
             <div className="space-y-3">
               <button
                 onClick={() => router.push('/auth/signup?role=candidate&redirect=/practice')}
-                className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                className="w-full bg-blue-600 text-white py-3 rounded-sm font-semibold hover:bg-blue-700 transition"
               >
                 Create Free Account
               </button>
               <button
                 onClick={() => router.push('/auth/login?role=candidate&redirect=/practice')}
-                className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition"
+                className="w-full border border-gray-200 text-gray-700 py-3 rounded-sm hover:bg-gray-50 transition"
               >
                 Sign in to Existing Account
               </button>
@@ -626,8 +626,8 @@ export default function MockInterviewPage() {
 // Sub-components
 function BenefitCard({ icon, title, description }) {
   return (
-    <div className="flex items-start p-4 bg-gray-50 rounded-lg">
-      <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+    <div className="flex items-start p-4 bg-gray-50 rounded-sm">
+      <div className="w-10 h-10 bg-blue-100 rounded-sm flex items-center justify-center mr-4 flex-shrink-0">
         <div className="text-blue-600">
           {icon}
         </div>
@@ -669,9 +669,9 @@ function StudyCard({ item, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="bg-white border border-gray-200 rounded-lg p-6 text-left hover:border-blue-300 hover:shadow-md transition-all group"
+      className="bg-white border border-gray-200 rounded-sm p-6 text-left hover:border-blue-300 hover:shadow-md transition-all group"
     >
-      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 text-blue-600">
+      <div className="w-12 h-12 bg-blue-100 rounded-sm flex items-center justify-center mb-4 text-blue-600">
         {item.icon}
       </div>
       <h4 className="font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition">{item.title}</h4>
@@ -704,7 +704,7 @@ function StudyCard({ item, onClick }) {
 
 function ResourceItem({ title, examples }) {
   return (
-    <div className="bg-gray-50 rounded-lg p-5">
+    <div className="bg-gray-50 rounded-sm p-5">
       <h4 className="font-medium text-gray-900 mb-3">{title}</h4>
       <ul className="space-y-2">
         {examples.map((example, idx) => (
@@ -722,16 +722,16 @@ function FAQ({ question, answer }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="border border-gray-200 rounded-lg">
+    <div className="border border-gray-200 rounded-sm">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition"
+        className="w-full px-4 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition"
       >
         <span className="font-medium text-gray-900">{question}</span>
         <ChevronRightIcon className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
       </button>
       {isOpen && (
-        <div className="px-6 pb-4">
+        <div className="px-4 pb-4">
           <p className="text-gray-600">{answer}</p>
         </div>
       )}

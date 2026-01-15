@@ -140,7 +140,7 @@ const PerformanceSummary = ({ score }: { score: number }) => {
 
   return (
     <div
-      className={`rounded-xl border p-5 ${band.color}`}
+      className={`rounded-sm border p-5 ${band.color}`}
     >
       <h3 className="font-semibold mb-1">{band.title}</h3>
       <p className="text-sm">{band.message}</p>
@@ -156,7 +156,7 @@ const FeedbackCard = ({ title, description, text, tone }) => {
   };
 
   return (
-    <div className={`border rounded-xl p-5 ${toneStyles[tone]}`}>
+    <div className={`border rounded-sm p-5 ${toneStyles[tone]}`}>
       <h3 className="font-semibold text-gray-900">{title}</h3>
       <p className="text-xs text-gray-600 mt-1 mb-3">{description}</p>
       <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">

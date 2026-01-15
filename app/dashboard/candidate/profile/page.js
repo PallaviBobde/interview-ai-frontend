@@ -301,7 +301,7 @@ export default function CandidateProfilePage() {
     <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-xl font-bold text-gray-900">
           Candidate Profile
         </h1>
         <p className="text-gray-600">
@@ -344,7 +344,7 @@ export default function CandidateProfilePage() {
       {activeTab === "profile" && (
         <>
           {/* PROFILE SUMMARY */}
-          <div className="bg-white border rounded-lg p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+          <div className="bg-white border rounded-sm p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
             {/* LEFT */}
             <div className="flex items-start gap-4">
               {/* Avatar */}
@@ -427,7 +427,7 @@ export default function CandidateProfilePage() {
               <Card title="Personal Information">
                 {/* <Card title="Personal Information"> */}
                 {/* First & Last Name */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field
                     icon={<UserIcon />}
                     label="First Name"
@@ -438,7 +438,7 @@ export default function CandidateProfilePage() {
                         name="first_name"
                         value={form.first_name}
                         onChange={handleChange}
-                        className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                        className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                         placeholder="First name"
                       />
                     ) : (
@@ -456,7 +456,7 @@ export default function CandidateProfilePage() {
                         name="last_name"
                         value={form.last_name}
                         onChange={handleChange}
-                        className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                        className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                         placeholder="Last name"
                       />
                     ) : (
@@ -477,7 +477,7 @@ export default function CandidateProfilePage() {
                       onChange={handleChange}
                       rows={3}
                       maxLength={300}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg resize-none"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm resize-none"
                       placeholder="Tell recruiters about your background and expertise"
                     />
                   ) : (
@@ -495,7 +495,7 @@ export default function CandidateProfilePage() {
                       name="phone_no"
                       value={form.phone_no}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     />
                   ) : (
                     <Value>{form.phone_no || "—"}</Value>
@@ -508,7 +508,7 @@ export default function CandidateProfilePage() {
                       name="current_location"
                       value={form.current_location}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                       placeholder="City, Country"
                     />
                   ) : (
@@ -528,7 +528,7 @@ export default function CandidateProfilePage() {
                       name="current_role"
                       value={form.current_role}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     />
                   ) : (
                     <Value>{form.current_role || "—"}</Value>
@@ -545,7 +545,7 @@ export default function CandidateProfilePage() {
                       name="current_company"
                       value={form.current_company}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     />
                   ) : (
                     <Value>{form.current_company || "—"}</Value>
@@ -589,7 +589,7 @@ export default function CandidateProfilePage() {
                             }))
                           }
                           placeholder="Skill (e.g. React)"
-                          className="flex-1 border border-gray-200 rounded-lg p-2 text-sm"
+                          className="flex-1 border border-gray-200 rounded-sm p-2 text-sm"
                         />
 
                         <input
@@ -603,7 +603,7 @@ export default function CandidateProfilePage() {
                             }))
                           }
                           placeholder="Years"
-                          className="w-24 border border-gray-200 rounded-lg p-2 text-sm"
+                          className="w-24 border border-gray-200 rounded-sm p-2 text-sm"
                         />
 
                         <Button onClick={addSkill}>Add</Button>
@@ -630,7 +630,7 @@ export default function CandidateProfilePage() {
                       type="number"
                       value={form.experience_years}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                       placeholder="Years"
                     />
                   ) : (
@@ -649,7 +649,7 @@ export default function CandidateProfilePage() {
                       type="number"
                       value={form.notice_period_days}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                       placeholder="Days"
                     />
                   ) : (
@@ -706,7 +706,7 @@ export default function CandidateProfilePage() {
                       name="linkedin_url"
                       value={form.linkedin_url}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     />
                   ) : (
                     <LinkValue href={form.linkedin_url}>
@@ -721,7 +721,7 @@ export default function CandidateProfilePage() {
                       name="github_url"
                       value={form.github_url}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     />
                   ) : (
                     <LinkValue href={form.github_url}>
@@ -736,7 +736,7 @@ export default function CandidateProfilePage() {
                       name="portfolio_url"
                       value={form.portfolio_url}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg"
+                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                     />
                   ) : (
                     <LinkValue href={form.portfolio_url}>
@@ -748,8 +748,8 @@ export default function CandidateProfilePage() {
             </div>
 
             {/* RIGHT */}
-            <div className="space-y-6">
-              <div className="bg-white border rounded-lg p-6 space-y-5">
+            <div className="space-y-4">
+              <div className="bg-white border rounded-sm p-6 space-y-5">
                 <h3 className="font-semibold text-gray-900 text-sm">
                   Visibility & Availability
                 </h3>
@@ -845,7 +845,7 @@ export default function CandidateProfilePage() {
 
                 {/* PUBLIC LINK */}
                 {form.is_public && form.public_slug && (
-                  <div className="mt-3 bg-gray-50 border rounded-lg p-3">
+                  <div className="mt-3 bg-gray-50 border rounded-sm p-3">
                     <p className="text-xs text-gray-500 mb-1">
                       Public profile link
                     </p>
@@ -854,7 +854,7 @@ export default function CandidateProfilePage() {
                       <input
                         readOnly
                         value={`${window.location.origin}/candidates/${form.public_slug}`}
-                        className="flex-1 text-sm bg-white border rounded-md px-2 py-1 text-gray-700"
+                        className="flex-1 text-sm bg-white border border-gray-200 rounded-md px-2 py-1 text-gray-700"
                       />
                       <button
                         onClick={() =>
@@ -877,7 +877,7 @@ export default function CandidateProfilePage() {
                 )}
               </div>
 
-              <div className="bg-white border rounded-lg p-6 space-y-6">
+              <div className="bg-white border rounded-sm p-6 space-y-4">
                 <div className="space-y-4">
                   <h3 className="font-semibold text-gray-900 text-sm">
                     Profile Strength
@@ -937,7 +937,7 @@ export default function CandidateProfilePage() {
 
                 {/* MISSING FIELDS */}
                 {missingFields.length > 0 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <div className="bg-amber-50 border border-amber-200 rounded-sm p-4">
                     <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
                       <ExclamationTriangleIcon className="w-4 h-4" />
                       Missing Required Fields
@@ -952,7 +952,7 @@ export default function CandidateProfilePage() {
               </div>
 
               {/* INFO */}
-              <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-5">
+              <div className="bg-indigo-50 border border-indigo-100 rounded-sm p-5">
                 <h3 className="font-semibold text-gray-900 mb-2">
                   Why this matters
                 </h3>
@@ -967,12 +967,12 @@ export default function CandidateProfilePage() {
 
           {/* STICKY SAVE BAR */}
           {editMode && (
-            <div className="sticky bottom-0 bg-white/90 backdrop-blur border-t px-6 py-4 flex justify-between items-center z-50">
+            <div className="sticky bottom-0 bg-white/90 backdrop-blur border-t px-4 py-4 flex justify-between items-center z-50">
               <span className="text-sm text-gray-500">
                 You have unsaved changes
               </span>
 
-              <div className="sticky bottom-0 bg-white px-6 flex justify-end gap-3 z-50">
+              <div className="sticky bottom-0 bg-white px-4 flex justify-end gap-3 z-50">
                 <Button onClick={() => setEditMode(false)} variant="secondary">
                   Cancel
                 </Button>
@@ -997,11 +997,11 @@ export default function CandidateProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-lg overflow-hidden">
-    <div className="px-6 py-4 border-b bg-gray-50">
+  <div className="bg-white border rounded-sm overflow-hidden">
+    <div className="px-4 py-4 border-b bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
-    <div className="p-6 space-y-6">{children}</div>
+    <div className="p-6 space-y-4">{children}</div>
   </div>
 );
 
@@ -1012,7 +1012,7 @@ const Field = ({ icon, label, children, highlight }) => (
     }`}
   >
     <div
-      className={`p-2 rounded-lg flex-shrink-0 ${
+      className={`p-2 rounded-sm flex-shrink-0 ${
         highlight ? "bg-amber-100 text-amber-600" : "bg-gray-100 text-gray-400"
       }`}
     >
@@ -1136,7 +1136,7 @@ const ExperienceSection = ({
         <div className="mb-6">
           <button
             onClick={onAdd}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg text-sm font-medium hover:bg-blue-100 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-sm text-sm font-medium hover:bg-blue-100 transition"
           >
             <PencilSquareIcon className="w-4 h-4" />
             Add {title.toLowerCase()}
@@ -1146,7 +1146,7 @@ const ExperienceSection = ({
 
       <div className="space-y-4">
         {items.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-4 text-gray-500">
             {editMode
               ? `No ${title.toLowerCase()} added yet.`
               : `No ${title.toLowerCase()} listed`}
@@ -1155,7 +1155,7 @@ const ExperienceSection = ({
           items.map((item, index) => (
             <div
               key={index}
-              className="border border-gray-200 rounded-lg p-6 relative group"
+              className="border border-gray-200 rounded-sm p-6 relative group"
             >
               {editMode && (
                 <button
@@ -1322,7 +1322,7 @@ const ExperienceSection = ({
                         onChange={(e) =>
                           onUpdate(index, "description", e.target.value)
                         }
-                        className="w-full border border-gray-200 rounded-lg p-2 text-sm text-gray-500"
+                        className="w-full border border-gray-200 rounded-sm p-2 text-sm text-gray-500"
                       />
                     </div>
                   )}
@@ -1349,7 +1349,7 @@ const FieldSimple = ({
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="text-gray-700 border border-gray-200 w-full p-2 rounded-lg text-sm"
+      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm text-sm"
       placeholder={placeholder}
     />
   </div>
@@ -1361,7 +1361,7 @@ const FieldCheckbox = ({ label, checked, onChange }) => (
       type="checkbox"
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
-      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded cursor-pointer"
+      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-200 rounded cursor-pointer"
     />
     <span className="text-gray-700">{label}</span>
   </label>

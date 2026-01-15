@@ -2,10 +2,10 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { supabase } from "../../../../../../lib/supabaseClient";
-import { useAuth } from "../../../../../../providers/AuthProvider";
-import Loader from "../../../../../components/common/Loader";
-import Button from "../../../../../components/ui/Button";
+import { supabase } from "../../../../lib/supabaseClient";
+import { useAuth } from "../../../../providers/AuthProvider";
+import Loader from "../../../components/common/Loader";
+import Button from "../../../components/ui/Button";
 
 export default function FeedbackPage() {
   const { jobInterviewId } = useParams();
@@ -63,12 +63,12 @@ export default function FeedbackPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
-      <div className="max-w-3xl mx-auto space-y-6 bg-white p-4 rounded-lg border border-gray-200">
+      <div className="max-w-3xl mx-auto space-y-4 bg-white p-4 rounded-sm border border-gray-200">
         <p className="text-xl font-semibold text-gray-700 mt-1">
           Your Interview Feedback
         </p>
         {/* HEADER */}
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-sm p-4">
           <h1 className="text-lg font-semibold text-gray-900">
             Title : {job.title}
           </h1>
@@ -143,7 +143,7 @@ const Badge = ({ label }) => (
 );
 
 const EmptyState = ({ text }) => (
-  <div className="bg-white border rounded-lg p-10 text-center text-sm text-gray-500">
+  <div className="bg-white border rounded-sm p-10 text-center text-sm text-gray-500">
     {text}
   </div>
 );
@@ -167,12 +167,12 @@ const PerformanceSummary = ({ score }: { score: number }) => {
       : {
           title: "Growing stage",
           message:
-            "This interview highlighted learning opportunities — which is completely normal.",
+            "This interview highlighted learning opportunities, which is completely normal.",
           color: "bg-gray-50 border-gray-200 text-gray-700",
         };
 
   return (
-    <div className={`border rounded-lg p-5 ${band.color}`}>
+    <div className={`border rounded-sm p-5 ${band.color}`}>
       <h3 className="font-semibold mb-1">{band.title}</h3>
       <p className="text-sm">{band.message}</p>
     </div>
@@ -187,7 +187,7 @@ const FeedbackCard = ({ title, description, text, tone }) => {
   };
 
   return (
-    <div className={`border rounded-lg p-5 ${styles[tone]}`}>
+    <div className={`border rounded-sm p-5 ${styles[tone]}`}>
       <h3 className="font-semibold text-gray-900">{title}</h3>
       <p className="text-xs text-gray-600 mt-1 mb-3">{description}</p>
       <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">

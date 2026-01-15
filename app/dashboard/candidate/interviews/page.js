@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "../../../../lib/supabaseClient";
 import { useAuth } from "../../../../providers/AuthProvider";
 import {
@@ -105,13 +104,13 @@ export default function CandidateInterviewsPage() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Interviews</h1>
+          <h1 className="text-xl font-bold text-gray-900">Interviews</h1>
           <p className="text-gray-600">
             Interviews available for your job applications
           </p>
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-lg p-1">
+        <div className="flex bg-white border border-gray-200 rounded-sm p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -122,11 +121,11 @@ export default function CandidateInterviewsPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-lg p-12 text-center text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-sm p-12 text-center text-gray-500">
           No interviews available yet.
         </div>
       ) : view === "grid" ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {rows.map((row) => (
             <InterviewCard
               key={row.id}
@@ -137,7 +136,7 @@ export default function CandidateInterviewsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-200">
+        <div className="bg-white border border-gray-200 rounded-sm divide-y divide-gray-200">
           <InterviewTable
             rows={rows}
             setSelectedInterview={setSelectedInterview}
@@ -158,7 +157,7 @@ export default function CandidateInterviewsPage() {
 const Toggle = ({ active, children, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-4 py-2 rounded-lg text-sm flex items-center gap-2 ${
+    className={`px-4 py-2 rounded-sm text-sm flex items-center gap-2 ${
       active ? "bg-gray-100" : ""
     }`}
   >
@@ -197,6 +196,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
     action = (
       <Button
         href={`/interviews/${interview.id}?applicationId=${row.id}`}
+        target="_blank"
       >
         {attempt ? "Resume Interview →" : "Start Interview →"}
       </Button>
@@ -204,9 +204,9 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between">
+    <div className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between">
       <div>
-        <h3 className="font-semibold text-gray-900">{row.job_posting.title}</h3>
+        <h3 className=" font-semibold text-gray-900">{row.job_posting.title}</h3>
         <span
           className={`inline-flex items-center gap-1 mt-3 px-3 py-1 text-xs rounded-full ${status?.color}`}
         >
@@ -244,7 +244,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
 
 const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+    <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
       <table className="w-full text-sm">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr className="text-left text-gray-600">
@@ -263,7 +263,7 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
             <th className="px-5 py-3 font-medium border-r border-gray-200">
               Status
             </th>
-            <th className="px-5 py-3 font-medium text-right">Action</th>
+            <th className="px-5 py-3 font-medium">Action</th>
           </tr>
         </thead>
 
@@ -300,6 +300,7 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
               action = (
                 <Button
                   href={`/interviews/${interview.id}?applicationId=${row.id}`}
+                  target="_blank"
                 >
                   {attempt ? "Resume Interview →" : "Start Interview →"}
                 </Button>
@@ -332,7 +333,7 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
                   </span>
                 </td>
 
-                <td className="px-5 py-4 text-right">{action}</td>
+                <td className="px-5 py-4">{action}</td>
               </tr>
             );
           })}

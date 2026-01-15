@@ -61,7 +61,7 @@ export default function LandingClient() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
-      <section className="relative overflow-hidden pt-24 pb-32 px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden pt-24 pb-32 px-4 sm:px-4 lg:px-4">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-indigo-50/30" />
         <div className="max-w-7xl mx-auto relative flex flex-col items-center text-center">
           <div className="text-center max-w-4xl mx-auto">
@@ -89,7 +89,7 @@ export default function LandingClient() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
               <button
                 onClick={handleSignup}
-                className={`group px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:-translate-y-0.5 ${
+                className={`group px-4 py-4 rounded-sm font-semibold text-lg transition-all transform hover:-translate-y-0.5 ${
                   activeRole === "recruiter"
                     ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:shadow-xl hover:shadow-blue-500/25"
                     : "bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-xl hover:shadow-green-500/25"
@@ -101,7 +101,7 @@ export default function LandingClient() {
 
               <button
                 onClick={handleDemo}
-                className="px-8 py-4 rounded-lg font-semibold text-lg border-2 border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-all"
+                className="px-4 py-4 rounded-sm font-semibold text-lg border-2 border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-all"
               >
                 <PlayCircleIcon className="w-5 h-5 inline mr-2" />
                 {activeRole === "recruiter"
@@ -122,7 +122,7 @@ export default function LandingClient() {
         </div>
       </section>
 
-      <section className="py-20 px-4 sm:px-6 lg:px-8" id="features">
+      <section className="py-20 px-4 sm:px-4 lg:px-4" id="features">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-6 text-gray-800">
@@ -137,7 +137,7 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeRole === "recruiter" ? (
               <>
                 <FeatureCard
@@ -235,7 +235,7 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {activeRole === "recruiter" ? (
               <>
                 <UseCaseCard
@@ -288,7 +288,7 @@ export default function LandingClient() {
         }`}
         id="how-it-works"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-6 text-gray-800">
               How It Works
@@ -304,7 +304,7 @@ export default function LandingClient() {
             {/* Progress Line */}
             <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-gray-200 via-gray-200 to-gray-200 -translate-y-1/2" />
 
-            <div className="grid lg:grid-cols-3 gap-12 lg:gap-8 relative">
+            <div className="grid lg:grid-cols-3 gap-12 lg:gap-4 relative">
               {activeRole === "recruiter" ? (
                 <>
                   <StepCard
@@ -357,8 +357,8 @@ export default function LandingClient() {
 
       {/* Stats Section */}
       <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {activeRole === "recruiter" ? (
               <>
                 <StatCard
@@ -430,7 +430,7 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             <SecurityCard icon={ShieldCheckIcon} title="GDPR Compliant" />
             <SecurityCard icon={LockOpenIcon} title="Encrypted Data" />
             <SecurityCard
@@ -451,7 +451,7 @@ export default function LandingClient() {
             Frequently Asked Questions
           </h2>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             <FAQItem
               q="Is InterviewAI replacing human interviews?"
               a="No. It enhances early screening so humans focus on the best candidates."
@@ -469,10 +469,10 @@ export default function LandingClient() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <section className="py-20 px-4 sm:px-4 lg:px-4">
         <div className="max-w-4xl mx-auto">
           <div
-            className={`rounded-lg p-12 text-center ${
+            className={`rounded-sm p-12 text-center ${
               activeRole === "recruiter"
                 ? "bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800"
                 : "bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800"
@@ -506,18 +506,18 @@ export default function LandingClient() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <button
                   onClick={handleSignup}
-                  className={`px-8 py-4 bg-white ${
+                  className={`px-4 py-4 bg-white ${
                     activeRole === "recruiter"
                       ? "text-blue-600"
                       : "text-green-600"
-                  } font-semibold rounded-lg hover:bg-gray-100 transition-all transform hover:-translate-y-0.5 shadow-lg`}
+                  } font-semibold rounded-sm hover:bg-gray-100 transition-all transform hover:-translate-y-0.5 shadow-lg`}
                 >
                   Start Free Trial
                 </button>
 
                 <button
                   onClick={handleDemo}
-                  className="px-8 py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
+                  className="px-4 py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-sm hover:bg-white/10 transition-all"
                 >
                   {activeRole === "recruiter"
                     ? "Schedule Demo"
@@ -535,12 +535,12 @@ export default function LandingClient() {
       </section>
 
       {/* Footer */}
-      <footer className="pt-12 pb-8 px-4 sm:px-6 lg:px-8 bg-gray-900 text-white">
+      <footer className="pt-12 pb-8 px-4 sm:px-4 lg:px-4 bg-gray-900 text-white">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center mb-8">
             <div className="flex items-center gap-3 mb-6 md:mb-0">
               <div
-                className={`h-9 w-9 rounded-lg flex items-center justify-center ${
+                className={`h-9 w-9 rounded-sm flex items-center justify-center ${
                   activeRole === "recruiter"
                     ? "bg-gradient-to-br from-blue-500 to-indigo-500"
                     : "bg-gradient-to-br from-green-500 to-emerald-500"
@@ -551,7 +551,7 @@ export default function LandingClient() {
               <span className="font-bold text-xl">InterviewAI</span>
             </div>
 
-            <div className="flex flex-wrap gap-8 text-gray-400">
+            <div className="flex flex-wrap gap-4 text-gray-400">
               <a href="/privacy" className="hover:text-white transition-colors">
                 Privacy Policy
               </a>
@@ -593,9 +593,9 @@ export default function LandingClient() {
 // Reusable Components
 function FeatureCard({ icon: Icon, title, description, color }) {
   return (
-    <div className="group bg-white p-8 rounded-lg border border-gray-200 hover:border-gray-300 transition-all duration-300 hover:shadow-lg">
+    <div className="group bg-white p-8 rounded-sm border border-gray-200 hover:border-gray-200 transition-all duration-300 hover:shadow-lg">
       <div
-        className={`inline-flex h-14 w-14 rounded-lg items-center justify-center mb-6 ${
+        className={`inline-flex h-14 w-14 rounded-sm items-center justify-center mb-6 ${
           color === "blue"
             ? "bg-blue-50 text-blue-600 group-hover:bg-blue-100"
             : "bg-green-50 text-green-600 group-hover:bg-green-100"
@@ -627,8 +627,8 @@ function StepCard({
       >
         {number}
       </div>
-      <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm relative">
-        <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mb-6">
+      <div className="bg-white p-8 rounded-sm border border-gray-200 shadow-sm relative">
+        <div className="h-12 w-12 rounded-sm bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mb-6">
           <Icon className="h-6 w-6 text-blue-600" />
         </div>
         <h3 className="text-xl font-semibold mb-4 text-gray-800">{title}</h3>
@@ -656,7 +656,7 @@ function StatCard({ value, label, description, color }) {
 
 function TestimonialCard({ quote, author, role, color }) {
   return (
-    <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+    <div className="bg-white p-8 rounded-sm border border-gray-200 shadow-sm">
       <div className="flex items-center gap-2 mb-6">
         {[1, 2, 3, 4, 5].map((star) => (
           <div key={star} className="h-5 w-5 text-yellow-400">
@@ -682,7 +682,7 @@ function TestimonialCard({ quote, author, role, color }) {
 
 function UseCaseCard({ title, desc }) {
   return (
-    <div className="bg-white p-6 rounded-lg border hover:shadow-lg transition">
+    <div className="bg-white p-6 rounded-sm border hover:shadow-lg transition">
       <h3 className="text-xl font-semibold mb-2 text-gray-800">{title}</h3>
       <p className="text-gray-600 text-sm">{desc}</p>
     </div>
@@ -691,7 +691,7 @@ function UseCaseCard({ title, desc }) {
 
 function SecurityCard({ icon: Icon, title }) {
   return (
-    <div className="flex items-center gap-4 p-6 border rounded-lg bg-gray-50">
+    <div className="flex items-center gap-4 p-6 border rounded-sm bg-gray-50">
       <Icon className="h-8 w-8 text-blue-600" />
       <span className="font-semibold text-gray-800">{title}</span>
     </div>
@@ -701,7 +701,7 @@ function SecurityCard({ icon: Icon, title }) {
 function PricingCard({ title, price, features = [], highlighted }) {
   return (
     <div
-      className={`p-8 rounded-lg border ${
+      className={`p-8 rounded-sm border ${
         highlighted ? "border-blue-600 shadow-xl" : "bg-white"
       }`}
     >
@@ -718,7 +718,7 @@ function PricingCard({ title, price, features = [], highlighted }) {
 
 function FAQItem({ q, a }) {
   return (
-    <div className="border border-gray-200 rounded-lg p-6">
+    <div className="border border-gray-200 rounded-sm p-6">
       <h4 className="font-semibold text-lg mb-2">{q}</h4>
       <p className="text-gray-600">{a}</p>
     </div>

@@ -156,7 +156,7 @@ export default function JobDetailPage() {
   /* ---------------- UI ---------------- */
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
+      <div className="max-w-6xl mx-auto px-4 md:px-4 py-4">
         {/* BACK */}
         <button
           onClick={() => router.back()}
@@ -195,7 +195,7 @@ export default function JobDetailPage() {
           </div>
 
           {/* RIGHT – CTA SIDEBAR */}
-          <aside className="lg:sticky lg:top-24 h-fit border rounded-xl p-6 space-y-6">
+          <aside className="lg:sticky lg:top-24 h-fit border rounded-sm p-6 space-y-4">
             {/* CTA LOGIC */}
             {role === "public" && (
               <Button
@@ -213,7 +213,7 @@ export default function JobDetailPage() {
             {role === "candidate" && (
               <>
                 {applied ? (
-                  <div className="text-center py-2 text-green-700 bg-green-100 rounded-lg">
+                  <div className="text-center py-2 text-green-700 bg-green-100 rounded-sm">
                     Applied
                   </div>
                 ) : (

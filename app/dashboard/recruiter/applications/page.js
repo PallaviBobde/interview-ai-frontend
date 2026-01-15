@@ -133,7 +133,7 @@ export default function RecruiterApplicationsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-500">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -149,13 +149,13 @@ export default function RecruiterApplicationsPage() {
               placeholder="Search candidate..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20"
+              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-sm focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
         </div>
 
         {/* STATUS FILTER */}
-        <div className="flex gap-6 border-b border-gray-200">
+        <div className="flex gap-4 border-b border-gray-200">
           {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
             <button
               key={s}
@@ -172,7 +172,7 @@ export default function RecruiterApplicationsPage() {
         </div>
 
         {/* JOB SECTIONS */}
-        <div className="space-y-8">
+        <div className="space-y-4">
           {jobs.map((job) => {
             const questions = job.screening_questions || [];
 
@@ -182,10 +182,10 @@ export default function RecruiterApplicationsPage() {
             return (
               <div
                 key={job.id}
-                className="bg-white border border-gray-200 rounded-lg overflow-hidden"
+                className="bg-white border border-gray-200 rounded-sm overflow-hidden"
               >
                 {/* JOB HEADER */}
-                <Link href={`/dashboard/recruiter/jobs/${job.id}`} className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <Link href={`/dashboard/recruiter/jobs/${job.id}`} className="px-4 py-4 border-b border-gray-200 flex items-center justify-between">
                   <div>
                     <h3 className="font-semibold text-gray-900">{job.title}</h3>
                     <p className="text-sm text-gray-500">
@@ -197,7 +197,7 @@ export default function RecruiterApplicationsPage() {
                     {/* JOB DETAIL */}
                     {/* <Link
                       href={`/dashboard/recruiter/jobs/${job.id}`}
-                      className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
+                      className="px-3 py-1.5 text-sm border border-gray-200 rounded-sm text-gray-700 hover:bg-gray-100"
                     >
                       View Job
                     </Link> */}
@@ -335,7 +335,7 @@ export default function RecruiterApplicationsPage() {
                   </table>
 
                   {hasMore && (
-                    <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
+                    <div className="px-4 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
                       <Link
                         href={`/dashboard/recruiter/jobs/${job.id}/applications`}
                         className="text-sm font-medium text-blue-600 hover:text-blue-700"

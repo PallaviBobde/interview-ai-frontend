@@ -145,21 +145,21 @@ export default function EditJobModal({ job, onClose, onSave }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
       <div
         ref={modalRef}
-        className="bg-white w-full max-w-3xl rounded-lg shadow-xl flex flex-col max-h-[90vh]"
+        className="bg-white w-full max-w-3xl rounded-sm shadow-xl flex flex-col max-h-[90vh]"
       >
         {/* HEADER */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
           <h2 className="text-lg font-semibold">Edit Job</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg"
+            className="p-2 hover:bg-gray-100 rounded-sm"
           >
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 
         {/* BODY */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
           {/* BASIC */}
           <Section title="Basic Information">
             <Grid>
@@ -311,7 +311,7 @@ export default function EditJobModal({ job, onClose, onSave }) {
               {screeningQuestions.map((q, i) => (
                 <div
                   key={i}
-                  className="p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-2"
+                  className="p-3 bg-gray-50 border border-gray-200 rounded-sm space-y-2"
                 >
                   <Input
                     value={q.question}
@@ -349,7 +349,7 @@ export default function EditJobModal({ job, onClose, onSave }) {
 
           {/* ADVANCED */}
           <Section title="Advanced Options">
-            <div className="flex flex-wrap gap-6 text-sm">
+            <div className="flex flex-wrap gap-4 text-sm">
               <Checkbox
                 label="AI Interview"
                 name="ai_interview_enabled"
@@ -383,17 +383,17 @@ export default function EditJobModal({ job, onClose, onSave }) {
         </div>
 
         {/* FOOTER */}
-        <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-white">
+        <div className="flex justify-end gap-3 px-4 py-4 border-t border-gray-200 bg-white">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-gray-200 rounded-lg"
+            className="px-4 py-2 border border-gray-200 rounded-sm"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={loading}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-60"
+            className="px-4 py-2 bg-blue-600 text-white rounded-sm disabled:opacity-60"
           >
             {loading ? "Saving..." : "Save Changes"}
           </button>
@@ -423,7 +423,7 @@ const Input = ({ label, ...props }) => (
     )}
     <input
       {...props}
-      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
+      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
     />
   </div>
 );
@@ -435,7 +435,7 @@ const Select = ({ label, children, ...props }) => (
     )}
     <select
       {...props}
-      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
+      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
     >
       {children}
     </select>
@@ -445,7 +445,7 @@ const Select = ({ label, children, ...props }) => (
 const Textarea = (props) => (
   <textarea
     {...props}
-    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
+    className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
   />
 );
 

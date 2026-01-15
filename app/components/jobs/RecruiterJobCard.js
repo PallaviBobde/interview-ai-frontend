@@ -36,7 +36,7 @@ export default function RecruiterJobCard({
   const status = STATUS[job.status];
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between hover:shadow-lg transition-all">
+    <div className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between hover:shadow-lg transition-all">
       {/* TOP */}
       <div>
         <div className="flex justify-between items-start">
@@ -102,17 +102,17 @@ export default function RecruiterJobCard({
         {/* SIGNALS */}
         <div className="flex gap-2 mt-4 text-xs text-gray-600">
           {job.ai_interview_enabled && (
-            <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
+            <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-sm border border-gray-100">
               <SparklesIcon className="w-4 h-4 text-purple-600" />
               AI Interview
             </span>
           )}
 
-          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
+          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-sm border border-gray-100">
             {job.views_count} views
           </span>
 
-          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
+          <span className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-sm border border-gray-100">
             {applicantsCount} applicants
           </span>
         </div>
@@ -127,7 +127,7 @@ export default function RecruiterJobCard({
         <div className="flex gap-2">
           <button
             onClick={onView}
-            className="p-2 rounded-lg hover:bg-gray-100"
+            className="p-2 rounded-sm hover:bg-gray-100"
             title="View Job"
           >
             <EyeIcon className="w-5 h-5 text-gray-600" />
@@ -135,7 +135,7 @@ export default function RecruiterJobCard({
 
           <button
             onClick={onEdit}
-            className="p-2 rounded-lg hover:bg-gray-100"
+            className="p-2 rounded-sm hover:bg-gray-100"
             title="Edit Job"
           >
             <PencilSquareIcon className="w-5 h-5 text-gray-600" />

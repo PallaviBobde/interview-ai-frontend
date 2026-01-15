@@ -99,7 +99,7 @@ export default function RecruiterInterviewsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-6 text-gray-700">
+    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6 text-gray-700">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">AI Interviews</h1>
         <p className="text-gray-600">Manage candidate interviews by job</p>
@@ -111,11 +111,11 @@ export default function RecruiterInterviewsPage() {
             placeholder="Search jobs…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full border border-gray-200 rounded-sm px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-lg p-1">
+        <div className="flex bg-white border border-gray-200 rounded-sm p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -126,7 +126,7 @@ export default function RecruiterInterviewsPage() {
       </div>
 
       {/* <div className="flex justify-end">
-        <div className="flex bg-white border border-gray-200 rounded-lg p-1">
+        <div className="flex bg-white border border-gray-200 rounded-sm p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -142,7 +142,7 @@ export default function RecruiterInterviewsPage() {
           <section>
             <h2 className="text-lg font-semibold mb-4">Open Jobs</h2>
             {openJobs.length ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {openJobs.map((job) => (
                   <InterviewJobCard key={job.id} job={job} />
                 ))}
@@ -156,7 +156,7 @@ export default function RecruiterInterviewsPage() {
           <section>
             <h2 className="text-lg font-semibold mb-4">Closed Jobs</h2>
             {closedJobs.length ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {closedJobs.map((job) => (
                   <InterviewJobCard key={job.id} job={job} />
                 ))}
@@ -181,7 +181,7 @@ export default function RecruiterInterviewsPage() {
 const Toggle = ({ active, children, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-4 py-2 text-sm rounded-lg flex items-center gap-2 ${
+    className={`px-4 py-2 text-sm rounded-sm flex items-center gap-2 ${
       active ? "bg-gray-100" : ""
     }`}
   >
@@ -202,7 +202,7 @@ const InterviewJobCard = ({ job }) => {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="group bg-white border border-gray-200 rounded-lg p-6 flex flex-col justify-between hover:shadow-lg transition-all">
+    <div className="group bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between hover:shadow-lg transition-all">
       
       {/* TOP */}
       <div>
@@ -283,7 +283,7 @@ const InterviewTable = ({ title, jobs }) => {
     <section>
       <h2 className="text-lg font-semibold mb-4">{title}</h2>
 
-      <div className="overflow-x-auto bg-white border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto bg-white border border-gray-200 rounded-sm">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-gray-600">
             <tr>
@@ -299,7 +299,7 @@ const InterviewTable = ({ title, jobs }) => {
               jobs.map((job) => <InterviewTableRow key={job.id} job={job} />)
             ) : (
               <tr>
-                <td colSpan="4" className="px-4 py-6 text-center text-gray-500">
+                <td colSpan="4" className="px-4 py-4 text-center text-gray-500">
                   No jobs found
                 </td>
               </tr>
@@ -339,7 +339,7 @@ const InterviewTableRow = ({ job }) => {
       <td className="px-4 py-3 text-gray-700 border-r border-gray-100">{job.interviewCount}</td>
 
       {/* Actions */}
-      <td className="px-4 py-3 text-right space-x-3">
+      <td className="px-4 py-3 text-right space-x-2">
         {job.interviewId ? (
           <>
             {job.interviewCount > 0 && (

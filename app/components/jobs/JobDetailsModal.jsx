@@ -63,7 +63,7 @@ export default function JobDetailsModal({
       <div className=" max-h-[90vh] flex flex-col text-gray-700">
         {/* PROGRESS */}
         {!viewOnly && hasScreening && (
-          <div className="px-6 pt-4">
+          <div className="px-4 pt-4">
             <div className="h-1 bg-gray-200 rounded-full overflow-hidden">
               <div
                 className={`h-full bg-blue-600 transition-all ${
@@ -75,7 +75,7 @@ export default function JobDetailsModal({
         )}
 
         {/* HEADER */}
-        <div className="px-6 pt-6 pb-4 border-b border-gray-200 space-y-4">
+        <div className="px-4 pt-6 pb-4 border-b border-gray-200 space-y-4">
           {/* COMPANY */}
           <div className="flex items-center gap-3">
             {company?.logo_url ? (
@@ -145,7 +145,7 @@ export default function JobDetailsModal({
         </div>
 
         {/* CONTENT */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
           {step === STEPS.DETAILS && <JobDetails job={job} />}
 
           {step === STEPS.SCREENING && (
@@ -160,7 +160,7 @@ export default function JobDetailsModal({
         </div>
 
         {/* FOOTER */}
-        <div className="px-6 py-4 border-t border-gray-200 bg-white flex justify-between items-center">
+        <div className="px-4 py-4 border-t border-gray-200 bg-white flex justify-between items-center">
           {isApplied && (
             <div className="flex items-center gap-2 text-green-600">
               <CheckCircleIcon className="w-5 h-5" />
@@ -231,7 +231,7 @@ const JobDetails = ({ job }) => (
         {job.screening_answers.map((q, i) => (
           <div
             key={i}
-            className="p-3 bg-gray-50 rounded-lg border border-gray-200 mb-2"
+            className="p-3 bg-gray-50 rounded-sm border border-gray-200 mb-2"
           >
             <p className="text-sm font-medium text-gray-800">
               {i + 1}. {q.question}
@@ -253,7 +253,7 @@ const Screening = ({
   onBack,
   viewOnly = false,
 }) => (
-  <section className="space-y-6">
+  <section className="space-y-4">
     <Button
       variant="outline"
       onClick={onBack}
@@ -267,7 +267,7 @@ const Screening = ({
     {questions.map((q, i) => (
       <div key={i} className="space-y-2">
         {viewOnly ? (
-          <div className="p-3 bg-gray-50 rounded-lg text-sm">
+          <div className="p-3 bg-gray-50 rounded-sm text-sm">
             {i + 1}. {q.question}
           </div>
         ) : (
@@ -279,7 +279,7 @@ const Screening = ({
               onChange={(e) =>
                 setAnswers({ ...answers, [i]: e.target.value })
               }
-              className="w-full border border-gray-200 rounded-lg p-3 focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-200 rounded-sm p-3 focus:ring-2 focus:ring-blue-500"
             />
           </>
         )}
@@ -298,7 +298,7 @@ const Meta = ({ icon, children }) => (
 );
 
 const Highlight = ({ label, children }) => (
-  <div className="py-3 px-4 bg-gray-50 border border-gray-200 rounded-lg">
+  <div className="py-3 px-4 bg-gray-50 border border-gray-200 rounded-sm">
     <p className="text-xs text-gray-500">{label}</p>
     <p className="font-semibold mt-1">{children}</p>
   </div>

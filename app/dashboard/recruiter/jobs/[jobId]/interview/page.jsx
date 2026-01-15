@@ -77,7 +77,7 @@ export default function JobInterviewPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className=" mx-auto px-4 md:px-6 py-8 space-y-4">
+      <div className=" mx-auto px-4 md:px-4 py-4 space-y-4">
         {/* BACK */}
         {/* <button
           onClick={() => router.push(`/dashboard/recruiter/jobs/${jobId}`)}
@@ -98,14 +98,14 @@ export default function JobInterviewPage() {
 
         {/* CONFIGURED STATE */}
         {interview && (
-          <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+          <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-semibold text-gray-900">
                 AI Interview is Live
               </h2>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6 text-sm">
+            <div className="grid md:grid-cols-2 gap-4 text-sm">
               <Info label="Interview Title" value={interview.title} />
               <Info label="Difficulty" value={interview.difficulty_level} />
               <Info label="Questions" value={interview.total_questions} />
@@ -117,7 +117,7 @@ export default function JobInterviewPage() {
                 onClick={() =>
                   router.push(`/dashboard/recruiter/jobs/${jobId}/interviews`)
                 }
-                className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                className="px-5 py-2.5 rounded-sm bg-indigo-600 text-white hover:bg-indigo-700"
               >
                 View Interview Results
               </button>
@@ -127,14 +127,14 @@ export default function JobInterviewPage() {
 
         {/* CREATE INTERVIEW */}
         {!interview && (
-          <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-6">
+          <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-semibold text-gray-900">
                 Create AI Interview
               </h2>
             </div>
 
-            <div className="grid gap-6 text-gray-700">
+            <div className="grid gap-4 text-gray-700">
               <Input
                 label="Interview Title"
                 value={form.title}
@@ -181,7 +181,7 @@ export default function JobInterviewPage() {
             <div className="pt-4 flex justify-end">
               <button
                 onClick={createInterview}
-                className="px-6 py-2.5 rounded-lg bg-green-600 text-white hover:bg-green-700 font-medium"
+                className="px-4 py-2.5 rounded-sm bg-green-600 text-white hover:bg-green-700 font-medium"
               >
                 Create Interview
               </button>
@@ -202,7 +202,7 @@ const Input = ({ label, value, onChange, ...props }) => (
       {...props}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
+      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
     />
   </div>
 );
@@ -215,7 +215,7 @@ const Textarea = ({ label, value, onChange, ...props }) => (
       rows={4}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
+      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
     />
   </div>
 );
@@ -226,7 +226,7 @@ const Select = ({ label, value, onChange, options }) => (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm"
     >
       {options.map((o) => (
         <option key={o} value={o}>
@@ -240,6 +240,6 @@ const Select = ({ label, value, onChange, options }) => (
 const Info = ({ label, value }) => (
   <div>
     <p className="text-xs text-gray-500 mb-1">{label}</p>
-    <p className="font-medium text-gray-900 border border-gray-200 rounded-lg p-2">{value}</p>
+    <p className="font-medium text-gray-900 border border-gray-200 rounded-sm p-2">{value}</p>
   </div>
 );

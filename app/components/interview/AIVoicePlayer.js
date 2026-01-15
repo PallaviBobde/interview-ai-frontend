@@ -14,7 +14,7 @@ export default function AIVoicePlayer({ text }) {
   }, [text]);
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow max-w-xl text-center">
+    <div className="bg-white p-6 rounded-sm shadow max-w-xl text-center">
       <p className="text-lg font-medium text-gray-700">{text}</p>
     </div>
   );

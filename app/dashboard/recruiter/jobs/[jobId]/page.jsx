@@ -97,7 +97,7 @@ export default function JobDetailPage() {
   /* ---------------- UI ---------------- */
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
+      <div className="max-w-6xl mx-auto px-4 md:px-4 py-4">
         {/* BACK */}
         <button
           onClick={() => router.push("/dashboard/recruiter/jobs")}
@@ -154,7 +154,7 @@ export default function JobDetailPage() {
             </section>
 
             {/* SKILLS */}
-            <section className="space-y-6">
+            <section className="space-y-4">
               {job.skills_required && job.skills_required.length > 0 && (
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 mb-3">
@@ -209,7 +209,7 @@ export default function JobDetailPage() {
           </div>
 
           {/* RIGHT SIDEBAR (STICKY – WELLFOUND STYLE) */}
-          <aside className="lg:sticky lg:top-24 h-fit border border-gray-200 rounded-xl p-6 space-y-6">
+          <aside className="lg:sticky lg:top-24 h-fit border border-gray-200 rounded-sm p-6 space-y-4">
             {/* ACTIONS */}
             <div className="space-y-3">
               <Button

@@ -22,7 +22,7 @@ const Field = ({ label, value }) => (
 );
 
 const Metric = ({ label, value }) => (
-  <div className="bg-gray-50 border rounded-lg p-3">
+  <div className="bg-gray-50 border rounded-sm p-3">
     <p className="text-xs text-gray-500">{label}</p>
     <p className="text-sm font-semibold text-gray-800">
       {value ?? "—"}
@@ -31,7 +31,7 @@ const Metric = ({ label, value }) => (
 );
 
 const Section = ({ title, icon: Icon, children }) => (
-  <div className="bg-white border rounded-lg p-5 space-y-4">
+  <div className="bg-white border rounded-sm p-5 space-y-4">
     <div className="flex items-center gap-2">
       {Icon && <Icon className="w-5 h-5 text-indigo-600" />}
       <h3 className="font-semibold text-gray-800">{title}</h3>
@@ -99,9 +99,9 @@ export function InterviewModal({ attempt, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-      <div className="bg-gray-50 rounded-lg w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-gray-50 rounded-sm w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="flex justify-between items-center px-6 py-4 bg-white border-b rounded-t-lg">
+        <div className="flex justify-between items-center px-4 py-4 bg-white border-b rounded-t-lg">
           <div>
             <h2 className="text-lg font-semibold text-gray-800">
               {attempt.candidate_profile.first_name}{" "}
@@ -139,7 +139,7 @@ export function InterviewModal({ attempt, onClose }) {
 
                 <Field label="Final Summary" value={evaluation.final_summary} />
 
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-4">
                   <Field label="Strengths" value={evaluation.strengths} />
                   <Field label="Weaknesses" value={evaluation.weaknesses} />
                   <Field
@@ -224,7 +224,7 @@ export function InterviewModal({ attempt, onClose }) {
                   }`}
                 >
                   <div
-                    className={`max-w-[75%] px-4 py-2 rounded-lg text-sm ${
+                    className={`max-w-[75%] px-4 py-2 rounded-sm text-sm ${
                       m.role === "ai"
                         ? "bg-white border border-gray-200 text-gray-700"
                         : "bg-blue-600 text-white"

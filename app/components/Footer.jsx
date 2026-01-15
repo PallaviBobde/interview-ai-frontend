@@ -1,9 +1,9 @@
 export default function Footer() {
   return (
     <footer className="border-t border-slate-800 bg-slate-950">
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-4 py-10">
 
-        <div className="grid md:grid-cols-3 gap-8 text-sm text-slate-400">
+        <div className="grid md:grid-cols-3 gap-4 text-sm text-slate-400">
 
           {/* Brand */}
           <div>
