@@ -140,16 +140,6 @@ export default function RecruiterAnalyticsPage() {
             Insights across your hiring pipeline
           </p>
         </div>
-
-        {/* <select
-          value={range}
-          onChange={(e) => setRange(e.target.value)}
-          className="border border-gray-200 rounded-sm px-3 py-2 text-sm bg-white text-gray-500"
-        >
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="all">All time</option>
-        </select> */}
       </div>
 
       {/* KPI */}
