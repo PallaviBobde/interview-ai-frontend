@@ -59,6 +59,315 @@ export default function LandingClient() {
     }
   };
 
+  const FeatureItems = [
+    {
+      recruiter: [
+        {
+          icon: BoltIcon,
+          title: "10x Screening Speed",
+          description:
+            "Screen more candidates in less time with automated, on-demand interviews",
+          color: "blue",
+        },
+        {
+          icon: ChartBarIcon,
+          title: "Data-Driven Insights",
+          description:
+            "Get AI-powered analysis and structured feedback for objective comparisons",
+          color: "blue",
+        },
+        {
+          icon: ScaleIcon,
+          title: "Bias-Free Evaluation",
+          description:
+            "Standardized questions and scoring eliminate unconscious bias",
+          color: "blue",
+        },
+        {
+          icon: UserGroupIcon,
+          title: "Team Collaboration",
+          description:
+            "Share candidate profiles and insights with your entire hiring team",
+          color: "blue",
+        },
+        {
+          icon: CurrencyDollarIcon,
+          title: "Pay Per Interview",
+          description:
+            "Only pay when you actually interview a candidate. No monthly commitments.",
+          color: "blue",
+        },
+        {
+          icon: DevicePhoneMobileIcon,
+          title: "Mobile-First Experience",
+          description:
+            "Candidates can complete interviews on any device, anywhere",
+          color: "blue",
+        },
+      ],
+      candidate: [
+        {
+          icon: CalendarIcon,
+          title: "Interview Anytime",
+          description:
+            "Complete interviews at your convenience—no scheduling required",
+          color: "green",
+        },
+        {
+          icon: LightBulbIcon,
+          title: "Clear Expectations",
+          description:
+            "Know exactly what skills will be assessed before you begin",
+          color: "green",
+        },
+        {
+          icon: ShieldCheckIcon,
+          title: "Fair Evaluation",
+          description:
+            "Standardized questions ensure equal opportunity for all candidates",
+          color: "green",
+        },
+        {
+          icon: ClockIcon,
+          title: "Take Your Time",
+          description: "No rush—think through your answers without pressure",
+          color: "green",
+        },
+        {
+          icon: AcademicCapIcon,
+          title: "Learn & Improve",
+          description:
+            "Get feedback to enhance your interview skills for next time",
+          color: "green",
+        },
+        {
+          icon: TrophyIcon,
+          title: "Showcase Skills",
+          description:
+            "Present your true abilities in a structured, professional format",
+          color: "green",
+        },
+      ],
+    },
+  ];
+
+  const UseCaseItems = {
+    recruiter: [
+      {
+        title: "Startups",
+        desc: "Hire fast without a dedicated HR team",
+      },
+      {
+        title: "Enterprises",
+        desc: "Standardize interviews across departments",
+      },
+      {
+        title: "Staffing Agencies",
+        desc: "Screen thousands without burnout",
+      },
+      {
+        title: "Remote Teams",
+        desc: "Hire globally without timezone friction",
+      },
+    ],
+    candidate: [
+      {
+        title: "Freshers",
+        desc: "Fair evaluation without bias",
+      },
+      {
+        title: "Professionals",
+        desc: "Showcase real-world skills",
+      },
+      {
+        title: "Career Switchers",
+        desc: "Prove capability, not just resume",
+      },
+      {
+        title: "Remote Job Seekers",
+        desc: "Interview globally, stress-free",
+      },
+    ],
+  };
+
+  const StepCardItems = {
+    recruiter: [
+      {
+        number: "1",
+        title: "Create Interview",
+        description:
+          "Set up structured interviews with role-specific questions in minutes",
+        icon: DocumentTextIcon,
+      },
+      {
+        number: "2",
+        title: "Invite Candidates",
+        description:
+          "Share interview links and let candidates complete them on their schedule",
+        icon: UserGroupIcon,
+      },
+      {
+        number: "3",
+        title: "Review & Hire",
+        description:
+          "Get AI-powered insights and make data-driven hiring decisions",
+        icon: ChartBarIcon,
+      },
+    ],
+    candidate: [
+      {
+        number: "1",
+        title: "Apply for Roles",
+        description:
+          "Browse opportunities and submit your application with one click",
+        icon: BriefcaseIcon,
+      },
+      {
+        number: "2",
+        title: "Complete Interview",
+        description:
+          "Take the AI interview at your convenience—anytime,   anywhere",
+        icon: PlayCircleIcon,
+      },
+      {
+        number: "3",
+        title: "Receive Feedback",
+        description:
+          "Get fair evaluation and timely updates on your application",
+        icon: AcademicCapIcon,
+      },
+    ],
+  };
+
+  const StatCardItems = {
+    recruiter: [
+      {
+        value: "60%",
+        label: "Faster Time-to-Hire",
+        description: "Companies reduce hiring timelines significantly",
+        color: "blue",
+      },
+      {
+        value: "40%",
+        label: "Cost Reduction",
+        description: "Lower screening costs with automated processes",
+        color: "blue",
+      },
+      {
+        value: "90%",
+        label: "Candidate Satisfaction",
+        description: "Higher satisfaction with transparent process",
+        color: "blue",
+      },
+      {
+        value: "10x",
+        label: "More Candidates Screened",
+        description: "Screen more applicants without extra hours",
+        color: "blue",
+      },
+    ],
+    candidate: [
+      {
+        value: "0",
+        label: "Scheduling Conflicts",
+        description: "Interview anytime that works for you",
+        color: "green",
+      },
+      {
+        value: "100%",
+        label: "Equal Opportunity",
+        description: "Structured evaluation for all candidates",
+        color: "green",
+      },
+      {
+        value: "85%",
+        label: "Less Interview Stress",
+        description: "Reduced pressure in structured format",
+        color: "green",
+      },
+      {
+        value: "24/7",
+        label: "Availability",
+        description: "Complete interviews on your schedule",
+        color: "green",
+      },
+    ],
+  };
+
+  const SecurityCardItems = [
+    {
+      icon: ShieldCheckIcon,
+      title: "GDPR Compliant",
+    },
+    {
+      icon: LockOpenIcon,
+      title: "Encrypted Data",
+    },
+    {
+      icon: EyeSlashIcon,
+      title: "No Candidate Data Selling",
+    },
+    {
+      icon: ServerIcon,
+      title: "Secure Cloud Infrastructure",
+    },
+  ];
+
+  const PricingCardItems = [
+    {
+      title: "Starter",
+      price: "₹2,000",
+      features: [
+        "10 interview credits",
+        "AI-generated questions",
+        "AI evaluation & scoring",
+        "Integrity tracking included",
+        "Credits never expire",
+      ],
+    },
+    {
+      title: "Pro",
+      price: "₹5,000",
+      features: [
+        "30 interview credits",
+        "AI-generated questions",
+        "Detailed AI evaluation",
+        "Integrity & behavior analysis",
+        "Priority support",
+        "Credits never expire",
+      ],
+    },
+    {
+      title: "Custom",
+      price: "Custom",
+      features: [
+        "100+ interview credits",
+        "Volume-based pricing",
+        "Dedicated onboarding",
+        "Priority support",
+      ],
+    },
+  ];
+
+  const FaqItems = [
+    {
+      q: "How does pricing work?",
+      a: "You pay only for completed interviews. No subscriptions or recurring charges.",
+    },
+    {
+      q: "Do interview credits expire?",
+      a: "No. Purchased interview credits never expire.",
+    },
+    {
+      q: "Can candidates retake interviews?",
+      a: "No retakes to ensure fairness and integrity.",
+    },
+    {
+      q: "Is my interview data private?",
+      a: "Yes. All data is encrypted and never shared with third parties.",
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
       <section className="relative overflow-hidden pt-24 pb-32 px-4 sm:px-4 lg:px-4">
@@ -83,7 +392,7 @@ export default function LandingClient() {
             </h1>
             <p className="text-xl text-gray-600 mb-12 leading-relaxed max-w-3xl mx-auto">
               {activeRole === "recruiter"
-                ? "AI-powered interviews that screen candidates faster while eliminating bias. Reduce time-to-hire by 60% with structured, data-driven insights."
+                ? "AI-powered interviews to screen candidates faster with clear, structured insights. Pay only for interviews you run."
                 : "Experience stress-free interviews that showcase your true abilities. No scheduling conflicts, no surprise questions—just fair evaluation on your terms."}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
@@ -95,7 +404,7 @@ export default function LandingClient() {
                     : "bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-xl hover:shadow-green-500/25"
                 }`}
               >
-                Get Started Free
+                Get Started
                 <ArrowUpRightIcon className="w-5 h-5 ml-2 inline group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </button>
 
@@ -110,13 +419,8 @@ export default function LandingClient() {
               </button>
             </div>
 
-            <p className="mt-10 text-sm text-gray-500">
-              Currently viewing as{" "}
-              <span className="font-semibold text-gray-900 capitalize">
-                {activeRole}
-              </span>
-              . Switch roles to see how it works for{" "}
-              {activeRole === "recruiter" ? "candidates" : "recruiters"}.
+            <p className="text-sm text-gray-500 mt-4">
+              Simple pricing • Pay per interview • No subscriptions
             </p>
           </div>
         </div>
@@ -140,81 +444,27 @@ export default function LandingClient() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeRole === "recruiter" ? (
               <>
-                <FeatureCard
-                  icon={BoltIcon}
-                  title="10x Screening Speed"
-                  description="Screen more candidates in less time with automated, on-demand interviews"
-                  color="blue"
-                />
-                <FeatureCard
-                  icon={ChartBarIcon}
-                  title="Data-Driven Insights"
-                  description="Get AI-powered analysis and structured feedback for objective comparisons"
-                  color="blue"
-                />
-                <FeatureCard
-                  icon={ScaleIcon}
-                  title="Bias-Free Evaluation"
-                  description="Standardized questions and scoring eliminate unconscious bias"
-                  color="blue"
-                />
-                <FeatureCard
-                  icon={UserGroupIcon}
-                  title="Team Collaboration"
-                  description="Share candidate profiles and insights with your entire hiring team"
-                  color="blue"
-                />
-                <FeatureCard
-                  icon={CurrencyDollarIcon}
-                  title="Cost Efficiency"
-                  description="Reduce hiring costs by 40% with streamlined screening processes"
-                  color="blue"
-                />
-                <FeatureCard
-                  icon={DevicePhoneMobileIcon}
-                  title="Mobile-First Experience"
-                  description="Candidates can complete interviews on any device, anywhere"
-                  color="blue"
-                />
+                {FeatureItems[0].recruiter.map((item, index) => (
+                  <FeatureCard
+                    key={index}
+                    icon={item.icon}
+                    title={item.title}
+                    description={item.description}
+                    color={item.color}
+                  />
+                ))}
               </>
             ) : (
               <>
-                <FeatureCard
-                  icon={CalendarIcon}
-                  title="Interview Anytime"
-                  description="Complete interviews at your convenience—no scheduling required"
-                  color="green"
-                />
-                <FeatureCard
-                  icon={LightBulbIcon}
-                  title="Clear Expectations"
-                  description="Know exactly what skills will be assessed before you begin"
-                  color="green"
-                />
-                <FeatureCard
-                  icon={ShieldCheckIcon}
-                  title="Fair Evaluation"
-                  description="Standardized questions ensure equal opportunity for all candidates"
-                  color="green"
-                />
-                <FeatureCard
-                  icon={ClockIcon}
-                  title="Take Your Time"
-                  description="No rush—think through your answers without pressure"
-                  color="green"
-                />
-                <FeatureCard
-                  icon={AcademicCapIcon}
-                  title="Learn & Improve"
-                  description="Get feedback to enhance your interview skills for next time"
-                  color="green"
-                />
-                <FeatureCard
-                  icon={TrophyIcon}
-                  title="Showcase Skills"
-                  description="Present your true abilities in a structured, professional format"
-                  color="green"
-                />
+                {FeatureItems[0].candidate.map((item, index) => (
+                  <FeatureCard
+                    key={index}
+                    icon={item.icon}
+                    title={item.title}
+                    description={item.description}
+                    color={item.color}
+                  />
+                ))}
               </>
             )}
           </div>
@@ -238,41 +488,23 @@ export default function LandingClient() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {activeRole === "recruiter" ? (
               <>
-                <UseCaseCard
-                  title="Startups"
-                  desc="Hire fast without a dedicated HR team"
-                />
-                <UseCaseCard
-                  title="Enterprises"
-                  desc="Standardize interviews across departments"
-                />
-                <UseCaseCard
-                  title="Staffing Agencies"
-                  desc="Screen thousands without burnout"
-                />
-                <UseCaseCard
-                  title="Remote Teams"
-                  desc="Hire globally without timezone friction"
-                />
+                {UseCaseItems.recruiter.map((item, index) => (
+                  <UseCaseCard
+                    key={index}
+                    title={item.title}
+                    desc={item.desc}
+                  />
+                ))}
               </>
             ) : (
               <>
-                <UseCaseCard
-                  title="Freshers"
-                  desc="Fair evaluation without bias"
-                />
-                <UseCaseCard
-                  title="Professionals"
-                  desc="Showcase real-world skills"
-                />
-                <UseCaseCard
-                  title="Career Switchers"
-                  desc="Prove capability, not just resume"
-                />
-                <UseCaseCard
-                  title="Remote Job Seekers"
-                  desc="Interview globally, stress-free"
-                />
+                {UseCaseItems.candidate.map((item, index) => (
+                  <UseCaseCard
+                    key={index}
+                    title={item.title}
+                    desc={item.desc}
+                  />
+                ))}
               </>
             )}
           </div>
@@ -307,47 +539,29 @@ export default function LandingClient() {
             <div className="grid lg:grid-cols-3 gap-12 lg:gap-4 relative">
               {activeRole === "recruiter" ? (
                 <>
-                  <StepCard
-                    number="1"
-                    title="Create Interview"
-                    description="Set up structured interviews with role-specific questions in minutes"
-                    icon={DocumentTextIcon}
-                  />
-                  <StepCard
-                    number="2"
-                    title="Invite Candidates"
-                    description="Share interview links and let candidates complete them on their schedule"
-                    icon={UserGroupIcon}
-                    isMiddle
-                  />
-                  <StepCard
-                    number="3"
-                    title="Review & Hire"
-                    description="Get AI-powered insights and make data-driven hiring decisions"
-                    icon={ChartBarIcon}
-                  />
+                  {StepCardItems.recruiter.map((item, index) => (
+                    <StepCard
+                      key={index}
+                      number={item.number}
+                      title={item.title}
+                      description={item.description}
+                      icon={item.icon}
+                      isMiddle={index === 1}
+                    />
+                  ))}
                 </>
               ) : (
                 <>
-                  <StepCard
-                    number="1"
-                    title="Apply for Roles"
-                    description="Browse opportunities and submit your application with one click"
-                    icon={BriefcaseIcon}
-                  />
-                  <StepCard
-                    number="2"
-                    title="Complete Interview"
-                    description="Take the AI interview at your convenience—anytime, anywhere"
-                    icon={PlayCircleIcon}
-                    isMiddle
-                  />
-                  <StepCard
-                    number="3"
-                    title="Receive Feedback"
-                    description="Get fair evaluation and timely updates on your application"
-                    icon={AcademicCapIcon}
-                  />
+                  {StepCardItems.candidate.map((item, index) => (
+                    <StepCard
+                      key={index}
+                      number={item.number}
+                      title={item.title}
+                      description={item.description}
+                      icon={item.icon}
+                      isMiddle={index === 1}
+                    />
+                  ))}
                 </>
               )}
             </div>
@@ -361,57 +575,27 @@ export default function LandingClient() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {activeRole === "recruiter" ? (
               <>
-                <StatCard
-                  value="60%"
-                  label="Faster Time-to-Hire"
-                  description="Companies reduce hiring timelines significantly"
-                  color="blue"
-                />
-                <StatCard
-                  value="40%"
-                  label="Cost Reduction"
-                  description="Lower screening costs with automated processes"
-                  color="blue"
-                />
-                <StatCard
-                  value="90%"
-                  label="Candidate Satisfaction"
-                  description="Higher satisfaction with transparent process"
-                  color="blue"
-                />
-                <StatCard
-                  value="10x"
-                  label="More Candidates Screened"
-                  description="Screen more applicants without extra hours"
-                  color="blue"
-                />
+                {StatCardItems.recruiter.map((item, index) => (
+                  <StatCard
+                    key={index}
+                    value={item.value}
+                    label={item.label}
+                    description={item.description}
+                    color={item.color}
+                  />
+                ))}
               </>
             ) : (
               <>
-                <StatCard
-                  value="0"
-                  label="Scheduling Conflicts"
-                  description="Interview anytime that works for you"
-                  color="green"
-                />
-                <StatCard
-                  value="100%"
-                  label="Equal Opportunity"
-                  description="Structured evaluation for all candidates"
-                  color="green"
-                />
-                <StatCard
-                  value="85%"
-                  label="Less Interview Stress"
-                  description="Reduced pressure in structured format"
-                  color="green"
-                />
-                <StatCard
-                  value="24/7"
-                  label="Availability"
-                  description="Complete interviews on your schedule"
-                  color="green"
-                />
+                {StatCardItems.candidate.map((item, index) => (
+                  <StatCard
+                    key={index}
+                    value={item.value}
+                    label={item.label}
+                    description={item.description}
+                    color={item.color}
+                  />
+                ))}
               </>
             )}
           </div>
@@ -431,17 +615,48 @@ export default function LandingClient() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <SecurityCard icon={ShieldCheckIcon} title="GDPR Compliant" />
-            <SecurityCard icon={LockOpenIcon} title="Encrypted Data" />
-            <SecurityCard
-              icon={EyeSlashIcon}
-              title="No Candidate Data Selling"
-            />
-            <SecurityCard
-              icon={ServerIcon}
-              title="Secure Cloud Infrastructure"
-            />
+            {
+              SecurityCardItems.map((item, index) => (
+                <SecurityCard
+                  key={index}
+                  icon={item.icon}
+                  title={item.title}
+                />
+              ))
+            }
           </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section className="py-24 bg-gray-50 text-gray-900" id="pricing">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            Simple, Transparent Pricing
+          </h2>
+          <p className="text-lg text-gray-600 mb-14 max-w-2xl mx-auto">
+            Pay only when you interview a candidate. No subscriptions. No
+            contracts.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {
+              PricingCardItems.map((item, index) => (
+                <PricingCard
+                  key={index}
+                  title={item.title}
+                  price={item.price}
+                  features={item.features}
+                  highlighted={item.title === "Pro"}
+                  isCustom={item.title === "Custom"}
+                />
+              ))
+            }
+          </div>
+
+          <p className="mt-8 text-sm text-gray-500">
+            1 interview = 1 credit • No monthly fees • Use anytime
+          </p>
         </div>
       </section>
 
@@ -452,18 +667,11 @@ export default function LandingClient() {
           </h2>
 
           <div className="space-y-4">
-            <FAQItem
-              q="Is InterviewAI replacing human interviews?"
-              a="No. It enhances early screening so humans focus on the best candidates."
-            />
-            <FAQItem
-              q="Can candidates retake interviews?"
-              a="No retakes to ensure fairness and integrity."
-            />
-            <FAQItem
-              q="Is my interview data private?"
-              a="Yes. All data is encrypted and never shared with third parties."
-            />
+            {
+              FaqItems.map((item, index) => (
+                <FAQItem key={index} q={item.q} a={item.a} />
+              ))  
+            }
           </div>
         </div>
       </section>
@@ -512,7 +720,7 @@ export default function LandingClient() {
                       : "text-green-600"
                   } font-semibold rounded-sm hover:bg-gray-100 transition-all transform hover:-translate-y-0.5 shadow-lg`}
                 >
-                  Start Free Trial
+                  Start Hiring
                 </button>
 
                 <button
@@ -526,8 +734,7 @@ export default function LandingClient() {
               </div>
 
               <p className="mt-8 text-sm opacity-80">
-                No credit card required • Full platform access • 14-day free
-                trial
+                Simple pricing • Pay per interview • No subscriptions
               </p>
             </div>
           </div>
@@ -570,7 +777,7 @@ export default function LandingClient() {
               <button
                 onClick={() =>
                   handleRoleSwitch(
-                    activeRole === "recruiter" ? "candidate" : "recruiter"
+                    activeRole === "recruiter" ? "candidate" : "recruiter",
                   )
                 }
                 className="hover:text-white transition-colors"
@@ -581,8 +788,8 @@ export default function LandingClient() {
           </div>
 
           <div className="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
-            © {new Date().getFullYear()} InterviewAI. All rights reserved.
-            Making hiring efficient, fair, and human for everyone.
+            © {new Date().getFullYear()} InterviewAI. All rights reserved. AI
+            interviews. Simple pricing. Better hiring decisions.
           </div>
         </div>
       </footer>
@@ -654,32 +861,6 @@ function StatCard({ value, label, description, color }) {
   );
 }
 
-function TestimonialCard({ quote, author, role, color }) {
-  return (
-    <div className="bg-white p-8 rounded-sm border border-gray-200 shadow-sm">
-      <div className="flex items-center gap-2 mb-6">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <div key={star} className="h-5 w-5 text-yellow-400">
-            ★
-          </div>
-        ))}
-      </div>
-      <p className="text-gray-700 text-lg mb-8 italic">"{quote}"</p>
-      <div className="flex items-center gap-4">
-        <div
-          className={`h-12 w-12 rounded-full ${
-            color === "blue" ? "bg-blue-100" : "bg-green-100"
-          }`}
-        />
-        <div>
-          <div className="font-semibold text-gray-800">{author}</div>
-          <div className="text-sm text-gray-600">{role}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function UseCaseCard({ title, desc }) {
   return (
     <div className="bg-white p-6 rounded-sm border hover:shadow-lg transition">
@@ -698,20 +879,38 @@ function SecurityCard({ icon: Icon, title }) {
   );
 }
 
-function PricingCard({ title, price, features = [], highlighted }) {
+function PricingCard({ title, price, features = [], highlighted, isCustom }) {
   return (
     <div
-      className={`p-8 rounded-sm border ${
-        highlighted ? "border-blue-600 shadow-xl" : "bg-white"
+      className={`p-8 rounded-sm border bg-white text-left ${
+        highlighted
+          ? "border-blue-600 shadow-xl scale-[1.02]"
+          : "border-gray-200"
       }`}
     >
-      <h3 className="text-2xl font-bold mb-4">{title}</h3>
+      <h3 className="text-2xl font-bold mb-2">{title}</h3>
       <div className="text-4xl font-bold mb-6 text-blue-600">{price}</div>
-      <ul className="space-y-3 text-gray-600">
+
+      <ul className="space-y-3 text-gray-600 mb-8">
         {features.map((f, i) => (
           <li key={i}>✓ {f}</li>
         ))}
       </ul>
+
+      <button
+        onClick={() => {
+          if (isCustom) {
+            window.location.href = "/contact";
+          }
+        }}
+        className={`w-full py-3 font-semibold rounded-sm transition ${
+          highlighted
+            ? "bg-blue-600 text-white hover:bg-blue-700"
+            : "bg-gray-900 text-white hover:bg-gray-800"
+        }`}
+      >
+        {isCustom ? "Contact Sales" : "Buy Credits"}
+      </button>
     </div>
   );
 }
