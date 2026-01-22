@@ -8,6 +8,7 @@ import {
   CheckCircleIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  BuildingOffice2Icon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import dayjs from "dayjs";
@@ -32,7 +33,7 @@ export default function JobDetailsModal({
   viewOnly = false,
 }) {
   const [step, setStep] = useState(STEPS.DETAILS);
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState<Record<number, string>>({});
 
   if (!job) return null;
 
@@ -60,13 +61,13 @@ export default function JobDetailsModal({
 
   return (
     <Modal open={open} onClose={onClose} title="">
-      <div className=" max-h-[90vh] flex flex-col text-gray-700">
+      <div className="max-h-[90vh] flex flex-col text-gray-700">
         {/* PROGRESS */}
         {!viewOnly && hasScreening && (
-          <div className="px-4 pt-4">
+          <div className="px-6 pt-5">
             <div className="h-1 bg-gray-200 rounded-full overflow-hidden">
               <div
-                className={`h-full bg-blue-600 transition-all ${
+                className={`h-full bg-[#39b7fb] transition-all ${
                   step === STEPS.DETAILS ? "w-1/2" : "w-full"
                 }`}
               />
@@ -75,18 +76,18 @@ export default function JobDetailsModal({
         )}
 
         {/* HEADER */}
-        <div className="px-4 pt-6 pb-4 border-b border-gray-200 space-y-4">
+        <div className="px-6 pt-6 pb-5 border-b border-gray-100 space-y-4">
           {/* COMPANY */}
           <div className="flex items-center gap-3">
             {company?.logo_url ? (
               <img
                 src={company.logo_url}
                 alt={company.name}
-                className="h-10 w-10 rounded-md object-contain border border-gray-200 bg-white"
+                className="h-11 w-11 rounded-xl object-contain border border-gray-100 bg-white"
               />
             ) : (
-              <div className="h-10 w-10 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-gray-600">
-                {company?.name?.[0] || "C"}
+              <div className="h-11 w-11 rounded-xl bg-gray-100 flex items-center justify-center text-gray-500">
+                <BuildingOffice2Icon className="w-6 h-6" />
               </div>
             )}
 
@@ -122,30 +123,21 @@ export default function JobDetailsModal({
             </Meta>
           </div>
 
-          {/* PRIMARY CTA (TOP) */}
+          {/* TOP CTA */}
           {!viewOnly && !isApplied && step === STEPS.DETAILS && (
             <div className="flex justify-end">
               <Button
                 onClick={handlePrimaryAction}
                 rightIcon={<ArrowRightIcon className="h-4 w-4" />}
               >
-                Apply Now
+                Apply now
               </Button>
             </div>
-          )}
-
-          {viewOnly && !job?.screening_answers && (
-            <button
-              onClick={() => setStep(STEPS.SCREENING)}
-              className="text-sm text-blue-600 hover:underline"
-            >
-              View screening questions
-            </button>
           )}
         </div>
 
         {/* CONTENT */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {step === STEPS.DETAILS && <JobDetails job={job} />}
 
           {step === STEPS.SCREENING && (
@@ -160,9 +152,9 @@ export default function JobDetailsModal({
         </div>
 
         {/* FOOTER */}
-        <div className="px-4 py-4 border-t border-gray-200 bg-white flex justify-between items-center">
+        <div className="px-6 py-4 border-t border-gray-100 bg-white flex justify-between items-center">
           {isApplied && (
-            <div className="flex items-center gap-2 text-green-600">
+            <div className="flex items-center gap-2 text-green-600 text-sm">
               <CheckCircleIcon className="w-5 h-5" />
               Applied
             </div>
@@ -177,10 +169,10 @@ export default function JobDetailsModal({
               rightIcon={<ArrowRightIcon className="h-4 w-4" />}
             >
               {applying
-                ? "Applying..."
+                ? "Applying…"
                 : step === STEPS.SCREENING
-                ? "Submit Application"
-                : "Apply Now"}
+                ? "Submit application"
+                : "Apply now"}
             </Button>
           )}
         </div>
@@ -191,7 +183,7 @@ export default function JobDetailsModal({
 
 /* -------------------- SECTIONS -------------------- */
 
-const JobDetails = ({ job }) => (
+const JobDetails = ({ job }: any) => (
   <>
     <section className="grid sm:grid-cols-3 gap-3">
       {job.experience_min !== null && (
@@ -217,21 +209,19 @@ const JobDetails = ({ job }) => (
 
     <section>
       <h3 className="text-sm font-semibold mb-2">About this role</h3>
-      <p className="text-sm leading-relaxed whitespace-pre-line">
+      <p className="text-sm leading-relaxed whitespace-pre-line text-gray-700">
         {job.description}
       </p>
     </section>
 
     {!!job?.screening_answers && (
       <section>
-        <h3 className="text-sm font-semibold mb-2">
-          Screening answers
-        </h3>
+        <h3 className="text-sm font-semibold mb-2">Screening answers</h3>
 
-        {job.screening_answers.map((q, i) => (
+        {job.screening_answers.map((q: any, i: number) => (
           <div
             key={i}
-            className="p-3 bg-gray-50 rounded-sm border border-gray-200 mb-2"
+            className="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-3"
           >
             <p className="text-sm font-medium text-gray-800">
               {i + 1}. {q.question}
@@ -252,7 +242,7 @@ const Screening = ({
   setAnswers,
   onBack,
   viewOnly = false,
-}) => (
+}: any) => (
   <section className="space-y-4">
     <Button
       variant="outline"
@@ -262,12 +252,12 @@ const Screening = ({
       Back to job details
     </Button>
 
-    <h3 className="font-semibold">Screening Questions</h3>
+    <h3 className="font-semibold">Screening questions</h3>
 
-    {questions.map((q, i) => (
+    {questions.map((q: any, i: number) => (
       <div key={i} className="space-y-2">
         {viewOnly ? (
-          <div className="p-3 bg-gray-50 rounded-sm text-sm">
+          <div className="p-4 bg-gray-50 rounded-xl text-sm border border-gray-100">
             {i + 1}. {q.question}
           </div>
         ) : (
@@ -279,7 +269,7 @@ const Screening = ({
               onChange={(e) =>
                 setAnswers({ ...answers, [i]: e.target.value })
               }
-              className="w-full border border-gray-200 rounded-sm p-3 focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-[#39b7fb]"
             />
           </>
         )}
@@ -290,21 +280,21 @@ const Screening = ({
 
 /* -------------------- HELPERS -------------------- */
 
-const Meta = ({ icon, children }) => (
+const Meta = ({ icon, children }: any) => (
   <div className="flex items-center gap-2">
     {icon}
     {children}
   </div>
 );
 
-const Highlight = ({ label, children }) => (
-  <div className="py-3 px-4 bg-gray-50 border border-gray-200 rounded-sm">
+const Highlight = ({ label, children }: any) => (
+  <div className="py-3 px-4 bg-gray-50 border border-gray-100 rounded-xl">
     <p className="text-xs text-gray-500">{label}</p>
     <p className="font-semibold mt-1">{children}</p>
   </div>
 );
 
-const Skills = ({ job }) => {
+const Skills = ({ job }: any) => {
   if (!job.skills_required?.length && !job.skills_optional?.length) {
     return (
       <p className="text-sm text-gray-500">
@@ -316,25 +306,21 @@ const Skills = ({ job }) => {
   return (
     <section className="space-y-4">
       {job.skills_required?.length > 0 && (
-        <SkillGroup
-          title="Required Skills"
-          skills={job.skills_required}
-          primary
-        />
+        <SkillGroup title="Required skills" skills={job.skills_required} primary />
       )}
 
       {job.skills_optional?.length > 0 && (
-        <SkillGroup title="Nice to Have" skills={job.skills_optional} />
+        <SkillGroup title="Nice to have" skills={job.skills_optional} />
       )}
     </section>
   );
 };
 
-const SkillGroup = ({ title, skills, primary }) => (
+const SkillGroup = ({ title, skills, primary }: any) => (
   <div>
     <h3 className="text-sm font-semibold mb-2">{title}</h3>
     <div className="flex flex-wrap gap-2">
-      {skills.map((skill, i) => (
+      {skills.map((skill: string, i: number) => (
         <span
           key={i}
           className={`px-3 py-1 rounded-full text-sm border ${

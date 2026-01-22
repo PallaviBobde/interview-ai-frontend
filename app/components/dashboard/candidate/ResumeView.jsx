@@ -18,63 +18,61 @@ export const ResumeView = ({ candidateInformation }) => {
         onclone: (doc) => {
           const root = doc.getElementById("resume-pdf");
 
-          root.style.display = "block";
-          root.style.boxSizing = "border-box";
-
+          // Force safe base styles
           root.style.fontFamily = "Inter, Arial, sans-serif";
           root.style.color = "#111827";
           root.style.backgroundColor = "#ffffff";
           root.style.padding = "28px";
           root.style.lineHeight = "1.6";
 
+          // 🔴 IMPORTANT: sanitize lab() colors
           doc.querySelectorAll("*").forEach((el) => {
             const style = window.getComputedStyle(el);
 
-            if (style.color?.includes("lab")) el.style.color = "#111827";
-            if (style.backgroundColor?.includes("lab"))
-              el.style.backgroundColor = "#ffffff";
-            if (style.borderColor?.includes("lab"))
-              el.style.borderColor = "transparent";
+            // Fix unsupported LAB colors
+            if (style.color?.includes("lab")) {
+              el.style.color = "#111827";
+            }
 
+            if (style.backgroundColor?.includes("lab")) {
+              el.style.backgroundColor = "#ffffff";
+            }
+
+            if (style.borderColor?.includes("lab")) {
+              el.style.borderColor = "#E5E7EB";
+            }
+
+            // Remove effects html2canvas can't render
             el.style.boxShadow = "none";
             el.style.textShadow = "none";
 
+            // Headings
             if (el.tagName === "H2") {
-              el.style.color = "#2563EB";
-              el.style.fontSize = "12px";
+              el.style.color = "#39b7fb";
+              el.style.fontSize = "11px";
               el.style.fontWeight = "600";
               el.style.textTransform = "uppercase";
-              el.style.letterSpacing = "0.06em";
-              el.style.marginBottom = "10px";
+              el.style.letterSpacing = "0.08em";
+              el.style.marginBottom = "12px";
             }
 
-            if (
-              el.tagName === "SPAN" &&
-              el.parentElement &&
-              el.parentElement.className.includes("flex")
-            ) {
-              el.style.display = "inline-block";
-              el.style.padding = "6px 10px";
-              el.style.margin = "4px 6px 4px 0";
-              el.style.borderRadius = "9999px";
-              el.style.color = "#374151";
-              el.style.fontSize = "11px";
-              el.style.fontWeight = "500";
-              el.style.border = "1px solid #E5E7EB";
-              el.style.background = "#F9FAFB";
-              el.style.whiteSpace = "nowrap";
-              el.style.lineHeight = "1.2";
-            }
-
+            // Links
             if (el.tagName === "A") {
-              el.style.color = "#2563EB";
+              el.style.color = "#39b7fb";
               el.style.textDecoration = "underline";
               el.style.fontWeight = "500";
             }
 
+            // Text
             if (el.tagName === "P" || el.tagName === "LI") {
               el.style.fontSize = "12px";
               el.style.marginBottom = "6px";
+            }
+
+            // Images (logo fix)
+            if (el.tagName === "IMG") {
+              el.style.maxWidth = "120px";
+              el.style.height = "auto";
             }
           });
         },
@@ -88,67 +86,75 @@ export const ResumeView = ({ candidateInformation }) => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* ACTION BAR */}
       <div className="flex justify-end mb-6">
-        <Button onClick={downloadResumePDF} leftIcon={<ArrowDownIcon className="h-4 w-4"/>}>Download PDF</Button>
+        <Button
+          onClick={downloadResumePDF}
+          leftIcon={<ArrowDownIcon className="h-4 w-4" />}
+        >
+          Download PDF
+        </Button>
       </div>
 
       {/* RESUME */}
-      <div id="resume-pdf" className="bg-white p-10">
-        {/* TOP RIGHT WATERMARK */}
-        <div className="relative mb-4">
-          <span
-            className="absolute right-0 top-0"
-            style={{
-              fontSize: "10px",
-              fontWeight: 600,
-              color: "#9CA3AF",
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-            }}
-          >
-            AIPlatform • Resume
-          </span>
-        </div>
+      <div
+        id="resume-pdf"
+        className="bg-white p-10 rounded-xl text-gray-900"
+        style={{
+          color: "#111827",
+          backgroundColor: "#ffffff",
+        }}
+      >
+        {/* HEADER ROW */}
+        <div className="flex justify-between items-start mb-6">
+          {/* LEFT – Name */}
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+              {candidateInformation.first_name} {candidateInformation.last_name}
+            </h1>
 
-        {/* HEADER */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-            {candidateInformation.first_name} {candidateInformation.last_name}
-          </h1>
+            <p className="text-sm text-gray-700 mt-1">
+              {candidateInformation.current_role}
+              {candidateInformation.current_company &&
+                ` · ${candidateInformation.current_company}`}
+            </p>
 
-          <p className="text-sm text-gray-700 mt-1">
-            {candidateInformation.current_role}
-            {candidateInformation.current_company &&
-              ` · ${candidateInformation.current_company}`}
-          </p>
+            <p className="text-sm text-gray-500">
+              {candidateInformation.current_location}
+              {candidateInformation.experience_years &&
+                ` · ${candidateInformation.experience_years} years experience`}
+            </p>
 
-          <p className="text-sm text-gray-500">
-            {candidateInformation.current_location}
-            {candidateInformation.experience_years &&
-              ` · ${candidateInformation.experience_years} years experience`}
-          </p>
-
-          <div className="flex flex-wrap gap-4 text-sm mt-3">
-            {candidateInformation.linkedin_url && (
-              <ResumeLink
-                label="LinkedIn"
-                url={candidateInformation.linkedin_url}
-              />
-            )}
-            {candidateInformation.github_url && (
-              <ResumeLink
-                label="GitHub"
-                url={candidateInformation.github_url}
-              />
-            )}
-            {candidateInformation.portfolio_url && (
-              <ResumeLink
-                label="Portfolio"
-                url={candidateInformation.portfolio_url}
-              />
-            )}
+            <div className="flex flex-wrap gap-4 text-sm mt-3">
+              {candidateInformation.linkedin_url && (
+                <ResumeLink
+                  label="LinkedIn"
+                  url={candidateInformation.linkedin_url}
+                />
+              )}
+              {candidateInformation.github_url && (
+                <ResumeLink
+                  label="GitHub"
+                  url={candidateInformation.github_url}
+                />
+              )}
+              {candidateInformation.portfolio_url && (
+                <ResumeLink
+                  label="Portfolio"
+                  url={candidateInformation.portfolio_url}
+                />
+              )}
+            </div>
           </div>
+
+          {/* RIGHT – LOGO */}
+          <img
+            src="/talenhirelogo.png"
+            alt="Platform logo"
+            style={{
+              height: "20px",
+              opacity: 0.85,
+            }}
+          />
         </div>
 
         {/* SUMMARY */}
@@ -279,7 +285,16 @@ export const ResumeView = ({ candidateInformation }) => {
 
 const Section = ({ title, children }) => (
   <section className="mb-8">
-    <h2 className="text-xs font-semibold text-blue-600 uppercase tracking-widest mb-3">
+    <h2
+      style={{
+        color: "#39b7fb",
+        fontSize: "11px",
+        fontWeight: 600,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        marginBottom: "12px",
+      }}
+    >
       {title}
     </h2>
     {children}
@@ -291,7 +306,12 @@ const ResumeLink = ({ label, url }) => (
     href={url}
     target="_blank"
     rel="noreferrer"
-    className="text-blue-600 underline text-sm"
+    style={{
+      color: "#39b7fb",
+      fontSize: "13px",
+      fontWeight: 500,
+      textDecoration: "underline",
+    }}
   >
     {label}
   </a>

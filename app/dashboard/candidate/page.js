@@ -49,7 +49,7 @@ export default function CandidateDashboard() {
   useEffect(() => {
     if (!loading && !user) {
       router.replace(
-        "/auth/login?role=candidate&redirect=/dashboard/candidate"
+        "/auth/login?role=candidate&redirect=/dashboard/candidate",
       );
     }
   }, [user, loading, router]);
@@ -96,7 +96,7 @@ export default function CandidateDashboard() {
       id,
       status
     )
-  `
+  `,
         )
         .eq("candidate_id", user.id)
         .order("applied_at", { ascending: false });
@@ -135,7 +135,7 @@ export default function CandidateDashboard() {
     const recommended = jobs.filter((j) => !appliedJobs.has(j.id));
     const assigned = interviews.filter((i) => i.job_interview);
     const completed = assigned.filter(
-      (i) => i.interview_attempt?.[0]?.status === "completed"
+      (i) => i.interview_attempt?.[0]?.status === "completed",
     );
 
     return {
@@ -168,6 +168,7 @@ export default function CandidateDashboard() {
             Welcome back{profile?.first_name ? `, ${profile.first_name}` : ""}
           </p>
         </div>
+
         <div className="text-sm text-gray-500">
           {new Date().toLocaleDateString("en-US", {
             weekday: "long",
@@ -178,7 +179,7 @@ export default function CandidateDashboard() {
       </div>
 
       {/* METRICS */}
-      <div className="bg-white p-4 rounded-sm border border-gray-200">
+      <div className="bg-white p-5 rounded-xl border border-gray-100">
         <div className="mb-4">
           <h2 className="text-sm font-semibold text-gray-900">Your Progress</h2>
           <p className="text-xs text-gray-500">
@@ -222,15 +223,15 @@ export default function CandidateDashboard() {
         {/* LEFT */}
         <div className="lg:col-span-2 space-y-4">
           {interviews.length === 0 ? (
-            <div className="bg-white border border-dashed border-gray-200 rounded-sm py-12 text-center">
+            <div className="bg-white border border-dashed border-gray-200 rounded-xl py-12 text-center">
               <p className="text-sm text-gray-500">You’re all caught up!</p>
               <p className="mt-1 text-xs text-gray-400">
                 No pending interviews at the moment
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
-              <div className="px-4 py-4 border-b flex items-center justify-between bg-gray-50">
+           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
                 <div>
                   <h2 className="text-sm font-semibold text-gray-900">
                     Your Interviews
@@ -244,7 +245,7 @@ export default function CandidateDashboard() {
                   href="/dashboard/candidate/interviews"
                   variant="secondary"
                   size="sm"
-                  rightIcon={<ChevronRightIcon className="w-4 h-4"/>}
+                  rightIcon={<ChevronRightIcon className="w-4 h-4" />}
                 >
                   View all
                 </Button>
@@ -304,7 +305,7 @@ export default function CandidateDashboard() {
           )}
 
           {/* RECOMMENDED JOBS */}
-          <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+          <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
             <div className="px-4 py-4 border-b flex items-center justify-between bg-gray-50">
               <div>
                 <h2 className="text-sm font-semibold text-gray-900">
@@ -319,7 +320,7 @@ export default function CandidateDashboard() {
                 href="/dashboard/candidate/jobs"
                 variant="secondary"
                 size="sm"
-                rightIcon={<ChevronRightIcon className="w-4 h-4"/>}
+                rightIcon={<ChevronRightIcon className="w-4 h-4" />}
               >
                 View all
               </Button>
@@ -369,7 +370,7 @@ export default function CandidateDashboard() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
+          <div className="bg-white border border-gray-100 rounded-xl p-5">
             <div className="mb-4">
               <h2 className="text-sm font-semibold text-gray-900">
                 Quick Links
@@ -405,21 +406,16 @@ export default function CandidateDashboard() {
 }
 
 const MetricCard = ({ title, value, icon, subtitle }) => (
-  <div
-    className="
-      bg-white border border-gray-200 rounded-lg
-      p-5 flex items-center gap-4
-      hover:shadow-sm transition
-    "
-  >
+ <div className="
+  bg-white border border-gray-100 rounded-xl
+  p-5 flex items-center gap-4
+  hover:shadow-sm transition
+">
+
     {/* Icon */}
     <div className="shrink-0">
-      <div
-        className="
-          w-10 h-10 flex items-center justify-center
-          rounded-lg bg-gray-50 text-gray-600
-        "
-      >
+     <div className="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
+
         {icon}
       </div>
     </div>

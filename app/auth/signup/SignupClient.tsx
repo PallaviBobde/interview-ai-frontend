@@ -20,14 +20,30 @@ export default function SignupClient() {
   });
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
+
+  /* ---------------- EFFECTS ---------------- */
 
   useEffect(() => {
     document.title =
       role === "recruiter" ? "Recruiter Signup" : "Candidate Signup";
   }, [role]);
 
-  async function handleSignup(e) {
+  /* ---------------- HELPERS ---------------- */
+
+  const handleChange = (key: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const switchLandingRole = (newRole: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("role", newRole);
+    router.push(`?${params.toString()}`);
+  };
+
+  /* ---------------- AUTH ---------------- */
+
+  async function handleSignup(e: any) {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -53,7 +69,13 @@ export default function SignupClient() {
       return;
     }
 
-    const userId = authData.user.id;
+    const userId = authData.user?.id;
+
+    if (!userId) {
+      setError("Signup failed. Please try again.");
+      setLoading(false);
+      return;
+    }
 
     await supabase.from("users").insert({
       id: userId,
@@ -96,27 +118,22 @@ export default function SignupClient() {
     });
   }
 
-  const switchLandingRole = (newRole) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("role", newRole);
-    router.push(`?${params.toString()}`);
-  };
+  /* ---------------- UI ---------------- */
 
-  /* UI stays unchanged */
- return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="max-w-md mx-auto bg-white p-8 rounded-sm border">
-        {/* ROLE SWITCH */}
-        <div className="flex justify-center mb-6">
-          <div className="flex gap-1 border rounded-full p-1">
-            {['recruiter','candidate'].map((r) => (
+  return (
+    <main className="min-h-screen bg-white px-4 py-12">
+      <div className="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+        {/* Role Toggle */}
+        <div className="flex justify-center mb-8">
+          <div className="inline-flex bg-[#b9e5ff]/40 rounded-full p-1">
+            {["recruiter", "candidate"].map((r) => (
               <button
                 key={r}
                 onClick={() => switchLandingRole(r)}
-                className={`px-4 py-1.5 text-sm rounded-full transition ${
+                className={`px-5 py-2 text-sm rounded-full transition ${
                   role === r
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? "bg-white shadow text-[#39b7fb] font-medium"
+                    : "text-gray-600 hover:text-gray-800"
                 }`}
               >
                 For {r}
@@ -125,74 +142,80 @@ export default function SignupClient() {
           </div>
         </div>
 
-        <h1 className="text-2xl font-bold mb-2 text-gray-800">
-          {role === 'recruiter'
-            ? 'Create Recruiter Account'
-            : 'Create Candidate Account'}
+        {/* Heading */}
+        <h1 className="text-2xl font-bold mb-2 text-gray-900 text-center">
+          {role === "recruiter"
+            ? "Create Recruiter Account"
+            : "Create Candidate Account"}
         </h1>
-
-        <p className="text-sm text-gray-600 mb-6">
-          {role === 'recruiter'
-            ? 'Hire faster with AI interviews'
-            : 'Apply, practice, and improve interviews'}
+        <p className="text-sm text-gray-500 text-center mb-6">
+          {role === "recruiter"
+            ? "Hire faster with AI-powered interviews"
+            : "Apply, practice, and improve your interview skills"}
         </p>
 
+        {/* Error */}
         {error && (
-          <div className="mb-4 text-sm text-red-600 bg-red-50 p-3 rounded">
+          <div className="mb-4 text-sm text-red-600 bg-red-50 p-3 rounded-xl">
             {error}
           </div>
         )}
 
+        {/* Form */}
         <form onSubmit={handleSignup} className="space-y-4">
-          {/* EMAIL */}
+          {/* Email */}
           <div>
             <label className="text-sm font-medium text-gray-700">Email</label>
             <input
               type="email"
               required
-              className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
-              onChange={e => handleChange('email', e.target.value)}
+              onChange={(e) => handleChange("email", e.target.value)}
+              className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
             />
           </div>
 
-          {/* PASSWORD */}
+          {/* Password */}
           <div>
-            <label className="text-sm font-medium text-gray-700">Password</label>
+            <label className="text-sm font-medium text-gray-700">
+              Password
+            </label>
             <input
               type="password"
               required
-              className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
-              onChange={e => handleChange('password', e.target.value)}
+              onChange={(e) => handleChange("password", e.target.value)}
+              className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
             />
           </div>
 
-          {/* CANDIDATE */}
-          {role === 'candidate' && (
+          {/* Candidate */}
+          {role === "candidate" && (
             <div>
-              <label className="text-sm font-medium text-gray-700">Full Name</label>
+              <label className="text-sm font-medium text-gray-700">
+                Full Name
+              </label>
               <input
                 type="text"
                 required
-                className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
-                onChange={e =>
-                  handleChange('fullName', e.target.value)
-                }
+                onChange={(e) => handleChange("fullName", e.target.value)}
+                className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               />
             </div>
           )}
 
-          {/* RECRUITER */}
-          {role === 'recruiter' && (
+          {/* Recruiter */}
+          {role === "recruiter" && (
             <>
               <div>
-                <label className="text-sm font-medium text-gray-700">Company Name</label>
+                <label className="text-sm font-medium text-gray-700">
+                  Company Name
+                </label>
                 <input
                   type="text"
                   required
-                  className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
-                  onChange={e =>
-                    handleChange('companyName', e.target.value)
+                  onChange={(e) =>
+                    handleChange("companyName", e.target.value)
                   }
+                  className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               </div>
 
@@ -202,21 +225,21 @@ export default function SignupClient() {
                 </label>
                 <input
                   type="url"
-                  className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
-                  onChange={e =>
-                    handleChange('companyWebsite', e.target.value)
+                  onChange={(e) =>
+                    handleChange("companyWebsite", e.target.value)
                   }
+                  className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700">Industry</label>
+                <label className="text-sm font-medium text-gray-700">
+                  Industry
+                </label>
                 <input
                   type="text"
-                  className="w-full border border-gray-200 rounded-sm px-3 py-2 text-gray-700"
-                  onChange={e =>
-                    handleChange('industry', e.target.value)
-                  }
+                  onChange={(e) => handleChange("industry", e.target.value)}
+                  className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               </div>
             </>
@@ -224,27 +247,29 @@ export default function SignupClient() {
 
           <button
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-sm font-semibold hover:bg-blue-700 transition"
+            className="w-full bg-[#39b7fb] text-white py-3 rounded-xl font-semibold hover:bg-[#2aaae9] transition disabled:opacity-60"
           >
-            {loading ? 'Creating account...' : 'Create Account'}
+            {loading ? "Creating account…" : "Create Account"}
           </button>
         </form>
 
         <Divider />
 
+        {/* Google */}
         <button
           onClick={handleGoogleSignup}
-          className="w-full border py-3 rounded-sm flex items-center justify-center gap-2 text-gray-700"
+          className="w-full border border-gray-200 py-3 rounded-xl flex items-center justify-center gap-2 text-gray-700 hover:bg-gray-50 transition"
         >
           <GoogleIcon />
           Continue with Google
         </button>
 
+        {/* Login */}
         <p className="text-center text-sm mt-6 text-gray-600">
-          Already have an account?{' '}
+          Already have an account?{" "}
           <a
             href={`/auth/login?role=${role}`}
-            className="text-blue-600 font-medium"
+            className="text-[#39b7fb] font-medium hover:underline"
           >
             Login
           </a>
@@ -253,6 +278,8 @@ export default function SignupClient() {
     </main>
   );
 }
+
+/* ---------------- DIVIDER ---------------- */
 
 function Divider() {
   return (

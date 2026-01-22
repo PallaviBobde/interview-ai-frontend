@@ -1,6 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import {
+  CheckCircleIcon,
+  SparklesIcon,
+} from "@heroicons/react/24/outline";
 
 const PRICING_PLANS = [
   {
@@ -69,35 +73,38 @@ export default function PricingClient() {
       return;
     }
 
-    router.push("/recruiter/dashboard");
+    router.push("/dashboard/recruiter");
   };
 
   return (
     <div className="min-h-screen bg-gray-50 py-24 px-4 text-gray-700">
-      <div className="max-w-6xl mx-auto text-center mb-16">
-        <h1 className="text-5xl font-bold mb-4">Simple, Transparent Pricing</h1>
+      {/* Heading */}
+      <div className="max-w-6xl mx-auto text-center mb-20">
+        <h1 className="text-5xl font-bold mb-6 text-gray-900">
+          Simple, Transparent Pricing
+        </h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          Pay only when you interview a candidate. No subscriptions. No
+          Pay only when you interview a candidate. No subscriptions. No long-term
           contracts.
         </p>
       </div>
 
+      {/* Pricing Cards */}
       <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
         {PRICING_PLANS.map((plan, i) => (
-          <PricingCard
-            key={i}
-            {...plan}
-            onBuy={handleBuyCredits}
-          />
+          <PricingCard key={i} {...plan} onBuy={handleBuyCredits} />
         ))}
       </div>
 
-      <p className="mt-10 text-center text-sm text-gray-500">
+      {/* Footer Note */}
+      <p className="mt-12 text-center text-sm text-gray-500">
         1 interview = 1 credit • Credits never expire
       </p>
     </div>
   );
 }
+
+/* ---------------- CARD ---------------- */
 
 function PricingCard({
   title,
@@ -110,26 +117,44 @@ function PricingCard({
 }: any) {
   return (
     <div
-      className={`p-8 rounded-sm border bg-white text-left ${
+      className={`relative p-8 rounded-2xl bg-white text-left transition-all ${
         highlighted
-          ? "border-blue-600 shadow-xl scale-[1.03]"
-          : "border-gray-200"
+          ? "border-2 border-[#39b7fb] shadow-xl scale-[1.03]"
+          : "border border-gray-200 shadow-sm hover:shadow-lg"
       }`}
     >
-      <h3 className="text-2xl font-bold mb-2">{title}</h3>
-      <div className="text-4xl font-bold mb-6 text-blue-600">{price}</div>
+      {/* Highlight Badge */}
+      {highlighted && (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#39b7fb] text-white px-4 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+          <SparklesIcon className="w-4 h-4" />
+          Most Popular
+        </div>
+      )}
 
+      {/* Title */}
+      <h3 className="text-2xl font-bold mb-2 text-gray-900">{title}</h3>
+
+      {/* Price */}
+      <div className="text-4xl font-bold mb-6 text-[#39b7fb]">
+        {price}
+      </div>
+
+      {/* Features */}
       <ul className="space-y-3 text-gray-600 mb-8">
         {features.map((f: string, i: number) => (
-          <li key={i}>✓ {f}</li>
+          <li key={i} className="flex items-start gap-2">
+            <CheckCircleIcon className="w-5 h-5 text-[#39b7fb] mt-0.5" />
+            <span>{f}</span>
+          </li>
         ))}
       </ul>
 
+      {/* CTA */}
       <button
         onClick={() => onBuy(credits)}
-        className={`w-full py-3 font-semibold rounded-sm transition ${
+        className={`w-full py-3 font-semibold rounded-xl transition ${
           highlighted
-            ? "bg-blue-600 text-white hover:bg-blue-700"
+            ? "bg-[#39b7fb] text-white hover:bg-[#2aaae9]"
             : "bg-gray-900 text-white hover:bg-gray-800"
         }`}
       >

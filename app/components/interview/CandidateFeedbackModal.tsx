@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Modal from "../common/Modal";
 import { supabase } from "../../../lib/supabaseClient";
 import { useAuth } from "../../../providers/AuthProvider";
+import Loader from "../common/Loader";
 
 export default function InterviewFeedbackModal({ open, onClose, interview }) {
   const { user } = useAuth();
@@ -11,10 +12,11 @@ export default function InterviewFeedbackModal({ open, onClose, interview }) {
   const [evaluation, setEvaluation] = useState<any>(null);
 
   useEffect(() => {
-    if (!open || !interview || !user) return;
+    if (!open || !interview?.jobInterviewId || !user) return;
 
     const loadFeedback = async () => {
       setLoading(true);
+      setEvaluation(null);
 
       const { data: attempt } = await supabase
         .from("interview_attempt")
@@ -34,7 +36,7 @@ export default function InterviewFeedbackModal({ open, onClose, interview }) {
         .eq("interview_attempt_id", attempt.id)
         .single();
 
-      setEvaluation(data);
+      setEvaluation(data || null);
       setLoading(false);
     };
 
@@ -44,56 +46,52 @@ export default function InterviewFeedbackModal({ open, onClose, interview }) {
   if (!open || !interview || !user) return null;
 
   return (
-    <Modal open={open} onClose={onClose} title="Your Interview Feedback">
-      {/* Context */}
+    <Modal open={open} onClose={onClose} title="Interview Feedback">
+      {/* CONTEXT */}
       <div className="mb-6">
         <h2 className="text-lg font-semibold text-gray-900">
           {interview.jobTitle}
         </h2>
 
-        <div className="mt-3 flex flex-wrap gap-2 text-sm text-gray-600">
+        <div className="mt-3 flex flex-wrap gap-2">
           {interview.difficulty && (
             <Badge label={`Difficulty: ${interview.difficulty}`} />
           )}
-          {interview.type && <Badge label={`${interview.type} interview`} />}
+          {interview.type && <Badge label={interview.type} />}
           {interview.duration && (
             <Badge label={`${interview.duration} minutes`} />
           )}
         </div>
       </div>
 
-      {/* STATES */}
+      {/* BODY */}
       {loading ? (
-        <EmptyState text="We’re preparing your personalized feedback…" />
+        <div className="py-16">
+          <Loader role="candidate" text="Preparing your feedback…" />
+        </div>
       ) : !evaluation ? (
         <EmptyState text="Your feedback is being generated. Please check back shortly." />
       ) : (
         <div className="space-y-4">
-          {/* PERFORMANCE SUMMARY */}
           <PerformanceSummary score={evaluation.score} />
 
-          {/* WHAT WENT WELL */}
           <FeedbackCard
             title="What you did well"
-            description="These are the areas where you performed confidently."
-            tone="positive"
+            description="Areas where you showed confidence and clarity."
             text={evaluation.strengths}
           />
 
-          {/* IMPROVEMENT */}
           <FeedbackCard
             title="What you can improve"
-            description="Focus on these to perform even better next time."
-            tone="neutral"
+            description="Focus on these to strengthen your performance."
             text={evaluation.weaknesses}
           />
 
-          {/* OVERALL TAKEAWAY */}
           <FeedbackCard
             title="Overall takeaway"
-            description="A short summary of your interview."
-            tone="summary"
+            description="Summary of your interview."
             text={evaluation.final_summary}
+            subtle
           />
         </div>
       )}
@@ -101,18 +99,16 @@ export default function InterviewFeedbackModal({ open, onClose, interview }) {
   );
 }
 
-/* ---------- UI HELPERS ---------- */
+/* ---------------- UI HELPERS ---------------- */
 
 const Badge = ({ label }) => (
-  <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
+  <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#b9e5ff] text-[#1e9fe6]">
     {label}
   </span>
 );
 
 const EmptyState = ({ text }) => (
-  <div className="py-12 text-center text-gray-500 text-sm">
-    {text}
-  </div>
+  <div className="py-12 text-center text-sm text-gray-500">{text}</div>
 );
 
 const PerformanceSummary = ({ score }: { score: number }) => {
@@ -122,46 +118,50 @@ const PerformanceSummary = ({ score }: { score: number }) => {
           title: "Strong performance",
           message:
             "You handled the interview confidently and demonstrated strong skills for this role.",
-          color: "bg-green-50 border-green-200 text-green-700",
+          badge: "bg-green-100 text-green-700",
         }
       : score >= 5
-      ? {
-          title: "Good progress",
-          message:
-            "You showed solid understanding. With a few improvements, you can level up further.",
-          color: "bg-yellow-50 border-yellow-200 text-yellow-700",
-        }
-      : {
-          title: "Growing stage",
-          message:
-            "This interview highlighted learning opportunities - which is completely normal.",
-          color: "bg-gray-50 border-gray-200 text-gray-700",
-        };
+        ? {
+            title: "Good progress",
+            message:
+              "You showed solid understanding. With a few improvements, you can level up further.",
+            badge: "bg-[#b9e5ff] text-[#1e9fe6]",
+          }
+        : {
+            title: "Learning stage",
+            message:
+              "This interview highlighted learning opportunities, which is completely normal.",
+            badge: "bg-gray-100 text-gray-700",
+          };
 
   return (
-    <div
-      className={`rounded-sm border p-5 ${band.color}`}
-    >
-      <h3 className="font-semibold mb-1">{band.title}</h3>
-      <p className="text-sm">{band.message}</p>
+    <div className="rounded-xl border border-gray-100 p-5 bg-white space-y-3">
+      {/* Band */}
+      <div className="flex items-center gap-3">
+        <span
+          className={`px-3 py-1 rounded-full text-xs font-medium ${band.badge}`}
+        >
+          {band.title}
+        </span>
+      </div>
+
+      {/* Message */}
+      <p className="text-sm text-gray-700">{band.message}</p>
     </div>
   );
 };
 
-const FeedbackCard = ({ title, description, text, tone }) => {
-  const toneStyles = {
-    positive: "bg-green-50 border-green-200",
-    neutral: "bg-yellow-50 border-yellow-200",
-    summary: "bg-gray-50 border-gray-200",
-  };
+const FeedbackCard = ({ title, description, text, subtle = false }) => (
+  <div
+    className={`rounded-xl border border-gray-100 p-5 ${
+      subtle ? "bg-gray-50" : "bg-white"
+    }`}
+  >
+    <h3 className="font-semibold text-gray-900">{title}</h3>
+    <p className="text-xs text-gray-500 mt-1 mb-3">{description}</p>
 
-  return (
-    <div className={`border rounded-sm p-5 ${toneStyles[tone]}`}>
-      <h3 className="font-semibold text-gray-900">{title}</h3>
-      <p className="text-xs text-gray-600 mt-1 mb-3">{description}</p>
-      <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-        {text || "—"}
-      </p>
-    </div>
-  );
-};
+    <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
+      {text || "—"}
+    </p>
+  </div>
+);

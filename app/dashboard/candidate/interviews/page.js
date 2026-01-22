@@ -23,12 +23,12 @@ const STATUS = {
   },
   started: {
     label: "Started",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-[#b9e5ff] text-[#1e9fe6]",
     icon: SparklesIcon,
   },
   in_progress: {
     label: "In progress",
-    color: "bg-yellow-100 text-yellow-700",
+    color: "bg-[#b9e5ff] text-[#1e9fe6]",
     icon: SparklesIcon,
   },
   completed: {
@@ -38,11 +38,10 @@ const STATUS = {
   },
 };
 
-
 export default function CandidateInterviewsPage() {
   const { user } = useAuth();
 
-  const [rows, setRows] = useState([]); 
+  const [rows, setRows] = useState([]);
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -77,7 +76,7 @@ export default function CandidateInterviewsPage() {
   status,
   job_interview_id
 )
-        `
+        `,
         )
         .eq("candidate_id", user.id)
         .order("applied_at", { ascending: false });
@@ -111,12 +110,14 @@ export default function CandidateInterviewsPage() {
           </p>
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-sm p-1">
+        <div className="inline-flex bg-gray-100 rounded-xl p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
-            <Squares2X2Icon className="w-4 h-4" /> Grid
+            <Squares2X2Icon className="w-4 h-4" />
+            Grid
           </Toggle>
           <Toggle active={view === "list"} onClick={() => setView("list")}>
-            <Bars3BottomLeftIcon className="w-4 h-4" /> List
+            <Bars3BottomLeftIcon className="w-4 h-4" />
+            List
           </Toggle>
         </div>
       </div>
@@ -137,13 +138,11 @@ export default function CandidateInterviewsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-sm divide-y divide-gray-200">
           <InterviewTable
             rows={rows}
             setSelectedInterview={setSelectedInterview}
             setFeedbackOpen={setFeedbackOpen}
           />
-        </div>
       )}
 
       <InterviewFeedbackModal
@@ -158,8 +157,10 @@ export default function CandidateInterviewsPage() {
 const Toggle = ({ active, children, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-4 py-2 rounded-sm text-sm flex items-center gap-2 ${
-      active ? "bg-gray-100" : ""
+    className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition ${
+      active
+        ? "bg-white shadow-sm text-gray-900"
+        : "text-gray-500 hover:text-gray-700"
     }`}
   >
     {children}
@@ -205,14 +206,15 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between">
+    <div className="bg-white border border-gray-100 rounded-xl p-6 flex flex-col justify-between hover:shadow-sm transition">
       <div>
-        <h3 className=" font-semibold text-gray-900">{row.job_posting.title}</h3>
+        <h3 className=" font-semibold text-gray-900 capitalize">
+          {row.job_posting.title}
+        </h3>
         <span
-          className={`inline-flex items-center gap-1 mt-3 px-3 py-1 text-xs rounded-full ${status?.color}`}
+          className={`inline-flex items-center gap-1 mt-3 px-3 py-1 text-xs font-medium rounded-full ${status.color}`}
         >
-          {/* <Icon className="w-4 h-4" /> */}
-          {status?.label}
+          {status.label}
         </span>
 
         <div className="mt-4 text-sm text-gray-500 space-y-1">
@@ -226,7 +228,8 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
       </div>
       {/* Pre-interview instructions */}
       {statusKey !== "completed" && (
-        <div className="mt-4 text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-md p-3">
+        <div className="mt-4 text-xs text-gray-600 bg-[#b9e5ff]/30 border border-[#b9e5ff] rounded-lg p-3">
+
           <p className="font-medium text-gray-700 mb-1">Before you start:</p>
           <ul className="list-disc pl-4 space-y-0.5">
             <li>Ensure a quiet environment</li>
@@ -236,7 +239,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
         </div>
       )}
 
-      <div className="mt-6 border-t border-gray-200 pt-4 flex justify-end">
+      <div className="mt-6 border-t border-gray-100 pt-4 flex justify-end">
         {action}
       </div>
     </div>
@@ -245,10 +248,10 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
 
 const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
   return (
-    <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+    <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr className="text-left text-gray-600">
+        <thead className="bg-gray-50 border-b border-gray-100">
+          <tr className="hover:bg-gray-50 transition font-semibold">
             <th className="px-5 py-3 font-medium border-r border-gray-200">
               Job
             </th>
