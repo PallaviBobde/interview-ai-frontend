@@ -285,7 +285,7 @@ export default function OpenJobsPage() {
         </label>
       </div>
 
-      {loading && <Loader fullScreen role="candidate" text="Loading jobs..." />}
+      {loading && <Loader fullScreen text="Loading jobs..." />}
 
       {!loading && visibleJobs.length === 0 && (
         <div className="bg-white border border-dashed border-gray-200 rounded-lg py-16 text-center">

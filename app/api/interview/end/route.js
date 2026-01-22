@@ -15,9 +15,9 @@
  */
 
 import { NextResponse } from "next/server";
-import supabase from "@/lib/supabase";
-import openai from "@/lib/openai";
-import { safeJsonParse } from "@/lib/interview-helpers";
+import { supabase } from "../../../../lib/supabaseClient";
+import openai from "../../../../lib/openai";
+import { safeJsonParse } from "../../../../lib/interview-helpers";
 
 export async function POST(request) {
     try {

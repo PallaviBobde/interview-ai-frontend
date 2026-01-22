@@ -104,7 +104,7 @@ export default function CandidateApplicationsPage() {
 
   if (loading || fetching) {
     return (
-      <Loader fullScreen role="candidate" text="Loading your applications..." />
+      <Loader fullScreen text="Loading your applications..." />
     );
   }
 
@@ -274,6 +274,7 @@ export default function CandidateApplicationsPage() {
         job={selectedJob}
         onClose={() => setSelectedJob(null)}
         viewOnly
+        onApply={()=>{}}
       />
     </div>
   );

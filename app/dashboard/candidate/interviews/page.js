@@ -96,7 +96,7 @@ export default function CandidateInterviewsPage() {
   }, [user]);
 
   if (loading) {
-    return <Loader fullScreen role="candidate" text="Loading interviews..." />;
+    return <Loader fullScreen text="Loading interviews..." />;
   }
 
   return (

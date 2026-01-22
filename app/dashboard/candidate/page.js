@@ -152,7 +152,7 @@ export default function CandidateDashboard() {
 
   if (loading || fetching) {
     return (
-      <Loader fullScreen role="candidate" text="Loading your dashboard..." />
+      <Loader fullScreen text="Loading your dashboard..." />
     );
   }
 

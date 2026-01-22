@@ -290,7 +290,7 @@ export default function CandidateProfilePage() {
   };
 
   if (loading || fetching) {
-    return <Loader fullScreen role="candidate" text="Loading profile..." />;
+    return <Loader fullScreen text="Loading profile..." />;
   }
 
   return (

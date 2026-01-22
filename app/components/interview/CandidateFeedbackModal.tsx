@@ -67,7 +67,7 @@ export default function InterviewFeedbackModal({ open, onClose, interview }) {
       {/* BODY */}
       {loading ? (
         <div className="py-16">
-          <Loader role="candidate" text="Preparing your feedback…" />
+          <Loader text="Preparing your feedback…" />
         </div>
       ) : !evaluation ? (
         <EmptyState text="Your feedback is being generated. Please check back shortly." />

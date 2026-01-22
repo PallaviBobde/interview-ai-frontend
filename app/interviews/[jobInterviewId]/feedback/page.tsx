@@ -55,7 +55,6 @@ export default function FeedbackPage() {
     return (
       <Loader
         fullScreen
-        role="candidate"
         text="Preparing your interview feedback…"
       />
     );
