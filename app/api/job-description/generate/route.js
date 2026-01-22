@@ -18,6 +18,7 @@
 
 import { NextResponse } from "next/server";
 import openai from "../../../../lib/openai";
+import { validateOpenAIResponse } from "@/lib/interview-helpers";
 
 export async function POST(request) {
     try {
@@ -36,13 +37,13 @@ export async function POST(request) {
             );
         }
 
-        const completion = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-                {
-                    role: "system",
-                    content: `
-You are a professional HR content writer.
+        // NEW OpenAI API with timeout & retry
+        let description;
+        let retryCount = 0;
+        const maxRetries = 1;
+        let model = "gpt-4.1-mini";
+
+        const systemPrompt = `You are a professional HR content writer.
 
 STRICT OUTPUT RULES:
 - Output must be plain text
@@ -51,13 +52,9 @@ STRICT OUTPUT RULES:
 - Bullet points are allowed ONLY using "-" or "*"
 - Do NOT number lists
 - Do NOT use special characters for emphasis
-- Keep language professional and clear
-`,
-                },
-                {
-                    role: "user",
-                    content: `
-Write a job description using the structure below.
+- Keep language professional and clear`;
+
+        const userPrompt = `Write a job description using the structure below.
 Required Skills: ${requiredSkills.join(", ") || "Not specified"}
 Optional Skills: ${optionalSkills.join(", ") || "Not specified"}
 Experience Range: ${experience_min || 0} to ${experience_max || "any"} years
@@ -72,13 +69,31 @@ Rules:
 - Section titles must NOT be bold
 - Use "-" or "*" for bullet points
 - No numbered lists
-- Plain text only
-`,
-                },
-            ],
-        });
+- Plain text only`;
 
-        const description = completion.choices[0].message.content;
+        while (retryCount <= maxRetries) {
+            try {
+                const completion = await openai.responses.create({
+                    model,
+                    input: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userPrompt }
+                    ],
+                }, {
+                    signal: AbortSignal.timeout(15000), // 15 second timeout
+                });
+
+                description = completion.output_text;
+                validateOpenAIResponse({ output_text: description });
+                break; // Success
+            } catch (err) {
+                retryCount++;
+                if (retryCount > maxRetries) {
+                    throw new Error(`Job description generation failed: ${err.message}`);
+                }
+                model = "gpt-4.1-nano"; // Fallback
+            }
+        }
 
         return NextResponse.json({ description });
     } catch (err) {

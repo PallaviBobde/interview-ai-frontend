@@ -111,7 +111,7 @@ export default function RecruiterJobCard({
         {/* SIGNALS */}
         <div className="flex flex-wrap gap-2 mt-4 text-xs text-gray-600">
           {job.ai_interview_enabled && (
-            <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-purple-50 text-purple-700">
+            <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-[#39b7fb]/10 text-[#39b7fb]">
               <SparklesIcon className="w-4 h-4" />
               AI Interview
             </span>

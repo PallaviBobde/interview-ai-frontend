@@ -521,8 +521,8 @@ export default function MockInterviewPage() {
                 <p className="text-sm text-green-600 font-medium mb-2">Average Score</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.averageScore}%</p>
               </div>
-              <div className="bg-purple-50 rounded-sm p-6">
-                <p className="text-sm text-purple-600 font-medium mb-2">Improvement</p>
+              <div className="bg-[#39b7fb]/10 rounded-sm p-6">
+                <p className="text-sm text-[#39b7fb] font-medium mb-2">Improvement</p>
                 <p className="text-3xl font-bold text-gray-900">{userStats.improvement}</p>
               </div>
               <div className="bg-orange-50 rounded-sm p-6">

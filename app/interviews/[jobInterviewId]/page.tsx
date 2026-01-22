@@ -267,9 +267,16 @@ export default function InterviewAttemptPage() {
     setMessages((m) => [...m, { role: "candidate", content: answer }]);
     setStatus("AI_SPEAKING");
 
+    // Get auth token
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+
     const res = await fetch("/api/interview/message", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
       body: JSON.stringify({
         candidate_id: user?.id,
         job_interview_id: Number(jobInterviewId),
@@ -286,7 +293,10 @@ export default function InterviewAttemptPage() {
 
       await fetch("/api/interview/end", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
         body: JSON.stringify({
           candidate_id: user?.id,
           job_interview_id: Number(jobInterviewId),
@@ -343,11 +353,18 @@ export default function InterviewAttemptPage() {
 
     setStatus("AI_THINKING");
 
+    // Get auth token
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+
     const res = await fetch(
       "/api/interview/start-or-resume",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
         body: JSON.stringify({
           job_interview_id: Number(jobInterviewId),
           candidate_id: user?.id,
@@ -396,9 +413,16 @@ export default function InterviewAttemptPage() {
 
     setStatus("FINALIZING");
 
+    // Get auth token
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+
     await fetch("/api/interview/end", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
       body: JSON.stringify({
         candidate_id: user?.id,
         job_interview_id: Number(jobInterviewId),

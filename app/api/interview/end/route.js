@@ -7,25 +7,60 @@
  * - candidate_id: ID of the candidate
  * - job_interview_id: ID of the job interview
  * 
+ * Headers:
+ * - Authorization: Bearer <supabase_jwt_token>
+ * 
  * Returns:
  * - 200: { success: true, evaluation: <evaluation_object> }
  * - 400: { error: "Interview already completed" } or { error: "Transcript is empty..." }
+ * - 401: { error: "Unauthorized" }
+ * - 403: { error: "Forbidden" }
  * - 404: { error: "Interview attempt not found" }
  * - 500: { error: <error_message> }
  */
 
 import { NextResponse } from "next/server";
-import { supabase } from "../../../../lib/supabaseClient";
+import { createSupabaseClientWithAuth }  from "../../../../lib/supabase";
 import openai from "../../../../lib/openai";
-import { safeJsonParse } from "../../../../lib/interview-helpers";
+import {
+    safeJsonParse,
+    getAuthenticatedUser,
+    validateRequestInput,
+    validateOpenAIResponse,
+    validateEvaluationSchema
+} from "../../../../lib/interview-helpers";
 
 export async function POST(request) {
     try {
+        // ENFORCE REAL AUTHENTICATION
+        const user = await getAuthenticatedUser(request);
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
         const { candidate_id, job_interview_id } = await request.json();
+
+        // Input validation
+        const validationError = validateRequestInput(
+            { candidate_id, job_interview_id },
+            ["candidate_id", "job_interview_id"]
+        );
+        if (validationError) {
+            return NextResponse.json({ error: validationError }, { status: 400 });
+        }
+
+        // VERIFY OWNERSHIP
+        if (user.id !== candidate_id) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
+        // CREATE REQUEST-SCOPED CLIENT WITH JWT (for RLS)
+        const token = request.headers.get("authorization")?.replace("Bearer ", "");
+        const supabase = createSupabaseClientWithAuth(token);
 
         const { data: attempt, error } = await supabase
             .from("interview_attempt")
-            .select("id, status")
+            .select("id, status, candidate_id")
             .eq("candidate_id", candidate_id)
             .eq("job_interview_id", job_interview_id)
             .single();
@@ -37,11 +72,31 @@ export async function POST(request) {
             );
         }
 
+        // Verify ownership (defense in depth)
+        if (attempt.candidate_id !== candidate_id) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         if (attempt.status === "completed") {
             return NextResponse.json(
                 { error: "Interview already completed" },
                 { status: 400 }
             );
+        }
+
+        // EVALUATION IDEMPOTENCY: Check if evaluation already exists
+        const { data: existingEval } = await supabase
+            .from("interview_evaluation")
+            .select("*")
+            .eq("interview_attempt_id", attempt.id)
+            .maybeSingle();
+
+        if (existingEval) {
+            // Evaluation already exists, return it without calling OpenAI again
+            return NextResponse.json({
+                success: true,
+                evaluation: existingEval
+            });
         }
 
         const { data: transcript } = await supabase
@@ -60,19 +115,17 @@ export async function POST(request) {
             );
         }
 
-        const completion = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-                {
-                    role: "system",
-                    content: `
-You are an interview evaluator.
-You MUST return ONLY valid JSON.
-NO explanations.
-NO markdown.
-NO text outside JSON.
+        // OpenAI API with proper input format
+        let evaluationText;
+        let retryCount = 0;
+        const maxRetries = 1;
+        let model = "gpt-4.1-mini";
 
-  JSON schema:
+        const systemPrompt = `You are an interview evaluator.
+You MUST return ONLY valid JSON.
+NO explanations. NO markdown. NO text outside JSON.
+
+JSON schema:
 {
   "score": integer (1-10),
   "recommendation": string,
@@ -83,17 +136,70 @@ NO text outside JSON.
   "final_summary": string,
   "hire_confidence": number (0-100),
   "ai_decision": string ("hire" | "hold" | "reject")
-}
-      `,
-                },
-                {
-                    role: "user",
-                    content: JSON.stringify(transcript),
-                },
-            ],
-        });
+}`;
 
-        const result = safeJsonParse(completion.choices[0].message.content);
+        const transcriptText = transcript
+            .map(m => `${m.role}: ${m.content}`)
+            .join("\n\n");
+
+        const fullPrompt = `${systemPrompt}\n\nEvaluate this interview transcript:\n\n${transcriptText}`;
+
+        while (retryCount <= maxRetries) {
+            try {
+                const completion = await openai.responses.create({
+                    model,
+                    input: [
+                        {
+                            role: "user",
+                            content: fullPrompt
+                        }
+                    ],
+                }, {
+                    signal: AbortSignal.timeout(20000),
+                });
+
+                evaluationText = completion.output_text;
+                validateOpenAIResponse({ output_text: evaluationText });
+                break;
+            } catch (err) {
+                retryCount++;
+                if (retryCount > maxRetries) {
+                    throw new Error(`Evaluation failed: ${err.message}`);
+                }
+                model = "gpt-4.1-nano";
+            }
+        }
+
+        // HARDENED JSON PARSING with retry & COMPLETE schema validation
+        let result;
+        try {
+            result = safeJsonParse(evaluationText, "evaluation");
+            validateEvaluationSchema(result);
+        } catch (parseError) {
+            // Retry once with stricter prompt
+            try {
+                const retryPrompt = `${systemPrompt}\n\nPREVIOUS ATTEMPT FAILED. Return ONLY valid JSON. No extra text.\n\nEvaluate this interview transcript:\n\n${transcriptText}`;
+
+                const retryCompletion = await openai.responses.create({
+                    model: "gpt-4.1-mini",
+                    input: [
+                        {
+                            role: "user",
+                            content: retryPrompt
+                        }
+                    ],
+                }, {
+                    signal: AbortSignal.timeout(20000),
+                });
+
+                const retryText = retryCompletion.output_text;
+                validateOpenAIResponse({ output_text: retryText });
+                result = safeJsonParse(retryText, "evaluation retry");
+                validateEvaluationSchema(result);
+            } catch (retryError) {
+                throw new Error(`Evaluation parsing failed after retry: ${retryError.message}`);
+            }
+        }
 
         const normalized = {
             score: Math.round(result.score),
@@ -133,6 +239,7 @@ NO text outside JSON.
 
         return NextResponse.json({ success: true, evaluation: normalized });
     } catch (err) {
+        console.error("End interview error:", err);
         return NextResponse.json({ error: err.message }, { status: 500 });
     }
 }
