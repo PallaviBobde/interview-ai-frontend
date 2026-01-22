@@ -76,9 +76,13 @@ export default function DashboardSidebar() {
   const isActive = (href: string) => pathname === href;
 
   return (
-    <aside className="hidden md:flex w-64 flex-col bg-white border-r border-gray-100">
+    <aside
+      className="hidden md:flex w-64 flex-col
+  bg-gradient-to-b from-slate-900 to-slate-950
+  border-r border-slate-800"
+    >
       {/* Brand */}
-      <div className="h-16 flex items-center px-4 border-b border-gray-100 shrink-0">
+      <div className="h-16 flex items-center px-4 border-b border-slate-800 shrink-0">
         <Link href="/" className="flex items-center">
           <Image
             src="/talenhirelogo.png"
@@ -92,18 +96,17 @@ export default function DashboardSidebar() {
 
       {/* Role badge */}
       <div className="px-4 py-4 shrink-0">
-        <span className="inline-flex px-3 py-1 text-xs font-medium rounded-full bg-[#b9e5ff]/40 text-gray-700">
+        <span
+          className="inline-flex px-3 py-1 text-xs font-medium rounded-full
+  bg-[#39b7fb]/15 text-[#39b7fb]"
+        >
           {role === "recruiter" ? "Recruiter" : "Candidate"} Dashboard
         </span>
       </div>
 
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto px-3 space-y-6">
-        <NavSection
-          title="Main"
-          items={NAV[role].main}
-          isActive={isActive}
-        />
+        <NavSection title="Main" items={NAV[role].main} isActive={isActive} />
         <NavSection
           title="Account"
           items={NAV[role].account}
@@ -138,26 +141,24 @@ function NavSection({ title, items, isActive }: any) {
               key={item.name}
               href={item.href}
               className={`group relative flex items-center gap-3 rounded-xl px-4 py-2 text-sm font-medium transition
-                ${
-                  active
-                    ? "bg-[#b9e5ff]/40 text-[#39b7fb]"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                }
-              `}
+  ${
+    active
+      ? "bg-[#39b7fb]/20 text-[#39b7fb]"
+      : "text-slate-300 hover:bg-[#39b7fb]/10 hover:text-white"
+  }
+`}
             >
-              {/* Active indicator */}
               {active && (
                 <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-[#39b7fb]" />
               )}
 
               <Icon
-                className={`w-5 h-5 ${
+                className={`w-5 h-5 transition ${
                   active
                     ? "text-[#39b7fb]"
-                    : "text-gray-400 group-hover:text-gray-600"
+                    : "text-slate-400 group-hover:text-[#39b7fb]"
                 }`}
               />
-
               <span className="truncate">{item.name}</span>
             </Link>
           );
