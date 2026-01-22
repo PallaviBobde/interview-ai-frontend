@@ -10,6 +10,7 @@ import {
   Squares2X2Icon,
   Bars3BottomLeftIcon,
   ArrowRightIcon,
+  BuildingOffice2Icon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
 import JobDetailsModal from "../../components/jobs/JobDetailsModal";
@@ -76,7 +77,7 @@ export default function OpenJobsPage() {
             logo_url,
             location
           )
-        `
+        `,
         )
         .eq("status", "open")
         .order("created_at", { ascending: false });
@@ -134,7 +135,7 @@ export default function OpenJobsPage() {
   const applyToJob = async (jobId, screeningAnswers = {}) => {
     if (!user) {
       router.push(
-        "/auth/login?role=candidate&redirect=/dashboard/candidate/jobs"
+        "/auth/login?role=candidate&redirect=/dashboard/candidate/jobs",
       );
       return;
     }
@@ -169,8 +170,10 @@ export default function OpenJobsPage() {
   const Toggle = ({ active, children, onClick }) => (
     <button
       onClick={onClick}
-      className={`px-4 py-2 rounded-sm text-sm flex items-center gap-2 ${
-        active ? "bg-gray-100" : ""
+      className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition ${
+        active
+          ? "bg-white shadow-sm text-gray-900"
+          : "text-gray-500 hover:text-gray-700"
       }`}
     >
       {children}
@@ -180,7 +183,7 @@ export default function OpenJobsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-4 py-4 space-y-4">
       {/* HEADER */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">
             {isDashboard ? "Recommended Jobs" : "Open Jobs"}
@@ -190,33 +193,36 @@ export default function OpenJobsPage() {
           </p>
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-sm p-1 text-gray-500">
+        {/* View Toggle */}
+        <div className="inline-flex bg-gray-100 rounded-xl p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
-            <Squares2X2Icon className="w-4 h-4" /> Grid
+            <Squares2X2Icon className="w-4 h-4" />
+            Grid
           </Toggle>
           <Toggle active={view === "list"} onClick={() => setView("list")}>
-            <Bars3BottomLeftIcon className="w-4 h-4" /> List
+            <Bars3BottomLeftIcon className="w-4 h-4" />
+            List
           </Toggle>
         </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-sm p-2 grid md:grid-cols-6 gap-2 text-gray-500 text-sm">
+      <div className="bg-white border border-gray-100 rounded-xl p-4 grid gap-3 md:grid-cols-6 text-sm text-gray-600">
         <input
           placeholder="Search role"
-          className="border border-gray-200 p-2 rounded-sm"
+          className=" border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           value={filters.search}
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
         />
 
         <input
           placeholder="Location"
-          className="border border-gray-200 p-2 rounded-sm"
+          className="border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           value={filters.location}
           onChange={(e) => setFilters({ ...filters, location: e.target.value })}
         />
 
         <select
-          className="border border-gray-200 p-2 rounded-sm"
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           value={filters.work_mode}
           onChange={(e) =>
             setFilters({ ...filters, work_mode: e.target.value })
@@ -229,7 +235,7 @@ export default function OpenJobsPage() {
         </select>
 
         <select
-          className="border border-gray-200 p-2 rounded-sm"
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           value={filters.employment_type}
           onChange={(e) =>
             setFilters({ ...filters, employment_type: e.target.value })
@@ -242,7 +248,7 @@ export default function OpenJobsPage() {
         </select>
 
         <select
-          className="border border-gray-200 p-2 rounded-sm"
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           value={filters.salary_period}
           onChange={(e) =>
             setFilters({ ...filters, salary_period: e.target.value })
@@ -253,19 +259,8 @@ export default function OpenJobsPage() {
           <option value="monthly">Monthly</option>
         </select>
 
-        <label className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 rounded-sm px-2">
-          <input
-            type="checkbox"
-            checked={filters.featured_only}
-            onChange={(e) =>
-              setFilters({ ...filters, featured_only: e.target.checked })
-            }
-          />
-          Featured
-        </label>
-
         <select
-          className="border border-gray-200 p-2 rounded-sm"
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           value={filters.application_status}
           onChange={(e) =>
             setFilters({ ...filters, application_status: e.target.value })
@@ -275,9 +270,22 @@ export default function OpenJobsPage() {
           <option value="not_applied">Not Applied</option>
           <option value="applied">Applied</option>
         </select>
+
+        {/* Featured checkbox */}
+        <label className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg md:col-span-2">
+          <input
+            type="checkbox"
+            checked={filters.featured_only}
+            onChange={(e) =>
+              setFilters({ ...filters, featured_only: e.target.checked })
+            }
+            className="accent-[#39b7fb]"
+          />
+          Featured only
+        </label>
       </div>
 
-      {loading && <Loader fullScreen role="candidate" text="Loading jobs..." />}
+      {loading && <Loader fullScreen text="Loading jobs..." />}
 
       {!loading && visibleJobs.length === 0 && (
         <div className="bg-white border border-dashed border-gray-200 rounded-lg py-16 text-center">
@@ -306,47 +314,35 @@ export default function OpenJobsPage() {
         </div>
       )}
 
-      {/* TABLE LIST VIEW */}
       {view === "list" && (
-        <div className="bg-white border border-gray-200 rounded-sm overflow-x-auto">
+        <div className="bg-white border border-gray-100 rounded-xl overflow-x-auto">
           <table className="min-w-full text-sm">
+            {/* TABLE HEAD */}
             <thead className="bg-gray-50 text-gray-500">
-              <tr className="border-b border-gray-200">
-                <th className="px-4 py-3 text-left border-r border-gray-200">
-                  Company
-                </th>
-                <th className="px-4 py-3 text-left border-r border-gray-200">
-                  Role
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  Experience
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  Salary
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  Posted
-                </th>
-                <th className="px-4 py-3 text-right border-r border-gray-200">
-                  Action
-                </th>
+              <tr className="border-b border-gray-100">
+                <th className="px-5 py-3 text-left">Company</th>
+                <th className="px-5 py-3 text-left">Role</th>
+                <th className="px-5 py-3 text-center">Experience</th>
+                <th className="px-5 py-3 text-center">Salary</th>
+                <th className="px-5 py-3 text-center">Posted</th>
+                <th className="px-5 py-3 text-right">Action</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100 text-gray-500">
+            {/* TABLE BODY */}
+            <tbody className="divide-y divide-gray-100 text-gray-600">
               {visibleJobs.map((job) => {
                 const isApplied = appliedJobs.has(job.id);
 
                 return (
                   <tr
                     key={job.id}
-                    className="hover:bg-gray-50 cursor-pointer"
-                    // onClick={() => setSelectedJob(job)}
-                    onClick={() => router.push(`/jobs/${job.id}`)} // ✅ OPEN JOB PAGE
+                    className="hover:bg-gray-50 cursor-pointer transition"
+                    onClick={() => router.push(`/jobs/${job.id}`)}
                   >
                     {/* COMPANY */}
                     <td
-                      className="px-4 py-3 flex items-center gap-3 border-r border-gray-100"
+                      className="px-5 py-4 flex items-center gap-3"
                       onClick={(e) => {
                         e.stopPropagation();
                         router.push(`/companies/${job.company.id}`);
@@ -355,18 +351,27 @@ export default function OpenJobsPage() {
                       {job.company?.logo_url ? (
                         <img
                           src={job.company.logo_url}
-                          className="h-8 w-8 rounded-md border border-gray-200 bg-white"
+                          alt={job.company?.name}
+                          className="h-10 w-10 rounded-lg object-contain border border-gray-100 bg-white"
                         />
                       ) : (
-                        <div className="h-8 w-8 rounded-md bg-gray-100 flex items-center justify-center font-semibold">
-                          {job.company?.name?.[0] || "C"}
+                        <div className="h-10 w-10 rounded-lg bg-gray-100 flex items-center justify-center">
+                          <BuildingOffice2Icon className="h-6 w-6 text-gray-400" />
                         </div>
                       )}
-                      <span>{job.company?.name}</span>
+
+                      <div className="leading-tight">
+                        <p className="text-sm font-medium text-gray-900 hover:underline">
+                          {job.company?.name || "Company"}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {job.company?.location || job.location || "Remote"}
+                        </p>
+                      </div>
                     </td>
 
                     {/* ROLE */}
-                    <td className="px-4 py-3 border-r border-gray-100">
+                    <td className="px-5 py-4">
                       <p className="font-medium text-gray-900">{job.title}</p>
                       <p className="text-xs text-gray-500">
                         {job.work_mode} ·{" "}
@@ -375,13 +380,13 @@ export default function OpenJobsPage() {
                     </td>
 
                     {/* EXPERIENCE */}
-                    <td className="px-4 py-3 text-center border-r border-gray-100">
+                    <td className="px-5 py-4 text-center">
                       {job.experience_min ?? 0}
                       {job.experience_max ? `–${job.experience_max}` : "+"} yrs
                     </td>
 
                     {/* SALARY */}
-                    <td className="px-4 py-3 text-center text-indigo-600 border-r border-gray-100">
+                    <td className="px-5 py-4 text-center text-indigo-600 font-medium">
                       {job.salary_min
                         ? `₹${job.salary_min}–${job.salary_max}${
                             job.salary_period === "monthly" ? "/mo" : "/yr"
@@ -390,17 +395,17 @@ export default function OpenJobsPage() {
                     </td>
 
                     {/* POSTED */}
-                    <td className="px-4 py-3 text-center border-r border-gray-100">
+                    <td className="px-5 py-4 text-center text-gray-500">
                       {dayjs(job.created_at).fromNow()}
                     </td>
 
                     {/* ACTION */}
                     <td
-                      className="px-4 py-3 text-right"
+                      className="px-5 py-4 text-right"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {isApplied ? (
-                        <span className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-sm">
+                        <span className="inline-flex px-3 py-1 text-xs rounded-lg bg-green-100 text-green-700">
                           Applied
                         </span>
                       ) : (

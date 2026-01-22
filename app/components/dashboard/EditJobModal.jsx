@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { XMarkIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import Button from "../ui/Button";
 
 /* ---------- helpers ---------- */
 const parseJson = (v, fallback) => {
@@ -142,288 +143,200 @@ export default function EditJobModal({ job, onClose, onSave }) {
   console.log("job",job)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-      <div
-        ref={modalRef}
-        className="bg-white w-full max-w-3xl rounded-sm shadow-xl flex flex-col max-h-[90vh]"
-      >
-        {/* HEADER */}
-        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold">Edit Job</h2>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-sm"
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
-        </div>
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4 text-gray-700">
+    <div
+      ref={modalRef}
+      className="bg-white w-full max-w-3xl rounded-xl shadow-xl flex flex-col max-h-[90vh]"
+    >
+      {/* HEADER */}
+      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <h2 className="text-lg font-semibold text-gray-900">
+          Edit Job Posting
+        </h2>
+        <button
+          onClick={onClose}
+          className="p-2 rounded-lg hover:bg-gray-100"
+        >
+          <XMarkIcon className="w-5 h-5 text-gray-600" />
+        </button>
+      </div>
 
-        {/* BODY */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-          {/* BASIC */}
-          <Section title="Basic Information">
-            <Grid>
-              <Input
-                label="Job Title"
-                name="title"
-                value={form.title}
-                onChange={handleChange}
-              />
-              <Input
-                label="Location"
-                name="location"
-                value={form.location}
-                onChange={handleChange}
-              />
-              <Select
-                label="Employment Type"
-                name="employment_type"
-                value={form.employment_type}
-                onChange={handleChange}
+      {/* BODY */}
+      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+        {/* BASIC */}
+        <Section title="Basic Information">
+          <Grid>
+            <Input label="Job Title" name="title" value={form.title} onChange={handleChange} />
+            <Input label="Location" name="location" value={form.location} onChange={handleChange} />
+
+            <Select label="Employment Type" name="employment_type" value={form.employment_type} onChange={handleChange}>
+              <option value="full_time">Full Time</option>
+              <option value="part_time">Part Time</option>
+              <option value="contract">Contract</option>
+              <option value="internship">Internship</option>
+            </Select>
+
+            <Select label="Work Mode" name="work_mode" value={form.work_mode} onChange={handleChange}>
+              <option value="">Select</option>
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="onsite">Onsite</option>
+            </Select>
+
+            <Select label="Status" name="status" value={form.status} onChange={handleChange}>
+              <option value="draft">Draft</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+            </Select>
+          </Grid>
+        </Section>
+
+        {/* EXPERIENCE */}
+        <Section title="Experience & Openings">
+          <Grid>
+            <Input type="number" label="Min Experience" name="experience_min" value={form.experience_min} onChange={handleChange} />
+            <Input type="number" label="Max Experience" name="experience_max" value={form.experience_max} onChange={handleChange} />
+            <Input type="number" label="Openings" name="openings_count" value={form.openings_count} onChange={handleChange} />
+          </Grid>
+        </Section>
+
+        {/* SALARY */}
+        <Section title="Salary">
+          <Grid>
+            <Input type="number" label="Min Salary" name="salary_min" value={form.salary_min} onChange={handleChange} />
+            <Input type="number" label="Max Salary" name="salary_max" value={form.salary_max} onChange={handleChange} />
+            <Select label="Currency" name="salary_currency" value={form.salary_currency} onChange={handleChange}>
+              <option value="INR">₹ INR</option>
+              <option value="USD">$ USD</option>
+            </Select>
+            <Select label="Period" name="salary_period" value={form.salary_period} onChange={handleChange}>
+              <option value="yearly">Per Year</option>
+              <option value="monthly">Per Month</option>
+            </Select>
+          </Grid>
+        </Section>
+
+        {/* SKILLS */}
+        <Section title="Skills">
+          <Grid>
+            <Input label="Required Skills" name="skills_required" value={form.skills_required} onChange={handleChange} placeholder="React, Next.js" />
+            <Input label="Optional Skills" name="skills_optional" value={form.skills_optional} onChange={handleChange} placeholder="Docker, AWS" />
+          </Grid>
+        </Section>
+
+        {/* DESCRIPTION */}
+        <Section title="Job Description">
+          <Textarea rows={6} value={form.description} onChange={handleChange} />
+        </Section>
+
+        {/* SCREENING QUESTIONS */}
+        <Section title="Screening Questions">
+          <div className="space-y-4">
+            {screeningQuestions.map((q, i) => (
+              <div
+                key={i}
+                className="p-4 bg-white border border-gray-200 rounded-lg space-y-2"
               >
-                <option value="full_time">Full Time</option>
-                <option value="part_time">Part Time</option>
-                <option value="contract">Contract</option>
-                <option value="internship">Internship</option>
-              </Select>
-              <Select
-                label="Work Mode"
-                name="work_mode"
-                value={form.work_mode}
-                onChange={handleChange}
-              >
-                <option value="">Select</option>
-                <option value="remote">Remote</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="onsite">Onsite</option>
-              </Select>
-              <Select
-                label="Status"
-                name="status"
-                value={form.status}
-                onChange={handleChange}
-              >
-                <option value="draft">Draft</option>
-                <option value="open">Open</option>
-                <option value="closed">Closed</option>
-              </Select>
-            </Grid>
-          </Section>
+                <Input
+                  value={q.question}
+                  onChange={(e) => updateQuestion(i, "question", e.target.value)}
+                  placeholder={`Question ${i + 1}`}
+                />
+                <Select value={q.type} onChange={(e) => updateQuestion(i, "type", e.target.value)}>
+                  <option value="text">Text</option>
+                  <option value="number">Number</option>
+                  <option value="email">Email</option>
+                  <option value="phone">Phone</option>
+                </Select>
 
-          {/* EXPERIENCE */}
-          <Section title="Experience & Openings">
-            <Grid>
-              <Input
-                label="Min Experience"
-                type="number"
-                name="experience_min"
-                value={form.experience_min}
-                onChange={handleChange}
-              />
-              <Input
-                label="Max Experience"
-                type="number"
-                name="experience_max"
-                value={form.experience_max}
-                onChange={handleChange}
-              />
-              <Input
-                label="Openings"
-                type="number"
-                name="openings_count"
-                value={form.openings_count}
-                onChange={handleChange}
-              />
-            </Grid>
-          </Section>
-
-          {/* SALARY */}
-          <Section title="Salary">
-            <Grid>
-              <Input
-                label="Min Salary"
-                type="number"
-                name="salary_min"
-                value={form.salary_min}
-                onChange={handleChange}
-              />
-              <Input
-                label="Max Salary"
-                type="number"
-                name="salary_max"
-                value={form.salary_max}
-                onChange={handleChange}
-              />
-              <Select
-                label="Currency"
-                name="salary_currency"
-                value={form.salary_currency}
-                onChange={handleChange}
-              >
-                <option value="INR">₹ INR</option>
-                <option value="USD">$ USD</option>
-              </Select>
-              <Select
-                label="Period"
-                name="salary_period"
-                value={form.salary_period}
-                onChange={handleChange}
-              >
-                <option value="yearly">Per Year</option>
-                <option value="monthly">Per Month</option>
-              </Select>
-            </Grid>
-          </Section>
-
-          {/* SKILLS */}
-          <Section title="Skills">
-            <Grid>
-              <Input
-                label="Required Skills"
-                name="skills_required"
-                value={form.skills_required}
-                onChange={handleChange}
-                placeholder="React, Next.js"
-              />
-              <Input
-                label="Optional Skills"
-                name="skills_optional"
-                value={form.skills_optional}
-                onChange={handleChange}
-                placeholder="Docker, AWS"
-              />
-            </Grid>
-          </Section>
-
-          {/* DESCRIPTION */}
-          <Section title="Job Description">
-            <Textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              rows={6}
-            />
-          </Section>
-
-          {/* SCREENING QUESTIONS */}
-          <Section title="Screening Questions">
-            <div className="space-y-3">
-              {screeningQuestions.map((q, i) => (
-                <div
-                  key={i}
-                  className="p-3 bg-gray-50 border border-gray-200 rounded-sm space-y-2"
+                <button
+                  onClick={() => removeQuestion(i)}
+                  className="text-sm text-red-500 flex items-center gap-1 hover:underline"
                 >
-                  <Input
-                    value={q.question}
-                    onChange={(e) =>
-                      updateQuestion(i, "question", e.target.value)
-                    }
-                    placeholder={`Question ${i + 1}`}
-                  />
-                  <Select
-                    value={q.type}
-                    onChange={(e) => updateQuestion(i, "type", e.target.value)}
-                  >
-                    <option value="text">Text</option>
-                    <option value="number">Number</option>
-                    <option value="email">Email</option>
-                    <option value="phone">Phone</option>
-                  </Select>
-                  <button
-                    onClick={() => removeQuestion(i)}
-                    className="text-red-500 text-sm flex items-center gap-1"
-                  >
-                    <TrashIcon className="w-4 h-4" /> Remove
-                  </button>
-                </div>
-              ))}
+                  <TrashIcon className="w-4 h-4" />
+                  Remove
+                </button>
+              </div>
+            ))}
 
-              <button
-                onClick={addQuestion}
-                className="flex items-center gap-1 text-blue-600 text-sm"
-              >
-                <PlusIcon className="w-4 h-4" /> Add Question
-              </button>
-            </div>
-          </Section>
+            <button
+              onClick={addQuestion}
+              className="inline-flex items-center gap-2 text-sm text-[#39b7fb] hover:underline"
+            >
+              <PlusIcon className="w-4 h-4" />
+              Add Question
+            </button>
+          </div>
+        </Section>
 
-          {/* ADVANCED */}
-          <Section title="Advanced Options">
-            <div className="flex flex-wrap gap-4 text-sm">
-              <Checkbox
-                label="AI Interview"
-                name="ai_interview_enabled"
-                checked={form.ai_interview_enabled}
-                onChange={handleCheckbox}
-              />
-              <Checkbox
-                label="Auto Reject"
-                name="auto_reject_enabled"
-                checked={form.auto_reject_enabled}
-                onChange={handleCheckbox}
-              />
-              <Checkbox
-                label="Featured"
-                name="is_featured"
-                checked={form.is_featured}
-                onChange={handleCheckbox}
-              />
-            </div>
+        {/* ADVANCED */}
+        <Section title="Advanced Options">
+          <div className="flex flex-wrap gap-4">
+            <Checkbox label="AI Interview" name="ai_interview_enabled" checked={form.ai_interview_enabled} onChange={handleCheckbox} />
+            <Checkbox label="Auto Reject" name="auto_reject_enabled" checked={form.auto_reject_enabled} onChange={handleCheckbox} />
+            <Checkbox label="Featured" name="is_featured" checked={form.is_featured} onChange={handleCheckbox} />
+          </div>
 
-            <div className="mt-4">
-              <Input
-                label="Application Deadline"
-                type="date"
-                name="application_deadline"
-                value={form.application_deadline || ""}
-                onChange={handleChange}
-              />
-            </div>
-          </Section>
-        </div>
+          <div className="mt-4 max-w-xs">
+            <Input
+              type="date"
+              label="Application Deadline"
+              name="application_deadline"
+              value={form.application_deadline || ""}
+              onChange={handleChange}
+            />
+          </div>
+        </Section>
+      </div>
 
-        {/* FOOTER */}
-        <div className="flex justify-end gap-3 px-4 py-4 border-t border-gray-200 bg-white">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-200 rounded-sm"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={submit}
-            disabled={loading}
-            className="px-4 py-2 bg-blue-600 text-white rounded-sm disabled:opacity-60"
-          >
-            {loading ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
+      {/* FOOTER */}
+      <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-100">
+        <Button onClick={onClose} variant="secondary"> Cancel</Button>
+        <Button  onClick={submit}
+          disabled={loading}>{loading ? "Saving…" : "Save Changes"}</Button>
       </div>
     </div>
-  );
+  </div>
+);
+
 }
+
+/* ---------- UI bits ---------- */
 
 /* ---------- UI bits ---------- */
 
 const Section = ({ title, children }) => (
   <div>
-    <h3 className="text-sm font-semibold mb-3">{title}</h3>
+    <h3 className="text-sm font-semibold text-gray-900 mb-3">
+      {title}
+    </h3>
     {children}
   </div>
 );
 
 const Grid = ({ children }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {children}
+  </div>
 );
 
 const Input = ({ label, ...props }) => (
   <div>
     {label && (
-      <label className="text-xs text-gray-500 mb-1 block">{label}</label>
+      <label className="text-xs text-gray-500 mb-1 block">
+        {label}
+      </label>
     )}
     <input
       {...props}
-      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
+      className="
+        w-full px-3 py-2 text-sm
+        border border-gray-200 rounded-lg
+        bg-white
+        focus:outline-none
+        focus:ring-2 focus:ring-[#39b7fb]/30
+        focus:border-[#39b7fb]
+      "
     />
   </div>
 );
@@ -431,11 +344,20 @@ const Input = ({ label, ...props }) => (
 const Select = ({ label, children, ...props }) => (
   <div>
     {label && (
-      <label className="text-xs text-gray-500 mb-1 block">{label}</label>
+      <label className="text-xs text-gray-500 mb-1 block">
+        {label}
+      </label>
     )}
     <select
       {...props}
-      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
+      className="
+        w-full px-3 py-2 text-sm
+        border border-gray-200 rounded-lg
+        bg-white
+        focus:outline-none
+        focus:ring-2 focus:ring-[#39b7fb]/30
+        focus:border-[#39b7fb]
+      "
     >
       {children}
     </select>
@@ -445,13 +367,24 @@ const Select = ({ label, children, ...props }) => (
 const Textarea = (props) => (
   <textarea
     {...props}
-    className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20"
+    className="
+      w-full px-3 py-2 text-sm
+      border border-gray-200 rounded-lg
+      bg-white resize-y
+      focus:outline-none
+      focus:ring-2 focus:ring-[#39b7fb]/30
+      focus:border-[#39b7fb]
+    "
   />
 );
 
 const Checkbox = ({ label, ...props }) => (
-  <label className="flex items-center gap-2">
-    <input type="checkbox" {...props} />
+  <label className="flex items-center gap-2 text-sm text-gray-700">
+    <input
+      type="checkbox"
+      {...props}
+      className="accent-[#39b7fb]"
+    />
     {label}
   </label>
 );

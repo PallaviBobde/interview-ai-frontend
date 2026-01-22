@@ -5,18 +5,26 @@ import { useParams, useRouter } from "next/navigation";
 import { supabase } from "../../../../../lib/supabaseClient";
 import Loader from "../../../../components/common/Loader";
 import Button from "../../../../components/ui/Button";
+import { BuildingOffice2Icon } from "@heroicons/react/24/outline";
 
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
   const map = {
-    open: "bg-green-50 text-green-700",
-    closed: "bg-red-50 text-red-700",
+    open: "bg-green-100 text-green-700",
+    closed: "bg-red-100 text-red-700",
     draft: "bg-gray-100 text-gray-700",
   };
 
   return (
-    <span className={`px-3 py-1 text-xs font-medium rounded-full ${map[status]}`}>
-      {status?.toUpperCase()}
+    <span
+      className={`
+        inline-flex items-center
+        px-3 py-1 text-xs font-medium
+        rounded-full capitalize
+        ${map[status]}
+      `}
+    >
+      {status}
     </span>
   );
 };
@@ -46,7 +54,7 @@ export default function JobDetailPage() {
             location,
             description
           )
-        `
+        `,
         )
         .eq("id", jobId)
         .single();
@@ -108,7 +116,7 @@ export default function JobDetailPage() {
 
         {/* HEADER (FLAT – WELLFOUND STYLE) */}
         <div className="mb-10">
-          <h1 className="text-3xl font-semibold text-gray-900">
+          <h1 className="text-3xl font-semibold text-gray-900 capitalize">
             {job.title}
           </h1>
 
@@ -120,8 +128,8 @@ export default function JobDetailPage() {
                 className="h-8 w-8 rounded-md object-contain border border-gray-200 bg-white"
               />
             ) : (
-              <div className="h-8 w-8 rounded-md bg-gray-100 flex items-center justify-center text-xs font-semibold text-gray-600">
-                {job.company?.name?.[0] || "C"}
+              <div className="h-8 w-8 rounded-md bg-gray-100 flex items-center justify-center">
+                <BuildingOffice2Icon className="h-5 w-5 text-gray-400" />
               </div>
             )}
 
@@ -164,7 +172,7 @@ export default function JobDetailPage() {
                     {job.skills_required.map((s, i) => (
                       <span
                         key={i}
-                        className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-full"
+                        className="px-3 py-1 text-xs rounded-full bg-[#39b7fb]/10 text-[#39b7fb]"
                       >
                         {s}
                       </span>
@@ -209,7 +217,13 @@ export default function JobDetailPage() {
           </div>
 
           {/* RIGHT SIDEBAR (STICKY – WELLFOUND STYLE) */}
-          <aside className="lg:sticky lg:top-24 h-fit border border-gray-200 rounded-sm p-6 space-y-4">
+          <aside
+            className="
+    lg:sticky lg:top-24 h-fit
+    bg-white border border-gray-100
+    rounded-xl p-6 space-y-4
+  "
+          >
             {/* ACTIONS */}
             <div className="space-y-3">
               <Button
@@ -235,17 +249,6 @@ export default function JobDetailPage() {
               <h3 className="font-medium text-gray-900 mb-3">Company</h3>
 
               <div className="flex gap-3">
-                {job.company?.logo_url ? (
-                  <img
-                    src={job.company.logo_url}
-                    alt={job.company.name}
-                    className="h-10 w-10 rounded-md object-contain border border-gray-200 bg-white"
-                  />
-                ) : (
-                  <div className="h-10 w-10 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-gray-600">
-                    {job.company?.name?.[0] || "C"}
-                  </div>
-                )}
 
                 <div>
                   <p className="font-medium text-gray-900">

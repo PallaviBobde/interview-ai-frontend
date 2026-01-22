@@ -464,7 +464,7 @@ export default function InterviewAttemptPage() {
       }
 
       setInterviewMeta({
-        jobTitle: data.job_posting?.title,
+        jobTitle: data.job_posting?.[0]?.title || "",
         interviewTitle: data.title,
         interviewType: data.interview_type,
         difficulty: data.difficulty_level,

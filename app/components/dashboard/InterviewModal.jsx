@@ -1,7 +1,5 @@
 import { supabase } from "../../../lib/supabaseClient";
-import {
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import duration from "dayjs/plugin/duration";
@@ -10,32 +8,29 @@ import relativeTime from "dayjs/plugin/relativeTime";
 dayjs.extend(duration);
 dayjs.extend(relativeTime);
 
+/* ---------------- UI ATOMS ---------------- */
+
 const Field = ({ label, value }) => (
   <div className="space-y-1">
-    <p className="text-xs uppercase tracking-wide text-gray-400">
-      {label}
-    </p>
-    <p className="text-sm text-gray-700 whitespace-pre-line">
+    <p className="text-xs text-gray-500">{label}</p>
+    <p className="text-sm text-gray-700 whitespace-pre-line leading-relaxed">
       {value ?? "—"}
     </p>
   </div>
 );
 
 const Metric = ({ label, value }) => (
-  <div className="bg-gray-50 border rounded-sm p-3">
+  <div className="bg-gray-50 border border-gray-100 rounded-lg p-4">
     <p className="text-xs text-gray-500">{label}</p>
-    <p className="text-sm font-semibold text-gray-800">
+    <p className="text-lg font-semibold text-gray-900 mt-1">
       {value ?? "—"}
     </p>
   </div>
 );
 
-const Section = ({ title, icon: Icon, children }) => (
-  <div className="bg-white border rounded-sm p-5 space-y-4">
-    <div className="flex items-center gap-2">
-      {Icon && <Icon className="w-5 h-5 text-indigo-600" />}
-      <h3 className="font-semibold text-gray-800">{title}</h3>
-    </div>
+const Section = ({ title, children }) => (
+  <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-4">
+    <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
     {children}
   </div>
 );
@@ -44,14 +39,14 @@ const DecisionBadge = ({ value }) => {
   if (!value) return null;
 
   const styles = {
-    hire: "bg-green-100 text-green-700",
-    hold: "bg-yellow-100 text-yellow-700",
-    reject: "bg-red-100 text-red-700",
+    hire: "bg-green-50 text-green-700",
+    hold: "bg-yellow-50 text-yellow-700",
+    reject: "bg-red-50 text-red-700",
   };
 
   return (
     <span
-      className={`px-3 py-1 rounded-full text-xs font-semibold ${styles[value]}`}
+      className={`px-3 py-1 rounded-full text-xs font-medium ${styles[value]}`}
     >
       {value.toUpperCase()}
     </span>
@@ -65,18 +60,13 @@ const formatDateTime = (value) => {
 
 const formatDuration = (start, end) => {
   if (!start || !end) return "—";
-
   const diff = dayjs(end).diff(dayjs(start));
   const d = dayjs.duration(diff);
-
-  const mins = Math.floor(d.asMinutes());
-  const secs = d.seconds();
-
-  return `${mins} min ${secs} sec`;
+  return `${Math.floor(d.asMinutes())} min ${d.seconds()} sec`;
 };
 
+/* ---------------- MODAL ---------------- */
 
-/* ---------------- Modal ---------------- */
 export function InterviewModal({ attempt, onClose }) {
   const [transcript, setTranscript] = useState([]);
   const [evaluation, setEvaluation] = useState(null);
@@ -99,16 +89,16 @@ export function InterviewModal({ attempt, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-      <div className="bg-gray-50 rounded-sm w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        {/* Header */}
-        <div className="flex justify-between items-center px-4 py-4 bg-white border-b rounded-t-lg">
+      <div className="bg-gray-50 rounded-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        {/* HEADER */}
+        <div className="sticky top-0 z-10 flex justify-between items-center px-6 py-4 bg-white border-b border-gray-100 rounded-t-xl">
           <div>
-            <h2 className="text-lg font-semibold text-gray-800">
+            <h2 className="text-lg font-semibold text-gray-900">
               {attempt.candidate_profile.first_name}{" "}
               {attempt.candidate_profile.last_name}
             </h2>
-            <p className="text-sm text-gray-500">
-              Interview Status: {attempt.status}
+            <p className="text-sm text-gray-500 capitalize">
+              Status: {attempt.status.replace("_", " ")}
             </p>
           </div>
 
@@ -117,8 +107,8 @@ export function InterviewModal({ attempt, onClose }) {
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-4 space-y-4">
+        {/* CONTENT */}
+        <div className="p-6 space-y-6">
           {/* AI Evaluation */}
           <Section title="AI Evaluation">
             {!evaluation ? (
@@ -127,17 +117,20 @@ export function InterviewModal({ attempt, onClose }) {
               </p>
             ) : (
               <>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <DecisionBadge value={evaluation.ai_decision} />
-                  <p className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                    Hire Confidence:{" "}
-                    <span className="font-semibold">
+                  <span className="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-600">
+                    Hire confidence:
+                    <span className="ml-1 font-semibold text-gray-900">
                       {evaluation.hire_confidence}%
                     </span>
-                  </p>
+                  </span>
                 </div>
 
-                <Field label="Final Summary" value={evaluation.final_summary} />
+                <Field
+                  label="Final Summary"
+                  value={evaluation.final_summary}
+                />
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <Field label="Strengths" value={evaluation.strengths} />
@@ -159,7 +152,7 @@ export function InterviewModal({ attempt, onClose }) {
             )}
           </Section>
 
-          {/* Core Metrics */}
+          {/* KEY METRICS */}
           <Section title="Key Signals">
             <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
               <Metric label="Overall Score" value={attempt.overall_score} />
@@ -169,51 +162,47 @@ export function InterviewModal({ attempt, onClose }) {
             </div>
           </Section>
 
-          {/* Integrity / Behavior */}
+          {/* INTEGRITY */}
           <Section title="Interview Integrity">
             <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
               <Metric label="Fullscreen Exits" value={attempt.fullscreen_exits} />
               <Metric label="Tab Switches" value={attempt.tab_switches} />
               <Metric label="Mic Disabled" value={attempt.mic_disabled_count} />
-              <Metric label="Camera Disabled" value={attempt.cam_disabled_count} />
+              <Metric
+                label="Camera Disabled"
+                value={attempt.cam_disabled_count}
+              />
             </div>
           </Section>
 
-          {/* Timing */}
+          {/* TIMELINE */}
           <Section title="Timeline">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <Field label="Started At" value={attempt.started_at} />
-              <Field label="Ended At" value={attempt.ended_at} />
+            <div className="grid sm:grid-cols-3 gap-4">
+              <Field
+                label="Started At"
+                value={formatDateTime(attempt.started_at)}
+              />
+              <Field
+                label="Ended At"
+                value={formatDateTime(attempt.ended_at)}
+              />
+              <Field
+                label="Interview Duration"
+                value={formatDuration(
+                  attempt.started_at,
+                  attempt.ended_at,
+                )}
+              />
             </div>
+
+            {attempt.ended_at && (
+              <p className="mt-3 text-xs text-gray-400">
+                Interview ended {dayjs(attempt.ended_at).fromNow()}
+              </p>
+            )}
           </Section>
 
-          {/* Timeline */}
-<Section title="Timeline">
-  <div className="grid sm:grid-cols-3 gap-4">
-    <Field
-      label="Started At"
-      value={formatDateTime(attempt.started_at)}
-    />
-    <Field
-      label="Ended At"
-      value={formatDateTime(attempt.ended_at)}
-    />
-    <Field
-      label="Interview Duration"
-      value={formatDuration(attempt.started_at, attempt.ended_at)}
-    />
-  </div>
-
-  {/* Relative hint */}
-  {attempt.ended_at && (
-    <p className="mt-3 text-xs text-gray-400">
-      Interview ended {dayjs(attempt.ended_at).fromNow()}
-    </p>
-  )}
-</Section>
-
-
-          {/* Transcript */}
+          {/* TRANSCRIPT */}
           <Section title="Interview Transcript">
             <div className="space-y-3 max-h-[350px] overflow-y-auto">
               {transcript.map((m, i) => (
@@ -224,10 +213,10 @@ export function InterviewModal({ attempt, onClose }) {
                   }`}
                 >
                   <div
-                    className={`max-w-[75%] px-4 py-2 rounded-sm text-sm ${
+                    className={`max-w-[75%] px-4 py-2 rounded-xl text-sm leading-relaxed ${
                       m.role === "ai"
-                        ? "bg-white border border-gray-200 text-gray-700"
-                        : "bg-blue-600 text-white"
+                        ? "bg-white border border-gray-100 text-gray-700"
+                        : "bg-[#39b7fb] text-white shadow-sm"
                     }`}
                   >
                     {m.content}

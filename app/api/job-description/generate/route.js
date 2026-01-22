@@ -17,7 +17,7 @@
  */
 
 import { NextResponse } from "next/server";
-import openai from "@/lib/openai";
+import openai from "../../../../lib/openai";
 import { validateOpenAIResponse } from "@/lib/interview-helpers";
 
 export async function POST(request) {

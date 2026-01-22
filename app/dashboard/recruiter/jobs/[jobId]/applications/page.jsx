@@ -10,15 +10,15 @@ import Loader from "../../../../../components/common/Loader";
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
   const map = {
-    applied: "bg-blue-100 text-blue-800",
-    shortlisted: "bg-yellow-100 text-yellow-800",
-    rejected: "bg-red-100 text-red-800",
-    hired: "bg-green-100 text-green-800",
+    applied: "bg-[#39b7fb]/20 text-[#39b7fb]",
+    shortlisted: "bg-yellow-50 text-yellow-700",
+    rejected: "bg-red-50 text-red-600",
+    hired: "bg-green-50 text-green-600",
   };
 
   return (
     <span
-      className={`px-3 py-1 text-xs font-semibold rounded-full ${map[status]}`}
+      className={`px-3 py-1 text-xs font-medium rounded-full ${map[status]}`}
     >
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
@@ -58,7 +58,7 @@ export default function JobApplicationsPage() {
             last_name,
             experience_years
           )
-        `
+        `,
         )
         .eq("job_posting_id", id)
         .order("applied_at", { ascending: false });
@@ -89,8 +89,8 @@ export default function JobApplicationsPage() {
       prev.map((app) =>
         app.id === applicationId
           ? { ...app, application_status: newStatus }
-          : app
-      )
+          : app,
+      ),
     );
 
     const { error } = await supabase
@@ -108,11 +108,7 @@ export default function JobApplicationsPage() {
 
   if (loading) {
     return (
-      <Loader
-        fullScreen
-        role="recruiter"
-        text="Loading job applications..."
-      />
+      <Loader fullScreen role="recruiter" text="Loading job applications..." />
     );
   }
 
@@ -120,10 +116,9 @@ export default function JobApplicationsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-500">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
-
+      <div className="max-w-7xl mx-auto px-4 md:px-4 py-4 space-y-4">
         {/* HEADER */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        {/* <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">
               {job?.title}
@@ -142,10 +137,31 @@ export default function JobApplicationsPage() {
               className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-sm focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
+        </div> */}
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">
+              {job?.title}
+            </h1>
+            <p className="text-sm text-gray-500">
+              {applications.length} total candidates
+            </p>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+            <input
+              placeholder="Search candidate..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+            />
+          </div>
         </div>
 
         {/* STATUS FILTER */}
-        <div className="flex gap-4 border-b border-gray-200">
+        {/* <div className="flex gap-4 border-b border-gray-200">
           {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
             <button
               key={s}
@@ -159,23 +175,38 @@ export default function JobApplicationsPage() {
               {s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
+
+        </div> */}
+        <div className="flex gap-6 border-b border-gray-100">
+          {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
+            <button
+              key={s}
+              onClick={() => setStatus(s)}
+              className={`pb-3 text-sm font-medium transition border-b-2 ${
+                status === s
+                  ? "border-[#39b7fb] text-[#39b7fb]"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </button>
+          ))}
         </div>
 
         {/* TABLE */}
-        <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+        <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-separate border-spacing-0">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-white border-b border-gray-100 text-gray-500">
                 <tr>
                   <th className="px-4 py-3 text-left">Candidate</th>
-                  <th className="px-4 py-3 border-l border-gray-200">Experience</th>
+                  <th className="px-4 py-3 border-l border-gray-200">
+                    Experience
+                  </th>
                   <th className="px-4 py-3 border-l border-gray-200">Status</th>
 
                   {questions.map((_, i) => (
-                    <th
-                      key={i}
-                      className="px-4 py-3 border-l border-gray-200"
-                    >
+                    <th key={i} className="px-4 py-3 border-l border-gray-200">
                       Q{i + 1}
                     </th>
                   ))}
@@ -201,7 +232,7 @@ export default function JobApplicationsPage() {
                     <td className="px-4 py-4 font-medium">
                       <Link
                         href={`/dashboard/recruiter/applications/${app.id}`}
-                        className="text-blue-600 hover:underline"
+                        className="text-[#39b7fb] hover:underline"
                       >
                         {app.candidate_profile?.first_name}{" "}
                         {app.candidate_profile?.last_name}
@@ -218,13 +249,14 @@ export default function JobApplicationsPage() {
 
                     {questions.map((q, idx) => {
                       const answer = app.screening_answers?.find(
-                        (a) => a.question === q.question
+                        (a) => a.question === q.question,
                       )?.answer;
 
                       return (
                         <td
                           key={idx}
-                          className="px-4 py-4 border-l border-gray-200"
+                          className="px-4 py-4 border-l border-gray-100 max-w-[220px] truncate"
+                          title={answer}
                         >
                           {answer || "—"}
                         </td>
@@ -243,7 +275,7 @@ export default function JobApplicationsPage() {
                         onChange={() =>
                           updateApplicationStatus(app.id, "shortlisted")
                         }
-                        className="h-4 w-4 accent-yellow-500"
+                        className="h-4 w-4 accent-[#39b7fb]"
                       />
                     </td>
 
@@ -258,7 +290,7 @@ export default function JobApplicationsPage() {
                         onChange={() =>
                           updateApplicationStatus(app.id, "rejected")
                         }
-                        className="h-4 w-4 accent-red-600"
+                        className="h-4 w-4 accent-[#39b7fb]"
                       />
                     </td>
 
@@ -270,7 +302,7 @@ export default function JobApplicationsPage() {
                         onChange={() =>
                           updateApplicationStatus(app.id, "hired")
                         }
-                        className="h-4 w-4 accent-green-600"
+                        className="h-4 w-4 accent-[#39b7fb]"
                       />
                     </td>
                   </tr>
@@ -280,8 +312,11 @@ export default function JobApplicationsPage() {
           </div>
 
           {filtered.length === 0 && (
-            <div className="p-12 text-center text-gray-500">
-              No applications found.
+            <div className="bg-white border border-dashed border-gray-200 rounded-xl py-16 text-center">
+              <p className="text-sm text-gray-600">No applications found</p>
+              <p className="mt-1 text-xs text-gray-400">
+                Try adjusting filters or search
+              </p>
             </div>
           )}
         </div>

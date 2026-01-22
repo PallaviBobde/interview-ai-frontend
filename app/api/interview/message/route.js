@@ -21,14 +21,14 @@
  */
 
 import { NextResponse } from "next/server";
-import { createSupabaseClientWithAuth } from "@/lib/supabase";
-import openai from "@/lib/openai";
+import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
+import openai from "../../../../lib/openai";
 import {
     buildSystemPrompt,
     getAuthenticatedUser,
     validateRequestInput,
     validateOpenAIResponse
-} from "@/lib/interview-helpers";
+} from "../../../../lib/interview-helpers";
 
 export async function POST(request) {
     try {

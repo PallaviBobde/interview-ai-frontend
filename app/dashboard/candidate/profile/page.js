@@ -133,8 +133,8 @@ export default function CandidateProfilePage() {
             description: "",
           }
         : section === "projects"
-        ? { project_name: "", project_link: "", description: "" }
-        : { degree: "", university: "", start_year: "", end_year: "" };
+          ? { project_name: "", project_link: "", description: "" }
+          : { degree: "", university: "", start_year: "", end_year: "" };
 
     setForm((prev) => ({
       ...prev,
@@ -146,7 +146,7 @@ export default function CandidateProfilePage() {
     setForm((prev) => ({
       ...prev,
       [section]: prev[section].map((item, i) =>
-        i === index ? { ...item, [field]: value } : item
+        i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
@@ -220,7 +220,7 @@ export default function CandidateProfilePage() {
     projects: form.projects.length > 0 ? 1 : 0,
     education: form.education.length > 0 ? 1 : 0,
     links: [form.linkedin_url, form.github_url].filter(
-      (f) => f && f.toString().trim()
+      (f) => f && f.toString().trim(),
     ).length,
   };
 
@@ -230,15 +230,15 @@ export default function CandidateProfilePage() {
 
   // Required fields for basic progress
   const filledCount = REQUIRED_FIELDS.filter(
-    (f) => form[f.key] && form[f.key].toString().trim().length > 0
+    (f) => form[f.key] && form[f.key].toString().trim().length > 0,
   ).length;
 
   const completionPercentage = Math.round(
-    (filledCount / REQUIRED_FIELDS.length) * 100
+    (filledCount / REQUIRED_FIELDS.length) * 100,
   );
 
   const missingFields = REQUIRED_FIELDS.filter(
-    (f) => !form[f.key] || !form[f.key].toString().trim()
+    (f) => !form[f.key] || !form[f.key].toString().trim(),
   );
 
   useEffect(() => {
@@ -263,7 +263,7 @@ export default function CandidateProfilePage() {
     // prevent duplicates
     if (
       form.skills.some(
-        (s) => s.name.toLowerCase() === skillInput.name.toLowerCase()
+        (s) => s.name.toLowerCase() === skillInput.name.toLowerCase(),
       )
     )
       return;
@@ -290,34 +290,29 @@ export default function CandidateProfilePage() {
   };
 
   if (loading || fetching) {
-    return <Loader fullScreen role="candidate" text="Loading profile..." />;
+    return <Loader fullScreen text="Loading profile..." />;
   }
-
-  /* ================= UI ================= */
-
-  console.log("form the skills :", form.skills);
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
       <div>
-        <h1 className="text-xl font-bold text-gray-900">
-          Candidate Profile
-        </h1>
-        <p className="text-gray-600">
+        <h1 className="text-xl font-bold text-gray-900">Candidate Profile</h1>
+        <p className="text-sm text-gray-500">
           This is what recruiters & AI interviews see
         </p>
       </div>
 
-      <div className="flex justify-between">
-        <div className="flex gap-2 border-b">
+      <div className="flex items-center justify-between gap-4">
+        {/* TABS */}
+        <div className="flex gap-2 border-b border-gray-200">
           {["profile", "resume"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition ${
                 activeTab === tab
-                  ? "border-blue-600 text-blue-600"
+                  ? "border-[#39b7fb] text-[#39b7fb]"
                   : "border-transparent text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -325,15 +320,19 @@ export default function CandidateProfilePage() {
             </button>
           ))}
         </div>
+
+        {/* ACTIONS */}
         {editMode && (
           <div className="flex gap-2">
             <Button onClick={() => setEditMode(false)} variant="secondary">
               Cancel
             </Button>
+
             <Button
               onClick={saveProfile}
               disabled={saving}
               leftIcon={<CheckIcon className="w-4 h-4" />}
+              className="bg-[#39b7fb] hover:bg-[#1ea7ea]"
             >
               {saving ? "Saving..." : "Save Changes"}
             </Button>
@@ -344,12 +343,12 @@ export default function CandidateProfilePage() {
       {activeTab === "profile" && (
         <>
           {/* PROFILE SUMMARY */}
-          <div className="bg-white border rounded-sm p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div className="bg-white border border-gray-100 rounded-xl p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
             {/* LEFT */}
             <div className="flex items-start gap-4">
               {/* Avatar */}
-              <div className="h-16 w-16 rounded-full border bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center overflow-hidden">
-                <span className="text-white text-xl font-bold">
+              <div className="h-16 w-16 rounded-full bg-[#b9e5ff] flex items-center justify-center overflow-hidden ring-2 ring-[#39b7fb]/40">
+                <span className="text-[#1e9fe6] text-xl font-bold">
                   {form.first_name ? form.first_name[0].toUpperCase() : "C"}
                 </span>
               </div>
@@ -357,8 +356,11 @@ export default function CandidateProfilePage() {
               {/* Info */}
               <div className="space-y-1">
                 <h2 className="text-xl font-semibold text-gray-900 leading-tight">
-                  {form.first_name + " " + form.last_name || "Your Name"}
+                  {form.first_name || form.last_name
+                    ? `${form.first_name} ${form.last_name}`
+                    : "Your Name"}
                 </h2>
+
                 <p className="text-sm text-gray-500">
                   {form.current_role || "Role"} ·{" "}
                   {form.current_company || "Company"} ·{" "}
@@ -368,39 +370,39 @@ export default function CandidateProfilePage() {
                 </p>
 
                 {form.about && (
-                  <p className="text-sm text-gray-600 max-w-xl line-clamp-4 mt-1">
+                  <p className="text-sm text-gray-600 max-w-xl line-clamp-3 mt-2">
                     {form.about}
                   </p>
                 )}
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2 mt-2">
+                {/* TAGS */}
+                <div className="flex flex-wrap gap-2 mt-3">
                   <span
-                    className={`px-2.5 py-1 text-xs font-medium rounded-full ${
+                    className={`px-3 py-1 text-xs font-medium rounded-full ${
                       form.open_to_work
                         ? "bg-green-50 text-green-700"
                         : "bg-amber-50 text-amber-700"
                     }`}
                   >
                     {form.open_to_work
-                      ? "Actively looking"
+                      ? "Open to work"
                       : "Not actively looking"}
                   </span>
 
-                  <p
-                    className={`px-2.5 py-1 text-xs font-medium rounded-full ${
+                  <span
+                    className={`px-3 py-1 text-xs font-medium rounded-full ${
                       form.is_public
-                        ? "bg-green-50 text-green-700"
-                        : "bg-amber-50 text-amber-700"
+                        ? "bg-[#b9e5ff] text-[#1e9fe6]"
+                        : "bg-gray-100 text-gray-600"
                     }`}
                   >
                     {form.is_public
                       ? "Visible to recruiters"
-                      : "Private - only you can see this profile"}
-                  </p>
+                      : "Private profile"}
+                  </span>
 
                   {overallPercentage === 100 && (
-                    <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-green-50 text-green-700">
+                    <span className="px-3 py-1 text-xs font-medium rounded-full bg-green-50 text-green-700">
                       ✔ Profile complete
                     </span>
                   )}
@@ -414,6 +416,7 @@ export default function CandidateProfilePage() {
                 onClick={() => setEditMode(true)}
                 variant="secondary"
                 leftIcon={<PencilSquareIcon className="w-4 h-4" />}
+                className="self-start"
               >
                 Edit profile
               </Button>
@@ -528,7 +531,10 @@ export default function CandidateProfilePage() {
                       name="current_role"
                       value={form.current_role}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                      placeholder="e.g. Frontend Developer"
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm
+                   text-gray-700 focus:outline-none focus:ring-2
+                   focus:ring-[#39b7fb]/30"
                     />
                   ) : (
                     <Value>{form.current_role || "—"}</Value>
@@ -545,7 +551,10 @@ export default function CandidateProfilePage() {
                       name="current_company"
                       value={form.current_company}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                      placeholder="Company name"
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm
+                   text-gray-700 focus:outline-none focus:ring-2
+                   focus:ring-[#39b7fb]/30"
                     />
                   ) : (
                     <Value>{form.current_company || "—"}</Value>
@@ -559,18 +568,19 @@ export default function CandidateProfilePage() {
                 >
                   {editMode ? (
                     <>
-                      {/* Skill chips */}
-                      <div className="flex flex-wrap gap-2 mb-3 text-gray-500">
+                      {/* SKILL CHIPS */}
+                      <div className="flex flex-wrap gap-2 mb-3">
                         {form.skills.map((skill, i) => (
                           <span
                             key={i}
-                            className="flex items-center gap-2 px-3 py-1 text-xs bg-indigo-50 text-indigo-700 rounded-full"
+                            className="inline-flex items-center gap-2 px-3 py-1 text-xs
+                         rounded-full bg-[#39b7fb]/10 text-[#39b7fb]"
                           >
                             {skill.name} · {skill.experience_years} yrs
                             <button
                               type="button"
                               onClick={() => removeSkill(i)}
-                              className="text-indigo-400 hover:text-indigo-700"
+                              className="text-[#39b7fb]/60 hover:text-[#39b7fb]"
                             >
                               ×
                             </button>
@@ -578,8 +588,8 @@ export default function CandidateProfilePage() {
                         ))}
                       </div>
 
-                      {/* Input */}
-                      <div className="flex gap-2 text-gray-500">
+                      {/* INPUT */}
+                      <div className="flex gap-2">
                         <input
                           value={skillInput.name}
                           onChange={(e) =>
@@ -589,7 +599,9 @@ export default function CandidateProfilePage() {
                             }))
                           }
                           placeholder="Skill (e.g. React)"
-                          className="flex-1 border border-gray-200 rounded-sm p-2 text-sm"
+                          className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm
+                       text-gray-700 focus:outline-none focus:ring-2
+                       focus:ring-[#39b7fb]/30"
                         />
 
                         <input
@@ -603,10 +615,14 @@ export default function CandidateProfilePage() {
                             }))
                           }
                           placeholder="Years"
-                          className="w-24 border border-gray-200 rounded-sm p-2 text-sm"
+                          className="w-24 rounded-lg border border-gray-200 px-3 py-2 text-sm
+                       text-gray-700 focus:outline-none focus:ring-2
+                       focus:ring-[#39b7fb]/30"
                         />
 
-                        <Button onClick={addSkill}>Add</Button>
+                        <Button onClick={addSkill} size="sm">
+                          Add
+                        </Button>
                       </div>
                     </>
                   ) : (
@@ -614,7 +630,8 @@ export default function CandidateProfilePage() {
                       {form.skills.map((skill, i) => (
                         <span
                           key={i}
-                          className="px-3 py-1 text-xs bg-indigo-50 text-indigo-700 rounded-full"
+                          className="px-3 py-1 text-xs rounded-full
+                       bg-[#39b7fb]/10 text-[#39b7fb]"
                         >
                           {skill.name} · {skill.experience_years} yrs
                         </span>
@@ -630,8 +647,10 @@ export default function CandidateProfilePage() {
                       type="number"
                       value={form.experience_years}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                       placeholder="Years"
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm
+                   text-gray-700 focus:outline-none focus:ring-2
+                   focus:ring-[#39b7fb]/30"
                     />
                   ) : (
                     <Value>
@@ -649,8 +668,10 @@ export default function CandidateProfilePage() {
                       type="number"
                       value={form.notice_period_days}
                       onChange={handleChange}
-                      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
                       placeholder="Days"
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm
+                   text-gray-700 focus:outline-none focus:ring-2
+                   focus:ring-[#39b7fb]/30"
                     />
                   ) : (
                     <Value>
@@ -749,8 +770,9 @@ export default function CandidateProfilePage() {
 
             {/* RIGHT */}
             <div className="space-y-4">
-              <div className="bg-white border rounded-sm p-6 space-y-5">
-                <h3 className="font-semibold text-gray-900 text-sm">
+              {/* VISIBILITY & AVAILABILITY */}
+              <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-5">
+                <h3 className="text-sm font-semibold text-gray-900">
                   Visibility & Availability
                 </h3>
 
@@ -761,8 +783,7 @@ export default function CandidateProfilePage() {
                       Open to work
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Let recruiters know you’re actively looking for
-                      opportunities.
+                      Let recruiters know you’re actively looking.
                     </p>
                   </div>
 
@@ -776,25 +797,21 @@ export default function CandidateProfilePage() {
                       disabled={!editMode}
                       className="sr-only peer"
                     />
-
                     <div
-                      className={`
-      w-11 h-6 rounded-full transition
-      ${form.open_to_work ? "bg-green-500" : "bg-amber-400"}
-      ${!editMode ? "opacity-60 cursor-not-allowed" : ""}
-    `}
-                    ></div>
-
+                      className={`w-11 h-6 rounded-full transition
+            ${form.open_to_work ? "bg-[#39b7fb]" : "bg-gray-300"}
+            ${!editMode ? "opacity-60 cursor-not-allowed" : ""}
+          `}
+                    />
                     <div
-                      className={`
-      absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition
-      ${form.open_to_work ? "translate-x-5" : ""}
-    `}
-                    ></div>
+                      className={`absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition
+            ${form.open_to_work ? "translate-x-5" : ""}
+          `}
+                    />
                   </label>
                 </div>
 
-                <div className="border-t" />
+                <div className="border-t border-gray-100" />
 
                 {/* PUBLIC PROFILE */}
                 <div className="flex items-start justify-between gap-4">
@@ -803,8 +820,7 @@ export default function CandidateProfilePage() {
                       Public profile
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Make your profile visible to recruiters and shareable via
-                      link.
+                      Make your profile visible and shareable.
                     </p>
                   </div>
 
@@ -820,49 +836,47 @@ export default function CandidateProfilePage() {
                       }
                       className="sr-only peer"
                     />
-                    {(!form.first_name || !form.last_name) && (
-                      <p className="text-xs text-amber-600 mt-1">
-                        Add first and last name to enable public profile
-                      </p>
-                    )}
 
                     <div
-                      className={`
-      w-11 h-6 rounded-full transition
-      ${form.is_public ? "bg-green-600" : "bg-amber-400"}
-      ${!editMode ? "opacity-60 cursor-not-allowed" : ""}
-    `}
-                    ></div>
-
+                      className={`w-11 h-6 rounded-full transition
+            ${form.is_public ? "bg-[#39b7fb]" : "bg-gray-300"}
+            ${!editMode ? "opacity-60 cursor-not-allowed" : ""}
+          `}
+                    />
                     <div
-                      className={`
-      absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition
-      ${form.is_public ? "translate-x-5" : ""}
-    `}
-                    ></div>
+                      className={`absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition
+            ${form.is_public ? "translate-x-5" : ""}
+          `}
+                    />
                   </label>
                 </div>
 
+                {/* HELPER */}
+                {(!form.first_name || !form.last_name) && (
+                  <p className="text-xs text-amber-600">
+                    Add first and last name to enable public profile
+                  </p>
+                )}
+
                 {/* PUBLIC LINK */}
                 {form.is_public && form.public_slug && (
-                  <div className="mt-3 bg-gray-50 border rounded-sm p-3">
+                  <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <p className="text-xs text-gray-500 mb-1">
                       Public profile link
                     </p>
-
                     <div className="flex items-center gap-2">
                       <input
                         readOnly
                         value={`${window.location.origin}/candidates/${form.public_slug}`}
-                        className="flex-1 text-sm bg-white border border-gray-200 rounded-md px-2 py-1 text-gray-700"
+                        className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700"
                       />
                       <button
                         onClick={() =>
                           navigator.clipboard.writeText(
-                            `${window.location.origin}/candidates/${form.public_slug}`
+                            `${window.location.origin}/candidates/${form.public_slug}`,
                           )
                         }
-                        className="text-sm font-medium text-blue-600 hover:underline"
+                        className="text-sm font-medium text-[#39b7fb] hover:underline"
                       >
                         Copy
                       </button>
@@ -872,75 +886,71 @@ export default function CandidateProfilePage() {
 
                 {!form.is_public && (
                   <p className="text-xs text-gray-400">
-                    Your profile is private and not accessible publicly.
+                    Your profile is private.
                   </p>
                 )}
               </div>
 
-              <div className="bg-white border rounded-sm p-6 space-y-4">
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-900 text-sm">
-                    Profile Strength
-                  </h3>
+              {/* PROFILE STRENGTH */}
 
-                  {/* MAIN CIRCULAR PROGRESS */}
-                  <div className="flex justify-center">
-                    <div className="relative w-32 h-32">
-                      <CircularProgress percentage={overallPercentage} />
-                      <div className="absolute left-5 top-5 flex flex-col items-center justify-center">
-                        <div className="text-md font-bold text-gray-900">
-                          {overallPercentage}%
-                        </div>
-                        <div className="text-xs text-gray-400 text-center">
-                          {overallPercentage === 100
-                            ? "Complete!"
-                            : "In progress"}
-                        </div>
+              {
+                overallPercentage < 100 &&  <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-4">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Profile Strength
+                </h3>
+
+                <div className="flex justify-center">
+                  <div className="relative w-32 h-32">
+                    <CircularProgress percentage={overallPercentage} />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <div className="text-lg font-semibold text-gray-900">
+                        {overallPercentage}%
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        {overallPercentage === 100 ? "Complete" : "In progress"}
                       </div>
                     </div>
                   </div>
-
-                  {/* SECTION BREAKDOWN */}
-                  <div className="space-y-3 pt-4 border-t border-gray-100">
-                    <CompletionBar
-                      label="Basic Info"
-                      filled={totalFields.basic}
-                      total={5}
-                    />
-                    <CompletionBar
-                      label="Professional"
-                      filled={totalFields.professional}
-                      total={4}
-                    />
-                    <CompletionBar
-                      label="Work Experience"
-                      filled={totalFields.experience}
-                      total={1}
-                    />
-                    <CompletionBar
-                      label="Projects"
-                      filled={totalFields.projects}
-                      total={1}
-                    />
-                    <CompletionBar
-                      label="Education"
-                      filled={totalFields.education}
-                      total={1}
-                    />
-                    <CompletionBar
-                      label="Links"
-                      filled={totalFields.links}
-                      total={2}
-                    />
-                  </div>
                 </div>
 
-                {/* MISSING FIELDS */}
+                <div className="space-y-3 pt-4 border-t border-gray-100">
+                  <CompletionBar
+                    label="Basic Info"
+                    filled={totalFields.basic}
+                    total={5}
+                  />
+                  <CompletionBar
+                    label="Professional"
+                    filled={totalFields.professional}
+                    total={4}
+                  />
+                  <CompletionBar
+                    label="Work Experience"
+                    filled={totalFields.experience}
+                    total={1}
+                  />
+                  <CompletionBar
+                    label="Projects"
+                    filled={totalFields.projects}
+                    total={1}
+                  />
+                  <CompletionBar
+                    label="Education"
+                    filled={totalFields.education}
+                    total={1}
+                  />
+                  <CompletionBar
+                    label="Links"
+                    filled={totalFields.links}
+                    total={2}
+                  />
+                </div>
+
                 {missingFields.length > 0 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-sm p-4">
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                     <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
                       <ExclamationTriangleIcon className="w-4 h-4" />
-                      Missing Required Fields
+                      Missing required fields
                     </p>
                     <ul className="text-sm text-amber-800 space-y-1">
                       {missingFields.map((f) => (
@@ -950,23 +960,23 @@ export default function CandidateProfilePage() {
                   </div>
                 )}
               </div>
+              }
 
-              {/* INFO */}
-              <div className="bg-indigo-50 border border-indigo-100 rounded-sm p-5">
+              {/* WHY THIS MATTERS */}
+              <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-5">
                 <h3 className="font-semibold text-gray-900 mb-2">
                   Why this matters
                 </h3>
                 <p className="text-sm text-gray-600">
-                  Recruiters spend 7 seconds reviewing profiles. Complete
-                  profiles with work experience and projects get 3x more
-                  interview calls.
+                  Recruiters scan profiles in seconds. Complete profiles get
+                  significantly more interview calls.
                 </p>
               </div>
             </div>
           </div>
 
           {/* STICKY SAVE BAR */}
-          {editMode && (
+          {/* {editMode && (
             <div className="sticky bottom-0 bg-white/90 backdrop-blur border-t px-4 py-4 flex justify-between items-center z-50">
               <span className="text-sm text-gray-500">
                 You have unsaved changes
@@ -985,7 +995,7 @@ export default function CandidateProfilePage() {
                 </Button>
               </div>
             </div>
-          )}
+          )} */}
         </>
       )}
 
@@ -994,32 +1004,27 @@ export default function CandidateProfilePage() {
   );
 }
 
-/* ---------------- UI COMPONENTS ---------------- */
-
 const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-sm overflow-hidden">
-    <div className="px-4 py-4 border-b bg-gray-50">
-      <h2 className="font-semibold text-gray-900">{title}</h2>
+  <div className="bg-white border border-gray-100 rounded-xl">
+    <div className="px-5 py-3 border-b bg-gray-50">
+      <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
     </div>
     <div className="p-6 space-y-4">{children}</div>
   </div>
 );
 
 const Field = ({ icon, label, children, highlight }) => (
-  <div
-    className={`grid grid-cols-[32px_1fr] gap-4 items-start ${
-      highlight ? "animate-pulse" : ""
-    }`}
-  >
+  <div className="grid grid-cols-[36px_1fr] gap-4 items-start">
     <div
-      className={`p-2 rounded-sm flex-shrink-0 ${
-        highlight ? "bg-amber-100 text-amber-600" : "bg-gray-100 text-gray-400"
+      className={`p-2 rounded-lg ${
+        highlight ? "bg-[#b9e5ff] text-[#1e9fe6]" : "bg-gray-100 text-gray-400"
       }`}
     >
       {icon}
     </div>
+
     <div>
-      <p className="text-sm text-gray-500 mb-1">{label}</p>
+      <p className="text-xs text-gray-500 mb-1">{label}</p>
       {children}
     </div>
   </div>
@@ -1027,13 +1032,15 @@ const Field = ({ icon, label, children, highlight }) => (
 
 const LinkValue = ({ href, children }) => {
   if (!href) return <Value>—</Value>;
+
   const url = href.startsWith("http") ? href : `https://${href}`;
+
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-medium text-blue-600 hover:underline break-all"
+      className="font-medium text-[#39b7fb] hover:underline break-all"
     >
       {children}
     </a>
@@ -1051,14 +1058,9 @@ const CircularProgress = ({ percentage }) => {
   const circumference = normalizedRadius * 2 * Math.PI;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
-  // Color based on percentage
-  let strokeColor = "#EF4444"; // Red
-  if (percentage >= 75) strokeColor = "#10B981"; // Green
-  else if (percentage >= 50) strokeColor = "#F59E0B"; // Amber
-  else if (percentage >= 25) strokeColor = "#3B82F6"; // Blue
-
   return (
-    <svg height="150" width="150" className="drop-shadow-sm">
+    <svg height="150" width="150">
+      {/* Track */}
       <circle
         stroke="#E5E7EB"
         fill="transparent"
@@ -1067,8 +1069,10 @@ const CircularProgress = ({ percentage }) => {
         cx={radius}
         cy={radius}
       />
+
+      {/* Progress */}
       <circle
-        stroke={strokeColor}
+        stroke="#39b7fb"
         fill="transparent"
         strokeWidth={stroke}
         strokeDasharray={`${circumference} ${circumference}`}
@@ -1085,6 +1089,7 @@ const CircularProgress = ({ percentage }) => {
 
 const CompletionBar = ({ label, filled, total }) => {
   const percentage = Math.round((filled / total) * 100);
+
   return (
     <div>
       <div className="flex justify-between items-center mb-1">
@@ -1093,15 +1098,10 @@ const CompletionBar = ({ label, filled, total }) => {
           {filled}/{total}
         </span>
       </div>
+
       <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-300 ${
-            percentage === 100
-              ? "bg-green-500"
-              : percentage >= 50
-              ? "bg-blue-500"
-              : "bg-amber-500"
-          }`}
+          className="h-full bg-[#39b7fb] rounded-full transition-all duration-300"
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -1110,7 +1110,7 @@ const CompletionBar = ({ label, filled, total }) => {
 };
 
 const ExperienceSection = ({
-  type, // "work" | "project" | "education"
+  type,
   title,
   items,
   editMode,
@@ -1136,7 +1136,9 @@ const ExperienceSection = ({
         <div className="mb-6">
           <button
             onClick={onAdd}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-sm text-sm font-medium hover:bg-blue-100 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg
+                       bg-[#39b7fb]/10 text-[#39b7fb] text-sm font-medium
+                       hover:bg-[#39b7fb]/20 transition"
           >
             <PencilSquareIcon className="w-4 h-4" />
             Add {title.toLowerCase()}
@@ -1146,41 +1148,46 @@ const ExperienceSection = ({
 
       <div className="space-y-4">
         {items.length === 0 ? (
-          <div className="text-center py-4 text-gray-500">
+          <div className="text-center py-6 text-sm text-gray-500">
             {editMode
-              ? `No ${title.toLowerCase()} added yet.`
+              ? `No ${title.toLowerCase()} added yet`
               : `No ${title.toLowerCase()} listed`}
           </div>
         ) : (
           items.map((item, index) => (
             <div
               key={index}
-              className="border border-gray-200 rounded-sm p-6 relative group"
+              className="relative rounded-xl border border-gray-100
+                         bg-white p-6 group hover:border-[#39b7fb]/40 transition"
             >
+              {/* REMOVE */}
               {editMode && (
                 <button
                   onClick={() => onRemove(index)}
-                  className="absolute -top-2 -right-2 bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-red-600 opacity-0 group-hover:opacity-100 transition"
+                  className="absolute top-3 right-3 text-gray-400
+                             hover:text-gray-700 transition opacity-0
+                             group-hover:opacity-100"
                 >
                   ×
                 </button>
               )}
 
-              {/* ================= VIEW MODE ================= */}
+              {/* VIEW MODE */}
               {!editMode ? (
                 <div className="space-y-3">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold text-gray-900">
-                        {getTitle(item)}
-                      </h4>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-medium text-gray-900">
+                      {getTitle(item)}
+                    </h4>
 
-                      {getSubtitle(item) && (
-                        <span className="px-2.5 py-1 text-xs bg-blue-50 text-blue-700 rounded-full">
-                          {getSubtitle(item)}
-                        </span>
-                      )}
-                    </div>
+                    {getSubtitle(item) && (
+                      <span
+                        className="px-2.5 py-1 text-xs rounded-full
+                                       bg-[#39b7fb]/10 text-[#39b7fb]"
+                      >
+                        {getSubtitle(item)}
+                      </span>
+                    )}
                   </div>
 
                   {item.description && (
@@ -1195,13 +1202,13 @@ const ExperienceSection = ({
                           : `https://${item.project_link}`
                       }
                       target="_blank"
-                      className="text-sm text-blue-600 hover:underline"
+                      className="text-sm font-medium text-[#39b7fb] hover:underline"
                     >
-                      View Project
+                      View project
                     </a>
                   )}
 
-                  <div className="text-xs text-gray-500 ">
+                  <div className="text-xs text-gray-500">
                     {type === "work" && (
                       <span>
                         {item.start_date} —{" "}
@@ -1211,16 +1218,15 @@ const ExperienceSection = ({
 
                     {type === "education" && (
                       <span>
-                        {item.start_year} - {item.end_year}
+                        {item.start_year} – {item.end_year}
                       </span>
                     )}
                   </div>
                 </div>
               ) : (
-                /* ================= EDIT MODE ================= */
+                /* EDIT MODE */
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* -------- WORK -------- */}
                     {type === "work" && (
                       <>
                         <FieldSimple
@@ -1262,7 +1268,6 @@ const ExperienceSection = ({
                       </>
                     )}
 
-                    {/* -------- PROJECT -------- */}
                     {type === "project" && (
                       <>
                         <FieldSimple
@@ -1270,7 +1275,6 @@ const ExperienceSection = ({
                           value={item.project_name}
                           onChange={(v) => onUpdate(index, "project_name", v)}
                         />
-
                         <FieldSimple
                           label="Project Link"
                           value={item.project_link}
@@ -1279,7 +1283,6 @@ const ExperienceSection = ({
                       </>
                     )}
 
-                    {/* -------- EDUCATION -------- */}
                     {type === "education" && (
                       <>
                         <FieldSimple
@@ -1287,23 +1290,20 @@ const ExperienceSection = ({
                           value={item.degree}
                           onChange={(v) => onUpdate(index, "degree", v)}
                         />
-
                         <FieldSimple
                           label="University"
                           value={item.university}
                           onChange={(v) => onUpdate(index, "university", v)}
                         />
-
                         <FieldSimple
-                          label="Start Year"
                           type="number"
+                          label="Start Year"
                           value={item.start_year}
                           onChange={(v) => onUpdate(index, "start_year", v)}
                         />
-
                         <FieldSimple
-                          label="End Year"
                           type="number"
+                          label="End Year"
                           value={item.end_year}
                           onChange={(v) => onUpdate(index, "end_year", v)}
                         />
@@ -1322,7 +1322,10 @@ const ExperienceSection = ({
                         onChange={(e) =>
                           onUpdate(index, "description", e.target.value)
                         }
-                        className="w-full border border-gray-200 rounded-sm p-2 text-sm text-gray-500"
+                        className="w-full rounded-lg border border-gray-200
+                                   px-3 py-2 text-sm text-gray-700
+                                   focus:outline-none focus:ring-2
+                                   focus:ring-[#39b7fb]/30"
                       />
                     </div>
                   )}
@@ -1349,8 +1352,11 @@ const FieldSimple = ({
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm text-sm"
       placeholder={placeholder}
+      className="w-full rounded-lg border border-gray-200
+                 px-3 py-2 text-sm text-gray-700
+                 focus:outline-none focus:ring-2
+                 focus:ring-[#39b7fb]/30"
     />
   </div>
 );
@@ -1361,7 +1367,7 @@ const FieldCheckbox = ({ label, checked, onChange }) => (
       type="checkbox"
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
-      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-200 rounded cursor-pointer"
+      className="accent-[#39b7fb]"
     />
     <span className="text-gray-700">{label}</span>
   </label>

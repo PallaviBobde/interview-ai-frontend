@@ -10,15 +10,15 @@ import Button from "../../../components/ui/Button";
 
 const StatusBadge = ({ status }) => {
   const map = {
-    applied: "bg-blue-100 text-blue-800",
-    shortlisted: "bg-yellow-100 text-yellow-800",
-    rejected: "bg-red-100 text-red-800",
-    hired: "bg-green-100 text-green-800",
+    applied: "bg-[#39b7fb]/20 text-[#39b7fb]",
+    shortlisted: "bg-yellow-50 text-yellow-700",
+    rejected: "bg-red-50 text-red-600",
+    hired: "bg-green-50 text-green-600",
   };
 
   return (
     <span
-      className={`px-3 py-1 text-xs font-semibold rounded-full ${map[status]}`}
+      className={`px-3 py-1 text-xs font-medium rounded-full ${map[status]}`}
     >
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
@@ -62,7 +62,7 @@ export default function RecruiterApplicationsPage() {
                 last_name,
                 experience_years
               )
-            `
+            `,
             )
             .in("job_posting_id", jobIds)
             .order("applied_at", { ascending: false })
@@ -102,9 +102,9 @@ export default function RecruiterApplicationsPage() {
         applications: job.applications.map((app) =>
           app.id === applicationId
             ? { ...app, application_status: newStatus }
-            : app
+            : app,
         ),
-      }))
+      })),
     );
 
     const { error } = await supabase
@@ -122,7 +122,7 @@ export default function RecruiterApplicationsPage() {
 
   const totalApplications = useMemo(
     () => jobs.reduce((sum, j) => sum + j.applications.length, 0),
-    [jobs]
+    [jobs],
   );
 
   if (loading) {
@@ -133,36 +133,38 @@ export default function RecruiterApplicationsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-500">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
+      <div className="max-w-7xl mx-auto px-4 md:px-4 py-4 space-y-4">
         {/* HEADER */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Applications</h1>
-            <p className="text-sm text-gray-600">
+            <h1 className="text-xl font-semibold text-gray-900">
+              Applications
+            </h1>
+            <p className="text-sm text-gray-500">
               {totalApplications} total candidates
             </p>
           </div>
 
-          <div className="relative w-full md:w-72">
+          <div className="relative w-full sm:w-72 bg-white">
             <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
             <input
               placeholder="Search candidate..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-sm focus:ring-2 focus:ring-blue-500/20"
+              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
             />
           </div>
         </div>
 
         {/* STATUS FILTER */}
-        <div className="flex gap-4 border-b border-gray-200">
+        <div className="flex gap-6 border-b border-gray-100">
           {["all", "applied", "shortlisted", "rejected", "hired"].map((s) => (
             <button
               key={s}
               onClick={() => setStatus(s)}
-              className={`pb-3 text-sm font-medium border-b-2 ${
+              className={`pb-3 text-sm font-medium transition border-b-2 ${
                 status === s
-                  ? "border-blue-600 text-blue-600"
+                  ? "border-[#39b7fb] text-[#39b7fb]"
                   : "border-transparent text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -182,10 +184,13 @@ export default function RecruiterApplicationsPage() {
             return (
               <div
                 key={job.id}
-                className="bg-white border border-gray-200 rounded-sm overflow-hidden"
+                className="bg-white border border-gray-100 rounded-xl overflow-hidden"
               >
                 {/* JOB HEADER */}
-                <Link href={`/dashboard/recruiter/jobs/${job.id}`} className="px-4 py-4 border-b border-gray-200 flex items-center justify-between">
+                <Link
+                  href={`/dashboard/recruiter/jobs/${job.id}`}
+                  className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex items-center justify-between"
+                >
                   <div>
                     <h3 className="font-semibold text-gray-900">{job.title}</h3>
                     <p className="text-sm text-gray-500">
@@ -194,100 +199,91 @@ export default function RecruiterApplicationsPage() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {/* JOB DETAIL */}
-                    {/* <Link
-                      href={`/dashboard/recruiter/jobs/${job.id}`}
-                      className="px-3 py-1.5 text-sm border border-gray-200 rounded-sm text-gray-700 hover:bg-gray-100"
+                    <Button
+                      href={`/dashboard/recruiter/jobs/${job.id}/applications`}
                     >
-                      View Job
-                    </Link> */}
-
-                    <Button href={`/dashboard/recruiter/jobs/${job.id}/applications`}>
                       View all →
                     </Button>
-
                   </div>
                 </Link>
 
                 {/* TABLE */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-separate border-spacing-0">
-                    <thead className="bg-gray-50 border-b border-gray-200">
-                      <tr>
-                        <th className="px-4 py-3 text-left">Candidate</th>
+                    <thead className="bg-white border-b border-gray-100 text-gray-500">
+                      <th className="px-4 py-3 text-left">Candidate</th>
 
-                        <th className="px-4 py-3 border-l border-gray-200">
-                          Experience
-                        </th>
-                        <th className="px-4 py-3 border-l border-gray-200">
-                          Status
-                        </th>
+                      <th className="px-4 py-3 border-l border-gray-100">
+                        Experience
+                      </th>
+                      <th className="px-4 py-3 border-l border-gray-100">
+                        Status
+                      </th>
 
-                        {questions.map((_, i) => (
-                          <th
-                            key={i}
-                            className="px-4 py-3 border-l border-gray-200"
-                          >
-                            Q{i + 1}
-                          </th>
-                        ))}
+                      {questions.map((_, i) => (
+                        <th
+                          key={i}
+                          className="px-4 py-3 border-l border-gray-100"
+                        >
+                          Q{i + 1}
+                        </th>
+                      ))}
 
-                        <th className="px-4 py-3 border-l border-gray-200">
-                          Applied
-                        </th>
-                        <th className="px-4 py-3 border-l border-gray-200 text-center">
-                          Shortlist
-                        </th>
-                        <th className="px-4 py-3 border-l border-gray-200 text-center">
-                          Reject
-                        </th>
-                        <th className="px-4 py-3 border-l border-gray-200 text-center">
-                          Hire
-                        </th>
-                      </tr>
+                      <th className="px-4 py-3 border-l border-gray-100">
+                        Applied
+                      </th>
+                      <th className="px-4 py-3 border-l border-gray-100 text-center">
+                        Shortlist
+                      </th>
+                      <th className="px-4 py-3 border-l border-gray-100 text-center">
+                        Reject
+                      </th>
+                      <th className="px-4 py-3 border-l border-gray-100 text-center">
+                        Hire
+                      </th>
                     </thead>
 
                     <tbody className="divide-y">
-                      {visibleApplications.map((app) => (
+                      {visibleApplications.slice(0, 3).map((app) => (
                         <tr key={app.id} className="hover:bg-gray-50">
                           <td className="px-4 py-4 font-medium">
                             <Link
                               href={`/dashboard/recruiter/applications/${app.id}`}
-                              className="text-blue-600 hover:underline"
+                              className="text-[#39b7fb] hover:underline"
                             >
                               {app.candidate_profile?.first_name}{" "}
                               {app.candidate_profile?.last_name}
                             </Link>
                           </td>
 
-                          <td className="px-4 py-4 border-l border-gray-200">
+                          <td className="px-4 py-4 border-l border-gray-100">
                             {app.candidate_profile?.experience_years ?? "—"} yrs
                           </td>
 
-                          <td className="px-4 py-4 border-l border-gray-200">
+                          <td className="px-4 py-4 border-l border-gray-100">
                             <StatusBadge status={app.application_status} />
                           </td>
 
                           {questions.map((q, idx) => {
                             const answer = app.screening_answers?.find(
-                              (a) => a.question === q.question
+                              (a) => a.question === q.question,
                             )?.answer;
                             return (
                               <td
                                 key={idx}
-                                className="px-4 py-4 border-l border-gray-200"
+                                className="px-4 py-4 border-l border-gray-100 max-w-[220px] truncate"
                               >
                                 {answer || "—"}
                               </td>
                             );
                           })}
 
-                          <td className="px-4 py-4 border-l border-gray-200">
+                          <td className="px-4 py-4 border-l border-gray-100">
                             {new Date(app.applied_at).toLocaleDateString()}
                           </td>
 
                           {/* SHORTLIST */}
-                          <td className="px-4 py-4 border-l border-gray-200">
+                          <td className="px-4 py-4 border-l border-gray-100">
                             <input
                               type="checkbox"
                               checked={app.application_status === "shortlisted"}
@@ -295,12 +291,12 @@ export default function RecruiterApplicationsPage() {
                               onChange={() =>
                                 updateApplicationStatus(app.id, "shortlisted")
                               }
-                              className="h-4 w-4 accent-yellow-500"
+                              className="h-4 w-4 accent-[#39b7fb]"
                             />
                           </td>
 
                           {/* REJECT */}
-                          <td className="px-4 py-4 border-l border-gray-200">
+                          <td className="px-4 py-4 border-l border-gray-100">
                             <input
                               type="checkbox"
                               checked={app.application_status === "rejected"}
@@ -311,12 +307,12 @@ export default function RecruiterApplicationsPage() {
                               onChange={() =>
                                 updateApplicationStatus(app.id, "rejected")
                               }
-                              className="h-4 w-4 accent-red-600"
+                              className="h-4 w-4 accent-[#39b7fb]"
                             />
                           </td>
 
                           {/* HIRE */}
-                          <td className="px-4 py-4 border-l border-gray-200">
+                          <td className="px-4 py-4 border-l border-gray-100">
                             <input
                               type="checkbox"
                               checked={app.application_status === "hired"}
@@ -326,32 +322,23 @@ export default function RecruiterApplicationsPage() {
                               onChange={() =>
                                 updateApplicationStatus(app.id, "hired")
                               }
-                              className="h-4 w-4 accent-green-600"
+                              className="h-4 w-4 accent-[#39b7fb]"
                             />
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-
-                  {hasMore && (
-                    <div className="px-4 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
-                      <Link
-                        href={`/dashboard/recruiter/jobs/${job.id}/applications`}
-                        className="text-sm font-medium text-blue-600 hover:text-blue-700"
-                      >
-                        View all applications →
-                      </Link>
-                    </div>
-                  )}
                 </div>
               </div>
             );
           })}
-
           {jobs.length === 0 && (
-            <div className="p-12 text-center text-gray-500">
-              No applications found.
+            <div className="bg-white border border-dashed border-gray-200 rounded-xl py-16 text-center">
+              <p className="text-sm text-gray-600">No applications found</p>
+              <p className="mt-1 text-xs text-gray-400">
+                Try adjusting filters or search
+              </p>
             </div>
           )}
         </div>

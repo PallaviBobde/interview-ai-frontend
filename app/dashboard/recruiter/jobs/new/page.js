@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../../../../../lib/supabaseClient";
 import { useAuth } from "../../../../../providers/AuthProvider";
 import { SparklesIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import Button from "../../../../components/ui/Button";
 
 export default function CreateJobPage() {
   const router = useRouter();
@@ -156,7 +157,7 @@ export default function CreateJobPage() {
 
   const updateScreeningQuestion = (index, field, value) => {
     const updated = screeningQuestions.map((q, i) =>
-      i === index ? { ...q, [field]: value } : q
+      i === index ? { ...q, [field]: value } : q,
     );
     setScreeningQuestions(updated);
     // setForm({ ...form, screening_questions: updated });
@@ -188,6 +189,7 @@ export default function CreateJobPage() {
       form.experience_min > form.experience_max
     ) {
       setError("Minimum experience cannot exceed maximum experience.");
+      setLoading(false);
       return;
     }
 
@@ -258,7 +260,7 @@ export default function CreateJobPage() {
             experience_min: form.experience_min,
             experience_max: form.experience_max,
           }),
-        }
+        },
       );
 
       const data = await res.json();
@@ -276,23 +278,36 @@ export default function CreateJobPage() {
     }
   };
 
+  useEffect(() => {
+    setForm((prev) => {
+      if (prev.application_deadline) return prev;
+
+      const today = new Date();
+      today.setDate(today.getDate() + 30);
+
+      return {
+        ...prev,
+        application_deadline: today.toISOString().split("T")[0],
+      };
+    });
+  }, []);
+
   return (
     <div className="mx-auto p-6 gap-4 text-gray-700">
       {/* LEFT FORM */}
       <div className="lg:col-span-2">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Create Job Posting
-            </h1>
-            <p className="text-gray-600 mt-1">
-              Fill in the details or use AI to generate a complete job
-              description
-            </p>
-          </div>
+        {/* <div className="max-w-5xl mx-auto p-6 space-y-6 text-gray-700"> */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold text-gray-900">
+            Create Job Posting
+          </h1>
+          <p className="text-gray-600">
+            Fill in the details or use AI to generate a complete job description
+          </p>
         </div>
+        {/* </div> */}
 
-        <div className="bg-white border border-gray-200 rounded-sm p-8 space-y-4">
+        <div className="bg-white border border-gray-200 rounded-xl p-8 space-y-6">
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -302,7 +317,8 @@ export default function CreateJobPage() {
                 value={form.title}
                 onChange={handleChange}
                 placeholder="e.g. Senior Frontend Developer"
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               />
             </div>
 
@@ -319,7 +335,8 @@ export default function CreateJobPage() {
                   setTimeout(() => setLocationResults([]), 150);
                 }}
                 placeholder="Start typing city, state, country"
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               />
 
               {locationResults.length > 0 && (
@@ -351,7 +368,8 @@ export default function CreateJobPage() {
                 name="employment_type"
                 value={form.employment_type}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               >
                 <option value="full_time">Full Time</option>
                 <option value="part_time">Part Time</option>
@@ -366,7 +384,8 @@ export default function CreateJobPage() {
                 name="work_mode"
                 value={form.work_mode || ""}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               >
                 <option value="">Select</option>
                 <option value="remote">Remote</option>
@@ -388,7 +407,8 @@ export default function CreateJobPage() {
                 min="0"
                 value={form.experience_min || ""}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               />
             </div>
             <div className="space-y-1">
@@ -401,7 +421,8 @@ export default function CreateJobPage() {
                 min="0"
                 value={form.experience_max || ""}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               />
             </div>
             <div className="space-y-1">
@@ -412,52 +433,78 @@ export default function CreateJobPage() {
                 min="1"
                 value={form.openings_count}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               />
             </div>
           </div>
 
-          {/* Salary */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-sm">
+          {/* SALARY */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-lg bg-[#39b7fb]/5 border border-[#39b7fb]/20">
             <div className="space-y-1">
-              <label className="text-xs text-gray-700">Min</label>
+              <label className="text-xs font-medium text-gray-700">
+                Min Salary
+              </label>
               <input
                 name="salary_min"
                 type="number"
                 value={form.salary_min || ""}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500"
+                placeholder="e.g. 600000"
+                className="w-full rounded-lg px-3 py-2 text-sm
+      border border-gray-200
+      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+      focus:border-[#39b7fb] bg-white"
               />
             </div>
+
             <div className="space-y-1">
-              <label className="text-xs text-gray-700">Max</label>
+              <label className="text-xs font-medium text-gray-700">
+                Max Salary
+              </label>
               <input
                 name="salary_max"
                 type="number"
                 value={form.salary_max || ""}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500"
+                placeholder="e.g. 1200000"
+                className="w-full rounded-lg px-3 py-2 text-sm
+      border border-gray-200
+      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+      focus:border-[#39b7fb] bg-white"
               />
             </div>
+
             <div className="space-y-1">
-              <label className="text-xs text-gray-700">Currency</label>
+              <label className="text-xs font-medium text-gray-700">
+                Currency
+              </label>
               <select
                 name="salary_currency"
                 value={form.salary_currency}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg px-3 py-2 text-sm bg-white
+      border border-gray-200
+      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+      focus:border-[#39b7fb]"
               >
                 <option value="INR">₹ INR</option>
                 <option value="USD">$ USD</option>
               </select>
             </div>
+
             <div className="space-y-1">
-              <label className="text-xs text-gray-700">Period</label>
+              <label className="text-xs font-medium text-gray-700">
+                Period
+              </label>
               <select
                 name="salary_period"
                 value={form.salary_period || ""}
                 onChange={handleChange}
-                className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg px-3 py-2 text-sm bg-white
+      border border-gray-200
+      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+      focus:border-[#39b7fb]"
               >
                 <option value="">Select</option>
                 <option value="yearly">Per Year</option>
@@ -467,19 +514,25 @@ export default function CreateJobPage() {
           </div>
 
           {/* Skills */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Required Skills */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* REQUIRED SKILLS */}
             <div className="space-y-2">
-              <label className="text-sm text-gray-700">Required Skills</label>
+              <label className="text-sm font-medium text-gray-700">
+                Required Skills
+              </label>
               <p className="text-xs text-gray-500">
                 Press Enter or comma to add • Max {MAX_REQUIRED_SKILLS}
               </p>
 
-              <div className="flex flex-wrap gap-2 border border-gray-200 rounded-sm p-2 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div
+                className="flex flex-wrap gap-2 border border-gray-200 rounded-lg p-2
+      focus-within:ring-2 focus-within:ring-[#39b7fb]/40"
+              >
                 {requiredSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="flex items-center gap-1 bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm"
+                    className="flex items-center gap-1 px-3 py-1 rounded-full text-sm
+          bg-[#b9e5ff] text-[#0b6fa8]"
                   >
                     {skill}
                     <button
@@ -499,9 +552,11 @@ export default function CreateJobPage() {
                       : "Type skill and press Enter"
                   }
                   onKeyDown={(e) => handleSkillKeyDown(e, "required")}
-                  className="flex-1 min-w-[120px] outline-none p-1 text-sm disabled:opacity-50"
+                  className="flex-1 min-w-[160px] px-2 py-1 text-sm
+        outline-none bg-transparent disabled:opacity-50"
                 />
               </div>
+
               {/* Suggested Skills */}
               {requiredSkills.length < MAX_REQUIRED_SKILLS && (
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -512,7 +567,9 @@ export default function CreateJobPage() {
                       <button
                         key={skill}
                         onClick={() => addSkill(skill, "required")}
-                        className="px-3 py-1 text-xs bg-gray-100 hover:bg-indigo-100 hover:text-indigo-700 rounded-full transition"
+                        className="px-3 py-1 text-xs rounded-full transition
+              bg-[#b9e5ff]/60 text-[#0b6fa8]
+              hover:bg-[#39b7fb] hover:text-white"
                       >
                         + {skill}
                       </button>
@@ -521,18 +578,24 @@ export default function CreateJobPage() {
               )}
             </div>
 
-            {/* Optional Skills */}
+            {/* OPTIONAL SKILLS */}
             <div className="space-y-2">
-              <label className="text-sm text-gray-700">Optional Skills</label>
+              <label className="text-sm font-medium text-gray-700">
+                Optional Skills
+              </label>
               <p className="text-xs text-gray-500">
-                Press Enter or comma to add • Max {MAX_REQUIRED_SKILLS}
+                Press Enter or comma to add • Max {MAX_OPTIONAL_SKILLS}
               </p>
 
-              <div className="flex flex-wrap gap-2 border border-gray-200 rounded-sm p-2 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div
+                className="flex flex-wrap gap-2 border border-gray-200 rounded-lg p-2
+      focus-within:ring-2 focus-within:ring-[#39b7fb]/40"
+              >
                 {optionalSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="flex items-center gap-1 bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm"
+                    className="flex items-center gap-1 px-3 py-1 rounded-full text-sm
+          bg-gray-100 text-gray-700"
                   >
                     {skill}
                     <button
@@ -545,76 +608,112 @@ export default function CreateJobPage() {
                 ))}
 
                 <input
-                  placeholder="Optional skill"
-                  disabled={optionalSkills.length >= MAX_REQUIRED_SKILLS}
+                  disabled={optionalSkills.length >= MAX_OPTIONAL_SKILLS}
+                  placeholder={
+                    optionalSkills.length >= MAX_OPTIONAL_SKILLS
+                      ? "Skill limit reached"
+                      : "Optional skill"
+                  }
                   onKeyDown={(e) => handleSkillKeyDown(e, "optional")}
-                  className="flex-1 min-w-[120px] outline-none p-1 text-sm"
+                  className="flex-1 min-w-[160px] px-2 py-1 text-sm
+        outline-none bg-transparent disabled:opacity-50"
                 />
               </div>
             </div>
           </div>
 
-          {/* Screening Questions */}
-          <div className="space-y-3 border border-gray-200 p-2 rounded-sm">
-            <div className="flex items-center justify-between">
-              <label className="text-sm text-gray-700">
+          {/* SCREENING QUESTIONS */}
+          <div
+            className="space-y-4 p-4 rounded-lg
+  bg-gray-50"
+          >
+            {/* HEADER */}
+            <div className="flex items-center justify-between pb-2 border-b border-gray-200">
+              <label className="text-sm font-medium text-gray-800">
                 Screening Questions
               </label>
-              <button
+
+              <Button
                 onClick={addScreeningQuestion}
-                className="flex items-center gap-1 px-3 py-1.5 text-blue-500 border border-blue-500 rounded-sm transition-colors"
+                leftIcon={<PlusIcon className="w-4 h-4" />}
+                variant="outline"
               >
-                <PlusIcon className="w-4 h-4" />
                 Add Question
-              </button>
+              </Button>
             </div>
-            {screeningQuestions.map((question, index) => (
-              <div
-                key={index}
-                className="flex gap-3 items-start p-4 bg-gray-50 rounded-sm group"
-              >
-                <div className="flex-1 space-y-2">
-                  <input
-                    placeholder="Enter question..."
-                    value={question.question}
-                    onChange={(e) =>
-                      updateScreeningQuestion(index, "question", e.target.value)
-                    }
-                    className="w-full border border-gray-200 p-3 rounded-sm focus:ring-2 focus:ring-indigo-500"
-                  />
-                  <select
-                    value={question.type}
-                    onChange={(e) =>
-                      updateScreeningQuestion(index, "type", e.target.value)
-                    }
-                    className="w-full border border-gray-200 p-2 rounded-sm text-sm focus:ring-1 focus:ring-indigo-500"
-                  >
-                    <option value="text">Short Text</option>
-                    <option value="number">Number</option>
-                    <option value="email">Email</option>
-                    <option value="phone">Phone</option>
-                    <option value="multiple_choice">Multiple Choice</option>
-                  </select>
-                </div>
-                <button
-                  onClick={() => removeScreeningQuestion(index)}
-                  className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-sm transition-colors -mt-1"
+
+            {/* QUESTIONS LIST */}
+            <div className="space-y-3">
+              {screeningQuestions.map((question, index) => (
+                <div
+                  key={index}
+                  className="flex gap-3 items-start p-4
+        bg-white border border-gray-200 rounded-lg
+        hover:border-[#39b7fb]/40 transition group"
                 >
-                  <TrashIcon className="w-5 h-5" />
-                </button>
-              </div>
-            ))}
+                  <div className="flex-1 space-y-2">
+                    <input
+                      placeholder="Enter screening question..."
+                      value={question.question}
+                      onChange={(e) =>
+                        updateScreeningQuestion(
+                          index,
+                          "question",
+                          e.target.value,
+                        )
+                      }
+                      className="w-full rounded-lg px-3 py-2 text-sm
+            border border-gray-200
+            focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+            focus:border-[#39b7fb]"
+                    />
+
+                    <select
+                      value={question.type}
+                      onChange={(e) =>
+                        updateScreeningQuestion(index, "type", e.target.value)
+                      }
+                      className="w-full rounded-lg px-3 py-2 text-sm bg-white
+            border border-gray-200
+            focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+            focus:border-[#39b7fb]"
+                    >
+                      <option value="text">Short Text</option>
+                      <option value="number">Number</option>
+                      <option value="email">Email</option>
+                      <option value="phone">Phone</option>
+                      <option value="multiple_choice">Multiple Choice</option>
+                    </select>
+                  </div>
+
+                  <button
+                    onClick={() => removeScreeningQuestion(index)}
+                    className="p-2 rounded-lg
+          text-gray-400 hover:text-red-500
+          hover:bg-red-50 transition-colors"
+                  >
+                    <TrashIcon className="w-5 h-5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Description */}
-          <div className="space-y-1">
+          {/* JOB DESCRIPTION */}
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-sm text-gray-700">Job Description *</label>
+              <label className="text-sm font-medium text-gray-800">
+                Job Description *
+              </label>
+
               <button
                 type="button"
                 onClick={generateDescriptionFromTitle}
                 disabled={aiLoading || !form.title}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-indigo-50 text-indigo-600 rounded-sm hover:bg-indigo-100 disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1.5 text-sm
+      bg-[#39b7fb]/10 text-[#39b7fb]
+      rounded-lg hover:bg-[#39b7fb]/20
+      disabled:opacity-50 transition"
               >
                 <SparklesIcon className="w-4 h-4" />
                 {aiLoading ? "Generating..." : "Auto-generate"}
@@ -625,55 +724,85 @@ export default function CreateJobPage() {
               name="description"
               value={form.description}
               onChange={handleChange}
-              rows={8}
+              rows={10}
               placeholder="Describe the role, responsibilities, and what you're looking for..."
-              className="w-full border border-gray-200 p-2 rounded-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-vertical"
+              className="w-full rounded-lg px-3 py-2 text-sm
+    border border-gray-200
+    focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+    focus:border-[#39b7fb]
+    resize-y"
             />
           </div>
 
           {/* Advanced Options */}
-          <div className="p-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-sm">
-            <h3 className="font-semibold text-lg mb-4 text-gray-800">
+          <div
+            className="p-6 rounded-lg
+  bg-[#39b7fb]/5 border border-[#39b7fb]/20"
+          >
+            <h3 className="font-semibold text-lg mb-4 text-gray-900">
               Advanced Options
             </h3>
-            <div className="grid grid-cols-1  gap-4">
-              <div className="flex flex-wrap gap-4 text-sm">
-                <label className="flex items-center gap-2 p-3 bg-white rounded-sm">
+
+            <div className="grid grid-cols-1 gap-4">
+              {/* TOGGLES */}
+              <div className="flex flex-wrap gap-3 text-sm">
+                <label
+                  className="flex items-center gap-2 px-4 py-2
+        bg-white border border-gray-200 rounded-lg
+        hover:border-[#39b7fb]/40 transition"
+                >
                   <input
                     type="checkbox"
                     name="ai_interview_enabled"
                     checked={form.ai_interview_enabled}
                     onChange={handleCheckboxChange}
+                    className="accent-[#39b7fb]"
                   />
                   AI Interview
                 </label>
-                <label className="flex items-center gap-2 p-3 bg-white rounded-sm">
+
+                <label
+                  className="flex items-center gap-2 px-4 py-2
+        bg-white border border-gray-200 rounded-lg
+        hover:border-[#39b7fb]/40 transition"
+                >
                   <input
                     type="checkbox"
                     name="auto_reject_enabled"
                     checked={form.auto_reject_enabled}
                     onChange={handleCheckboxChange}
+                    className="accent-[#39b7fb]"
                   />
                   Auto Reject
                 </label>
-                <label className="flex items-center gap-2 p-3 bg-white rounded-sm">
+
+                <label
+                  className="flex items-center gap-2 px-4 py-2
+        bg-white border border-gray-200 rounded-lg
+        hover:border-[#39b7fb]/40 transition"
+                >
                   <input
                     type="checkbox"
                     name="is_featured"
                     checked={form.is_featured}
                     onChange={handleCheckboxChange}
+                    className="accent-[#39b7fb]"
                   />
                   Featured
                 </label>
-                {form.ai_interview_enabled && (
-                  <p className="text-sm text-indigo-600 mt-2">
-                    You’ll be redirected to set up the AI interview after
-                    publishing
-                  </p>
-                )}
               </div>
+
+              {/* AI NOTE */}
+              {form.ai_interview_enabled && (
+                <p className="text-sm text-[#39b7fb]">
+                  You’ll be redirected to set up the AI interview after
+                  publishing
+                </p>
+              )}
+
+              {/* DEADLINE */}
               <div>
-                <label className="block text-sm text-gray-700 ">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
                   Application Deadline
                 </label>
                 <input
@@ -681,33 +810,37 @@ export default function CreateJobPage() {
                   name="application_deadline"
                   value={form.application_deadline || ""}
                   onChange={handleChange}
-                  className="w-full bg-white border border-gray-200 p-4 rounded-sm focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg px-3 py-2 text-sm bg-white
+  border border-gray-200
+  focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+  focus:border-[#39b7fb]"
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  Default is 30 days from today. You can change this anytime.
+                </p>
               </div>
             </div>
           </div>
 
           {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-sm">
-              <p className="text-red-700">{error}</p>
+            <div className="flex items-start gap-2 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <span className="text-red-500 font-bold">!</span>
+              <p className="text-red-700 text-sm">{error}</p>
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-end pt-4">
-            <button
+          <div className="pt-6 flex flex-col sm:flex-row gap-3 justify-end">
+            <Button
               onClick={() => submitJob("draft")}
               disabled={loading}
-              className="px-4 py-3 border border-gray-200 bg-white rounded-sm hover:bg-gray-50 font-medium transition-colors flex-1 sm:flex-none"
+              variant="secondary"
             >
+              {" "}
               {loading ? "Saving..." : "Save Draft"}
-            </button>
-            <button
-              onClick={() => submitJob("open")}
-              disabled={loading}
-              className="px-4 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-sm font-semibold transition-all flex-1 sm:flex-none"
-            >
+            </Button>
+            <Button onClick={() => submitJob("open")} disabled={loading}>
               {loading ? "Publishing..." : "Publish Job"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

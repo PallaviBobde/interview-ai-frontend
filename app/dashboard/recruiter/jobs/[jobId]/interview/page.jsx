@@ -4,10 +4,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../../../lib/supabaseClient";
 import { useAuth } from "../../../../../../providers/AuthProvider";
-import {
-  SparklesIcon,
-  CheckCircleIcon,
-} from "@heroicons/react/24/outline";
+import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import Button from "../../../../../components/ui/Button";
 
 export default function JobInterviewPage() {
   const { jobId } = useParams();
@@ -78,63 +76,69 @@ export default function JobInterviewPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className=" mx-auto px-4 md:px-4 py-4 space-y-4">
-        {/* BACK */}
-        {/* <button
+        <button
           onClick={() => router.push(`/dashboard/recruiter/jobs/${jobId}`)}
           className="text-sm text-gray-500 hover:text-gray-800"
         >
           ← Back to job
-        </button> */}
+        </button>
 
         {/* HEADER */}
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold text-gray-900">
-            AI Interview Setup
-          </h1>
-          <p className="text-gray-600">
-            {job?.title}
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">
+              AI Interview Setup
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              For role: <span className="font-medium">{job?.title}</span>
+            </p>
+          </div>
+
+          {interview ? (
+            <span className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full bg-green-100 text-green-700">
+              <CheckCircleIcon className="w-4 h-4" />
+              Live
+            </span>
+          ) : (
+            <span className="inline-flex px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700">
+              Draft
+            </span>
+          )}
         </div>
 
         {/* CONFIGURED STATE */}
         {interview && (
-          <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-lg font-semibold text-gray-900">
-                AI Interview is Live
-              </h2>
+          <div className="rounded-xl border border-gray-100 bg-white p-6 text-gray-700">
+            <div className="flex items-center gap-2 mb-4">
+              <CheckCircleIcon className="w-6 h-6 text-green-600" />
+              <h2 className="text-lg font-semibold">Interview is Live</h2>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4 text-sm">
-              <Info label="Interview Title" value={interview.title} />
+            <div className="grid sm:grid-cols-2 gap-4 text-sm">
+              <Info label="Title" value={interview.title} />
               <Info label="Difficulty" value={interview.difficulty_level} />
-              <Info label="Questions" value={interview.total_questions} />
               <Info label="Type" value={interview.interview_type} />
+              <Info label="Questions" value={interview.total_questions} />
             </div>
 
-            <div className="pt-4 flex justify-end">
-              <button
-                onClick={() =>
+            <div className="flex justify-end mt-6">
+              <Button onClick={() =>
                   router.push(`/dashboard/recruiter/jobs/${jobId}/interviews`)
-                }
-                className="px-5 py-2.5 rounded-sm bg-indigo-600 text-white hover:bg-indigo-700"
-              >
-                View Interview Results
-              </button>
+                } className="py-4">View Candidate Results</Button>
             </div>
           </div>
         )}
 
         {/* CREATE INTERVIEW */}
         {!interview && (
-          <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Create AI Interview
+          <div className="border border-gray-100 rounded-xl bg-white text-gray-700">
+            <div className="border-b border-gray-100 px-6 py-4 flex items-center gap-2">
+              <h2 className="font-semibold text-gray-900">
+                Step 1: Configure AI Interview
               </h2>
             </div>
 
-            <div className="grid gap-4 text-gray-700">
+            <div className="p-6 space-y-5">
               <Input
                 label="Interview Title"
                 value={form.title}
@@ -149,21 +153,32 @@ export default function JobInterviewPage() {
               />
 
               <div className="grid md:grid-cols-3 gap-4">
-                <Select
-                  label="Difficulty"
-                  value={form.difficulty_level}
-                  onChange={(v) =>
-                    setForm({ ...form, difficulty_level: v })
-                  }
-                  options={["easy", "medium", "hard"]}
-                />
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">Difficulty</p>
+                  <div className="flex gap-2">
+                    {["easy", "medium", "hard"].map((level) => (
+                      <button
+                        key={level}
+                        onClick={() =>
+                          setForm({ ...form, difficulty_level: level })
+                        }
+                        className={`px-4 py-2 rounded-lg text-sm border transition
+          ${
+            form.difficulty_level === level
+              ? "bg-[#39b7fb] text-white border-[#39b7fb]"
+              : "border-gray-200 text-gray-600 hover:border-[#39b7fb]/50"
+          }`}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <Select
                   label="Interview Type"
                   value={form.interview_type}
-                  onChange={(v) =>
-                    setForm({ ...form, interview_type: v })
-                  }
+                  onChange={(v) => setForm({ ...form, interview_type: v })}
                   options={["technical", "behavioral", "mixed"]}
                 />
 
@@ -178,13 +193,9 @@ export default function JobInterviewPage() {
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end">
-              <button
-                onClick={createInterview}
-                className="px-4 py-2.5 rounded-sm bg-green-600 text-white hover:bg-green-700 font-medium"
-              >
-                Create Interview
-              </button>
+            <div className="flex justify-end gap-3 pt-6 border-t border-gray-100 m-4">
+              <Button  onClick={() => router.push(`/dashboard/recruiter/jobs/${jobId}`)} variant="secondary" className="py-4">Cancel</Button>
+              <Button onClick={createInterview} className="py-4">Create & Activate Interview</Button>
             </div>
           </div>
         )}
@@ -202,7 +213,7 @@ const Input = ({ label, value, onChange, ...props }) => (
       {...props}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
+      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
     />
   </div>
 );
@@ -215,7 +226,7 @@ const Textarea = ({ label, value, onChange, ...props }) => (
       rows={4}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
+      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
     />
   </div>
 );
@@ -226,7 +237,7 @@ const Select = ({ label, value, onChange, options }) => (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-200 rounded-sm px-3 py-2 text-sm"
+      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
     >
       {options.map((o) => (
         <option key={o} value={o}>
@@ -240,6 +251,8 @@ const Select = ({ label, value, onChange, options }) => (
 const Info = ({ label, value }) => (
   <div>
     <p className="text-xs text-gray-500 mb-1">{label}</p>
-    <p className="font-medium text-gray-900 border border-gray-200 rounded-sm p-2">{value}</p>
+    <p className="font-medium text-gray-900 border border-gray-200 rounded-lg p-2">
+      {value}
+    </p>
   </div>
 );
