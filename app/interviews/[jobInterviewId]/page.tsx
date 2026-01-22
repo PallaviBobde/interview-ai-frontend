@@ -31,10 +31,9 @@ const StageWrapper = ({
 }) => (
   <div
     className={`absolute inset-0 transition-all duration-500 ease-out
-      ${
-        active
-          ? "opacity-100 translate-x-0 scale-100"
-          : "opacity-0 translate-x-6 scale-[0.98] pointer-events-none"
+      ${active
+        ? "opacity-100 translate-x-0 scale-100"
+        : "opacity-0 translate-x-6 scale-[0.98] pointer-events-none"
       }
     `}
   >
@@ -45,7 +44,7 @@ const StageWrapper = ({
 const getSpeechRecognition = () =>
   typeof window !== "undefined"
     ? (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition
+    (window as any).webkitSpeechRecognition
     : null;
 
 const speak = (text: string, onEnd?: () => void) => {
@@ -68,11 +67,10 @@ function AIAvatar({ speaking }: { speaking: boolean }) {
     <div
       className={`w-24 h-24 rounded-full flex items-center justify-center
                   text-white text-xl font-semibold transition-all
-                  ${
-                    speaking
-                      ? "bg-blue-600 shadow-lg scale-105"
-                      : "bg-blue-500 opacity-90"
-                  }`}
+                  ${speaking
+          ? "bg-blue-600 shadow-lg scale-105"
+          : "bg-blue-500 opacity-90"
+        }`}
     >
       AI
     </div>
@@ -146,10 +144,10 @@ export default function InterviewAttemptPage() {
     status === "PERMISSION"
       ? "permission"
       : status === "WAITING"
-      ? "instructions"
-      : status === "FINALIZING"
-      ? "finalizing"
-      : "interview";
+        ? "instructions"
+        : status === "FINALIZING"
+          ? "finalizing"
+          : "interview";
 
   const recognitionRef = useRef<any>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -269,7 +267,7 @@ export default function InterviewAttemptPage() {
     setMessages((m) => [...m, { role: "candidate", content: answer }]);
     setStatus("AI_SPEAKING");
 
-    const res = await fetch("http://localhost:4000/api/interview/message", {
+    const res = await fetch("/api/interview/message", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -286,7 +284,7 @@ export default function InterviewAttemptPage() {
     if (data.completed) {
       setStatus("FINALIZING");
 
-      await fetch("http://localhost:4000/api/interview/end", {
+      await fetch("/api/interview/end", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -346,7 +344,7 @@ export default function InterviewAttemptPage() {
     setStatus("AI_THINKING");
 
     const res = await fetch(
-      "http://localhost:4000/api/interview/start-or-resume",
+      "/api/interview/start-or-resume",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -398,7 +396,7 @@ export default function InterviewAttemptPage() {
 
     setStatus("FINALIZING");
 
-    await fetch("http://localhost:4000/api/interview/end", {
+    await fetch("/api/interview/end", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -523,7 +521,7 @@ export default function InterviewAttemptPage() {
 const PermissionStage = ({ error, onAllow, interviewMeta }) => (
   <div className="h-full flex items-center justify-center p-6 bg-gray-50">
     <div className="w-full max-w-lg bg-white border border-gray-200 rounded-md shadow-sm p-6 space-y-5">
-      
+
       {/* STEP INDICATOR */}
       <div className="flex items-center justify-between text-xs text-gray-500">
         <span className="font-medium text-gray-700">Step 1 of 3</span>
@@ -598,7 +596,7 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
 const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
   <div className="h-full flex items-center justify-center p-6 bg-gray-50">
     <div className="w-full max-w-5xl bg-white border border-gray-200 rounded-md shadow-sm grid md:grid-cols-2 gap-6 p-6">
-      
+
       {/* LEFT – INSTRUCTIONS */}
       <div className="space-y-5">
         {/* STEP INDICATOR */}
@@ -743,9 +741,8 @@ const LiveInterviewStage = ({
         <div
           className={`border border-gray-200 rounded-sm p-6
               flex flex-col items-center justify-center transition
-              ${
-                status === "AI_SPEAKING" ? "ring-2 ring-blue-400 shadow-lg" : ""
-              }`}
+              ${status === "AI_SPEAKING" ? "ring-2 ring-blue-400 shadow-lg" : ""
+            }`}
         >
           <AIAvatar speaking={status === "AI_SPEAKING"} />
 
@@ -762,9 +759,8 @@ const LiveInterviewStage = ({
 
         <div
           className={`border border-gray-200 rounded-sm p-6 transition
-              ${
-                status === "LISTENING" ? "ring-2 ring-green-400 shadow-lg" : ""
-              }`}
+              ${status === "LISTENING" ? "ring-2 ring-green-400 shadow-lg" : ""
+            }`}
         >
           <video
             ref={videoRef}

@@ -247,7 +247,7 @@ export default function CreateJobPage() {
 
     try {
       const res = await fetch(
-        "http://localhost:4000/api/job-description/generate",
+        "/api/job-description/generate",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
