@@ -21,6 +21,7 @@ import {
   PhotoIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
+import Button from "../../../components/ui/Button";
 
 /* ---------------- CONFIG ---------------- */
 
@@ -83,7 +84,7 @@ export default function RecruiterProfilePage() {
           `
   *,
   company:companies (*)
-`
+`,
         )
         .eq("user_id", user.id)
         .single();
@@ -168,18 +169,18 @@ export default function RecruiterProfilePage() {
   /* ---------------- COMPLETION LOGIC ---------------- */
 
   const companyFilled = REQUIRED_COMPANY_FIELDS.filter((f) =>
-    companyForm[f.key]?.trim()
+    companyForm[f.key]?.trim(),
   ).length;
 
   const recruiterFilled = REQUIRED_RECRUITER_FIELDS.filter((f) =>
-    recruiterForm[f.key]?.trim()
+    recruiterForm[f.key]?.trim(),
   ).length;
 
   const totalFields =
     REQUIRED_COMPANY_FIELDS.length + REQUIRED_RECRUITER_FIELDS.length;
 
   const completionPercentage = Math.round(
-    ((companyFilled + recruiterFilled) / totalFields) * 100
+    ((companyFilled + recruiterFilled) / totalFields) * 100,
   );
 
   const missingFields = [
@@ -195,9 +196,7 @@ export default function RecruiterProfilePage() {
     <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6 text-gray-700">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          Company Profile
-        </h1>
+        <h1 className="text-2xl font-bold text-gray-900">Company Profile</h1>
         <p className="text-gray-600">
           This information is visible to candidates during applications & AI
           interviews
@@ -205,17 +204,17 @@ export default function RecruiterProfilePage() {
       </div>
 
       {/* PROFILE SUMMARY */}
-      <div className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+      <div className="bg-white border border-gray-100 rounded-xl p-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
         {/* LEFT */}
         <div className="flex items-start gap-4">
-
           <div className="space-y-1">
             <h2 className="text-xl font-semibold text-gray-900 leading-tight">
               {companyForm.name || "Your Company"}
             </h2>
 
             <p className="text-sm text-gray-500">
-              {companyForm.industry || "Industry"} · {companyForm.company_size || "Size"} ·{" "}
+              {companyForm.industry || "Industry"} ·{" "}
+              {companyForm.company_size || "Size"} ·{" "}
               {companyForm.location || "Location"}
             </p>
 
@@ -227,7 +226,7 @@ export default function RecruiterProfilePage() {
 
             <div className="flex flex-wrap gap-2 mt-2">
               {companyForm.work_mode && (
-                <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700">
+                <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-[#39b7fb]/20 text-[#39b7fb]">
                   {companyForm.work_mode.charAt(0).toUpperCase() +
                     companyForm.work_mode.slice(1)}
                 </span>
@@ -243,14 +242,19 @@ export default function RecruiterProfilePage() {
         </div>
 
         {/* RIGHT */}
-        {!editMode && (
-          <button
+        {editMode ? (
+          <div className="sticky bottom-0 bg-white/90 backdrop-blur flex justify-end gap-3">
+            <Button  onClick={() => setEditMode(false)} leftIcon={<XMarkIcon className="w-4 h-4" />} variant="secondary">Cancel</Button>
+            <Button onClick={saveProfile} disabled={saving} leftIcon={<CheckIcon className="w-4 h-4" />}>{saving ? "Saving..." : "Save Changes"}</Button>
+          </div>
+        ) : (
+          <Button
             onClick={() => setEditMode(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-500 rounded-sm text-sm font-medium hover:bg-gray-50 transition"
+            leftIcon={<PencilSquareIcon className="w-4 h-4" />}
+            variant="secondary"
           >
-            <PencilSquareIcon className="w-4 h-4" />
             Edit profile
-          </button>
+          </Button>
         )}
       </div>
 
@@ -269,7 +273,7 @@ export default function RecruiterProfilePage() {
                   name="name"
                   value={companyForm.name}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <Value>{companyForm.name || "—"}</Value>
@@ -286,7 +290,7 @@ export default function RecruiterProfilePage() {
                   name="website"
                   value={companyForm.website}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <LinkValue href={companyForm.website}>
@@ -305,7 +309,7 @@ export default function RecruiterProfilePage() {
                   name="industry"
                   value={companyForm.industry}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <Value>{companyForm.industry || "—"}</Value>
@@ -339,7 +343,7 @@ export default function RecruiterProfilePage() {
                     name="logo_url"
                     value={companyForm.logo_url}
                     onChange={handleCompanyChange}
-                    className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                    className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                     placeholder="https://logo.clearbit.com/company.com"
                   />
 
@@ -368,7 +372,7 @@ export default function RecruiterProfilePage() {
                   name="company_size"
                   value={companyForm.company_size}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 >
                   <option value="">Select size</option>
                   <option value="1-10">1–10</option>
@@ -387,7 +391,7 @@ export default function RecruiterProfilePage() {
                   name="location"
                   value={companyForm.location}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                   placeholder="City, Country or Remote"
                 />
               ) : (
@@ -401,7 +405,7 @@ export default function RecruiterProfilePage() {
                   name="work_mode"
                   value={companyForm.work_mode}
                   onChange={handleCompanyChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 >
                   <option value="">Select work mode</option>
                   <option value="remote">Remote</option>
@@ -430,7 +434,7 @@ export default function RecruiterProfilePage() {
                   name="full_name"
                   value={recruiterForm.full_name}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <Value>{recruiterForm.full_name || "—"}</Value>
@@ -447,7 +451,7 @@ export default function RecruiterProfilePage() {
                   name="designation"
                   value={recruiterForm.designation}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <Value>{recruiterForm.designation || "—"}</Value>
@@ -464,7 +468,7 @@ export default function RecruiterProfilePage() {
                   name="phone_no"
                   value={recruiterForm.phone_no}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <Value>{recruiterForm.phone_no || "—"}</Value>
@@ -481,7 +485,7 @@ export default function RecruiterProfilePage() {
                   name="linkedin_url"
                   value={recruiterForm.linkedin_url}
                   onChange={handleRecruiterChange}
-                  className="text-gray-700 border border-gray-200 w-full p-2 rounded-sm"
+                  className="text-gray-700 border border-gray-200 w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               ) : (
                 <LinkValue href={recruiterForm.linkedin_url}>
@@ -496,7 +500,8 @@ export default function RecruiterProfilePage() {
         <div className="space-y-4">
           {/* COMPLETION CARD */}
           {completionPercentage !== 100 && (
-            <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
+            // <div className="bg-white border border-gray-200 rounded-sm p-6 space-y-4">
+            <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-4">
               <div className="flex items-center gap-5">
                 <CircularProgress percentage={completionPercentage} />
 
@@ -512,7 +517,7 @@ export default function RecruiterProfilePage() {
                 </div>
               </div>
               {missingFields.length > 0 && (
-                <div className="bg-gray-50 rounded-sm p-4">
+                <div className="bg-gray-50 rounded-lg p-4">
                   <p className="text-sm font-medium text-gray-800 mb-2 flex items-center gap-2">
                     <ExclamationTriangleIcon className="w-4 h-4 text-amber-500" />
                     Missing fields
@@ -528,7 +533,7 @@ export default function RecruiterProfilePage() {
           )}
 
           {/* INFO */}
-          <div className="bg-indigo-50 border border-indigo-100 rounded-sm p-5">
+          <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-5">
             <h3 className="font-semibold text-gray-900 mb-2">
               Why this matters
             </h3>
@@ -541,11 +546,11 @@ export default function RecruiterProfilePage() {
       </div>
 
       {/* STICKY SAVE BAR */}
-      {editMode && (
-        <div className="sticky bottom-0 bg-white border-t border-gray-200 px-4 py-4 flex justify-end gap-3">
+      {/* {editMode && (
+        <div className="sticky bottom-0 bg-white/90 backdrop-blur border-t border-gray-100 px-6 py-4 flex justify-end gap-3">
           <button
             onClick={() => setEditMode(false)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-sm hover:bg-gray-50 text-gray-500"
+            className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600"
           >
             <XMarkIcon className="w-4 h-4" />
             Cancel
@@ -554,13 +559,13 @@ export default function RecruiterProfilePage() {
           <button
             onClick={saveProfile}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-sm hover:bg-blue-700"
+            className="flex items-center gap-2 px-5 py-2 bg-[#39b7fb] text-white rounded-lg hover:bg-[#2fa9e6]"
           >
             <CheckIcon className="w-4 h-4" />
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
-      )}
+      )} */}
     </div>
   );
 }
@@ -568,23 +573,19 @@ export default function RecruiterProfilePage() {
 /* ---------------- UI COMPONENTS ---------------- */
 
 const Card = ({ title, children }) => (
-  <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
-    <div className="px-4 py-4 border-b border-gray-200 bg-gray-50">
+  <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+    <div className="px-6 py-4 border-b border-gray-100 bg-gray-50">
       <h2 className="font-semibold text-gray-900">{title}</h2>
     </div>
-    <div className="p-6 space-y-4">{children}</div>
+    <div className="p-6 space-y-5">{children}</div>
   </div>
 );
 
 const Field = ({ icon, label, children, highlight }) => (
-  <div
-    className={`grid grid-cols-[32px_1fr] gap-4 items-start ${
-      highlight ? "animate-pulse" : ""
-    }`}
-  >
+  <div className="grid grid-cols-[36px_1fr] gap-4 items-start">
     <div
-      className={`p-2 rounded-sm ${
-        highlight ? "bg-amber-100 text-amber-600" : "bg-gray-100 text-gray-400"
+      className={`p-2 rounded-lg ${
+        highlight ? "bg-amber-50 text-amber-600" : "bg-gray-100 text-gray-400"
       }`}
     >
       {icon}
@@ -606,7 +607,7 @@ const LinkValue = ({ href, children }) => {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-medium text-blue-600 hover:underline break-all"
+      className="font-medium text-[#39b7fb] hover:underline break-all"
     >
       {children || href}
     </a>
@@ -635,7 +636,7 @@ const CircularProgress = ({ percentage }) => {
         cy={radius}
       />
       <circle
-        stroke="#4F46E5"
+        stroke="#39b7fb"
         fill="transparent"
         strokeWidth={stroke}
         strokeDasharray={`${circumference} ${circumference}`}

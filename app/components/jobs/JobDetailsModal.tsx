@@ -60,7 +60,7 @@ export default function JobDetailsModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="">
+    <Modal open={open} onClose={onClose} title="Job description">
       <div className="max-h-[90vh] flex flex-col text-gray-700">
         {/* PROGRESS */}
         {!viewOnly && hasScreening && (
@@ -113,7 +113,7 @@ export default function JobDetailsModal({
             </Meta>
 
             {job.employment_type && (
-              <Meta icon={<BriefcaseIcon className="w-4 h-4" />}>
+              <Meta icon={<BriefcaseIcon className="w-4 h-4 capitalize" />}>
                 {job.employment_type.replace("_", " ")}
               </Meta>
             )}

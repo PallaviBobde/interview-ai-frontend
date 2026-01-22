@@ -6,6 +6,7 @@ import { supabase } from "../../../../../../lib/supabaseClient";
 import Loader from "../../../../../components/common/Loader";
 import { EyeIcon } from "@heroicons/react/24/outline";
 import { InterviewModal } from "../../../../../components/dashboard/InterviewModal";
+import Button from "../../../../../components/ui/Button";
 
 export default function InterviewPerformancePage() {
   const { jobId } = useParams();
@@ -59,7 +60,7 @@ export default function InterviewPerformancePage() {
       hire_confidence,
       final_summary
     )
-  `
+  `,
         )
         .eq("job_interview_id", interview.id)
         .order("created_at", { ascending: false });
@@ -91,49 +92,51 @@ export default function InterviewPerformancePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{job?.title}</h1>
-          <p className="text-gray-600">AI Interview Results</p>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">
+              {job?.title}
+            </h1>
+            <p className="text-sm text-gray-500">AI interview performance</p>
+          </div>
         </div>
 
         {/* Table */}
-        <div className="bg-white border border-gray-200 rounded-sm overflow-x-auto">
+        <div className="bg-white border border-gray-100 rounded-xl overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
-              <tr>
-                <th className="px-4 py-3 text-left border-r border-gray-200">
-                  Candidate
-                </th>
-                <th className="px-4 py-3 text-left border-r border-gray-200">
-                  Status
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  Score
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  AI Decision
-                </th>
-                <th className="px-4 py-3 text-left border-r border-gray-200">
-                  Recommendation
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  Summary
-                </th>
-                <th className="px-4 py-3 text-center border-r border-gray-200">
-                  Integrity
-                </th>
-                <th className="px-4 py-3 text-left border-r border-gray-200">
-                  Started
-                </th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
+            <thead className="bg-gray-50 text-gray-500 border-b border-gray-100">
+              <th className="px-4 py-3 text-left border-r border-gray-100">
+                Candidate
+              </th>
+              <th className="px-4 py-3 text-left border-r border-gray-100">
+                Status
+              </th>
+              <th className="px-4 py-3 text-center border-r border-gray-100">
+                Score
+              </th>
+              <th className="px-4 py-3 text-center border-r border-gray-100">
+                AI Decision
+              </th>
+              <th className="px-4 py-3 text-left border-r border-gray-100">
+                Recommendation
+              </th>
+              <th className="px-4 py-3 text-center border-r border-gray-100">
+                Summary
+              </th>
+              <th className="px-4 py-3 text-center border-r border-gray-100">
+                Integrity
+              </th>
+              <th className="px-4 py-3 text-left border-r border-gray-100">
+                Started
+              </th>
+              <th className="px-4 py-3 text-right">Action</th>
+              {/* </tr> */}
             </thead>
 
             <tbody className="divide-y divide-gray-100 text-gray-700">
               {attempts.map((a) => (
-                <tr key={a.id} className="hover:bg-gray-50">
+                <tr key={a.id} className="hover:bg-gray-50 transition">
                   {/* Candidate */}
                   <td className="px-4 py-3 border-r border-gray-100">
                     <p className="font-medium text-gray-900">
@@ -143,7 +146,7 @@ export default function InterviewPerformancePage() {
                   </td>
 
                   {/* Status */}
-                  <td className="px-4 py-3 text-gray-500 uppercase border-r border-gray-100">
+                  <td className="px-4 py-3 text-gray-500 border-r border-gray-100">
                     <StatusBadge status={a.status} />
                   </td>
 
@@ -154,7 +157,12 @@ export default function InterviewPerformancePage() {
                         max={10}
                         size={36}
                       />
-                      {a.interview_evaluation?.score && <span className="text-xs text-gray-500"> {a.interview_evaluation?.score} /10</span>}
+                      {a.interview_evaluation?.score && (
+                        <span className="text-xs text-gray-500">
+                          {" "}
+                          {a.interview_evaluation?.score} /10
+                        </span>
+                      )}
                     </div>
                   </td>
 
@@ -165,7 +173,12 @@ export default function InterviewPerformancePage() {
                         max={100}
                         size={36}
                       />
-                      {a.interview_evaluation?.hire_confidence && <span className="text-xs text-gray-500"> {a.interview_evaluation?.hire_confidence} %</span>}
+                      {a.interview_evaluation?.hire_confidence && (
+                        <span className="text-xs text-gray-500">
+                          {" "}
+                          {a.interview_evaluation?.hire_confidence} %
+                        </span>
+                      )}
                     </div>
                   </td>
 
@@ -189,8 +202,8 @@ export default function InterviewPerformancePage() {
                         a.integrity_score < 70
                           ? "text-red-600"
                           : a.integrity_score < 85
-                          ? "text-yellow-600"
-                          : "text-green-600"
+                            ? "text-yellow-600"
+                            : "text-green-600"
                       }`}
                     >
                       {a.integrity_score}
@@ -206,13 +219,13 @@ export default function InterviewPerformancePage() {
 
                   {/* Action */}
                   <td className="px-4 py-3 text-right">
-                    <button
+                    <Button
                       onClick={() => setSelected(a)}
-                      className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-800 font-medium text-sm"
+                      leftIcon={<EyeIcon className="w-4 h-4" />}
+                      variant="secondary"
                     >
-                      <EyeIcon className="w-4 h-4" />
-                      View
-                    </button>
+                      View Feedback
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -220,8 +233,13 @@ export default function InterviewPerformancePage() {
           </table>
 
           {attempts.length === 0 && (
-            <div className="p-10 text-center text-gray-500">
-              No candidates have attempted this interview yet.
+            <div className="py-20 text-center text-gray-500">
+              <p className="text-sm font-medium text-gray-900">
+                No interview attempts yet
+              </p>
+              <p className="mt-1 text-xs text-gray-400">
+                Candidates will appear here once interviews are completed
+              </p>
             </div>
           )}
         </div>
@@ -237,16 +255,16 @@ export default function InterviewPerformancePage() {
 
 const StatusBadge = ({ status }) => {
   const map = {
-    completed: "bg-green-100 text-green-700",
-    in_progress: "bg-yellow-100 text-yellow-700",
-    abandoned: "bg-red-100 text-red-700",
+    completed: "bg-green-50 text-green-700",
+    in_progress: "bg-yellow-50 text-yellow-700",
+    abandoned: "bg-red-50 text-red-700",
   };
 
   return (
     <span
-      className={`mt-1 inline-block px-2 py-0.5 rounded-full text-xs ${map[status]}`}
+      className={`px-2.5 py-1 rounded-full text-xs font-medium ${map[status]}`}
     >
-      {status.replace("_", " ")}
+      {status.replace("_", " ").toLowerCase()}
     </span>
   );
 };
@@ -255,17 +273,17 @@ const DecisionBadge = ({ value }) => {
   if (!value) return null;
 
   const styles = {
-    strong_hire: "bg-green-600 text-white",
-    hire: "bg-blue-600 text-white",
-    maybe: "bg-yellow-500 text-white",
-    reject: "bg-red-600 text-white",
+    strong_hire: "bg-green-50 text-green-700",
+    hire: "bg-blue-50 text-blue-700",
+    maybe: "bg-yellow-50 text-yellow-700",
+    reject: "bg-red-50 text-red-700",
   };
 
   return (
     <span
-      className={`px-3 py-1 rounded-full text-xs font-medium ${styles[value]}`}
+      className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${styles[value]}`}
     >
-      {value.replace("_", " ").toUpperCase()}
+      {value.replace("_", " ")}
     </span>
   );
 };
@@ -292,8 +310,8 @@ const CircularScore = ({
     ratio >= 0.7
       ? "#16a34a" // green
       : ratio >= 0.4
-      ? "#facc15" // yellow
-      : "#dc2626"; // red
+        ? "#facc15" // yellow
+        : "#dc2626"; // red
 
   return (
     <div className="relative">

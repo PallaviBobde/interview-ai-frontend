@@ -9,20 +9,20 @@ import {
   Bars3BottomLeftIcon,
   UserGroupIcon,
   ShareIcon,
+  MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
+import Button from "../../../components/ui/Button";
 
 /* ---------------- CONFIG ---------------- */
 
 const getPublicUrl = (interviewId) =>
   `${window.location.origin}/interview/${interviewId}`;
 
-/* ---------------- STATUS ---------------- */
-
 const STATUS = {
-  open: { label: "Open", color: "bg-green-100 text-green-700" },
-  draft: { label: "Draft", color: "bg-gray-100 text-gray-700" },
-  closed: { label: "Closed", color: "bg-red-100 text-red-700" },
+  open: { label: "Open", color: "bg-green-50 text-green-600" },
+  draft: { label: "Draft", color: "bg-gray-100 text-gray-600" },
+  closed: { label: "Closed", color: "bg-red-50 text-red-600" },
 };
 
 export default function RecruiterInterviewsPage() {
@@ -59,7 +59,7 @@ export default function RecruiterInterviewsPage() {
             .select("job_interview_id")
             .in(
               "job_interview_id",
-              interviewData.map((i) => i.id)
+              interviewData.map((i) => i.id),
             )
         : { data: [] };
 
@@ -68,7 +68,7 @@ export default function RecruiterInterviewsPage() {
         interviewData.map((i) => ({
           ...i,
           count: attempts.filter((a) => a.job_interview_id === i.id).length,
-        }))
+        })),
       );
 
       setLoading(false);
@@ -105,17 +105,19 @@ export default function RecruiterInterviewsPage() {
         <p className="text-gray-600">Manage candidate interviews by job</p>
       </div>
       <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
-        <div className="relative w-full md:w-96">
+        <div className="relative w-full md:w-96 bg-white">
+          <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+
           <input
             type="text"
             placeholder="Search jobs…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-gray-200 rounded-sm px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full border border-gray-200 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
           />
         </div>
 
-        <div className="flex bg-white border border-gray-200 rounded-sm p-1">
+        <div className="inline-flex bg-gray-100 rounded-xl p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
           </Toggle>
@@ -124,18 +126,6 @@ export default function RecruiterInterviewsPage() {
           </Toggle>
         </div>
       </div>
-
-      {/* <div className="flex justify-end">
-        <div className="flex bg-white border border-gray-200 rounded-sm p-1">
-          <Toggle active={view === "grid"} onClick={() => setView("grid")}>
-            <Squares2X2Icon className="w-4 h-4" /> Grid
-          </Toggle>
-          <Toggle active={view === "list"} onClick={() => setView("list")}>
-            <Bars3BottomLeftIcon className="w-4 h-4" /> List
-          </Toggle>
-        </div>
-      </div> */}
-
       {view === "grid" ? (
         <div className="space-y-10">
           {/* OPEN JOBS */}
@@ -181,8 +171,10 @@ export default function RecruiterInterviewsPage() {
 const Toggle = ({ active, children, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-4 py-2 text-sm rounded-sm flex items-center gap-2 ${
-      active ? "bg-gray-100" : ""
+    className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition ${
+      active
+        ? "bg-white shadow-sm text-gray-900"
+        : "text-gray-500 hover:text-gray-700"
     }`}
   >
     {children}
@@ -202,8 +194,7 @@ const InterviewJobCard = ({ job }) => {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="group bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between hover:shadow-lg transition-all">
-      
+    <div className="group bg-white border border-gray-100 rounded-xl p-6 flex flex-col justify-between hover:shadow-md transition">
       {/* TOP */}
       <div>
         {/* Title + Status */}
@@ -231,9 +222,9 @@ const InterviewJobCard = ({ job }) => {
         <div className="flex items-center gap-2 mt-4 text-sm text-gray-600">
           <UserGroupIcon className="w-4 h-4 text-gray-400" />
           <span>
-            <strong className="text-gray-900">
+            <span className="font-medium text-gray-900">
               {job.interviewCount}
-            </strong>{" "}
+            </span>{" "}
             interviewed
           </span>
         </div>
@@ -244,53 +235,56 @@ const InterviewJobCard = ({ job }) => {
         {job.interviewId ? (
           <>
             {job.interviewCount > 0 ? (
-              <Link
+              <Button
                 href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
-                className="text-purple-600 font-medium hover:underline"
+                variant="secondary"
               >
+                {" "}
                 View Results →
-              </Link>
+              </Button>
             ) : (
-              <span className="text-sm text-gray-400">
-                No interviews yet
-              </span>
+              <span className="text-sm text-gray-400">No interviews yet</span>
             )}
-
-            <button
+            <Button
               onClick={() => copy(job.interviewId, setCopied)}
-              className="flex items-center gap-2 text-sm text-gray-500 hover:text-purple-600 transition"
+              leftIcon={<ShareIcon className="w-4 h-4" />}
+              variant="outline"
             >
-              <ShareIcon className="w-4 h-4" />
+              {" "}
               {copied ? "Copied!" : "Share"}
-            </button>
+            </Button>
           </>
         ) : (
-          <Link
-            href={`/dashboard/recruiter/jobs/${job.id}/interview`}
-            className="text-green-600 font-medium hover:underline"
-          >
+          <Button href={`/dashboard/recruiter/jobs/${job.id}/interview`}>
             + Add Interview
-          </Link>
+          </Button>
         )}
       </div>
     </div>
   );
 };
 
-
 const InterviewTable = ({ title, jobs }) => {
   return (
     <section>
       <h2 className="text-lg font-semibold mb-4">{title}</h2>
 
-      <div className="overflow-x-auto bg-white border border-gray-200 rounded-sm">
+      <div className="overflow-x-auto bg-white border border-gray-100 rounded-xl">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600">
+          <thead className="bg-gray-50 text-gray-500 border-b border-gray-100">
             <tr>
-              <th className="px-4 py-3 text-left border-r border-gray-200">Job Title</th>
-              <th className="px-4 py-3 text-left border-r border-gray-100">Status</th>
-              <th className="px-4 py-3 text-left border-r border-gray-100">Interviews</th>
-              <th className="px-4 py-3 text-right border-r border-gray-100">Actions</th>
+              <th className="px-4 py-3 text-left border-r border-gray-200">
+                Job Title
+              </th>
+              <th className="px-4 py-3 text-left border-r border-gray-100">
+                Status
+              </th>
+              <th className="px-4 py-3 text-left border-r border-gray-100">
+                Interviews
+              </th>
+              <th className="px-4 py-3 text-right border-r border-gray-100">
+                Actions
+              </th>
             </tr>
           </thead>
 
@@ -299,7 +293,7 @@ const InterviewTable = ({ title, jobs }) => {
               jobs.map((job) => <InterviewTableRow key={job.id} job={job} />)
             ) : (
               <tr>
-                <td colSpan="4" className="px-4 py-4 text-center text-gray-500">
+                <td colSpan="4" className="px-4 py-6 text-center text-gray-500">
                   No jobs found
                 </td>
               </tr>
@@ -336,35 +330,38 @@ const InterviewTableRow = ({ job }) => {
       </td>
 
       {/* Interview Count */}
-      <td className="px-4 py-3 text-gray-700 border-r border-gray-100">{job.interviewCount}</td>
+      <td className="px-4 py-3 text-gray-700 border-r border-gray-100">
+        {job.interviewCount}
+      </td>
 
       {/* Actions */}
       <td className="px-4 py-3 text-right space-x-2">
         {job.interviewId ? (
-          <>
-            {job.interviewCount > 0 && (
-              <Link
+          <div className="">
+            {job.interviewCount > 0 ? (
+              <Button
                 href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
-                className="text-purple-600 hover:underline"
+                variant="secondary"
+                className="mb-1 w-full"
               >
-                View
-              </Link>
+                View Results →
+              </Button>
+            ) : (
+              <span className="text-sm text-gray-400">No interviews yet</span>
             )}
-
-            <button
+            <Button
               onClick={() => copy(job.interviewId, setCopied)}
-              className="text-gray-500 hover:text-purple-600"
+              leftIcon={<ShareIcon className="w-4 h-4" />}
+              variant="outline"
+              className="w-full"
             >
-              {copied ? "Copied" : "Share"}
-            </button>
-          </>
+              {copied ? "Copied!" : "Share"}
+            </Button>
+          </div>
         ) : (
-          <Link
-            href={`/dashboard/recruiter/jobs/${job.id}/interview`}
-            className="text-green-600 hover:underline"
-          >
-            Add Interview
-          </Link>
+          <Button href={`/dashboard/recruiter/jobs/${job.id}/interview`}>
+            + Add Interview
+          </Button>
         )}
       </td>
     </tr>

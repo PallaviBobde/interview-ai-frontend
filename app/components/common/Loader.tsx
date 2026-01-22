@@ -1,32 +1,6 @@
 "use client";
 
-import {
-  SparklesIcon,
-  BoltIcon,
-  BriefcaseIcon,
-} from "@heroicons/react/24/outline";
-
-/* ---------------- ROLE CONFIG ---------------- */
-const ROLE_CONFIG = {
-  recruiter: {
-    color: "text-blue-600",
-    bg: "bg-blue-50",
-    border: "border-blue-600",
-    icon: BriefcaseIcon,
-  },
-  candidate: {
-    color: "text-[#1e9fe6]",
-    bg: "bg-[#b9e5ff]",
-    border: "border-[#1e9fe6]",
-    icon: SparklesIcon,
-  },
-  neutral: {
-    color: "text-gray-600",
-    bg: "bg-gray-100",
-    border: "border-gray-400",
-    icon: BoltIcon,
-  },
-} as const;
+import { SparklesIcon } from "@heroicons/react/24/outline";
 
 /* ---------------- SIZE CONFIG ---------------- */
 const SIZE_MAP = {
@@ -49,19 +23,15 @@ const SIZE_MAP = {
 
 /* ---------------- COMPONENT ---------------- */
 export default function Loader({
-  role = "neutral",
   fullScreen = false,
   text = "Loading…",
   size = "md",
 }: {
-  role?: keyof typeof ROLE_CONFIG;
   fullScreen?: boolean;
   text?: string;
   size?: keyof typeof SIZE_MAP;
 }) {
-  const config = ROLE_CONFIG[role] ?? ROLE_CONFIG.neutral;
   const s = SIZE_MAP[size] ?? SIZE_MAP.md;
-  const Icon = config.icon;
 
   return (
     <div
@@ -75,14 +45,18 @@ export default function Loader({
       <div className={`relative ${s.wrapper}`}>
         {/* Ring */}
         <div
-          className={`absolute inset-0 rounded-full border-t-transparent animate-spin ${s.ring} ${config.border}`}
+          className={`absolute inset-0 rounded-full border-t-transparent animate-spin 
+          ${s.ring} border-[#39b7fb]`}
         />
 
         {/* Icon bubble */}
         <div
-          className={`absolute inset-1 flex items-center justify-center rounded-full ${config.bg}`}
+          className="absolute inset-1 flex items-center justify-center 
+          rounded-full bg-[#39b7fb]/15"
         >
-          <Icon className={`${config.color} ${s.icon}`} />
+          <SparklesIcon
+            className={`${s.icon} text-[#39b7fb]`}
+          />
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+// ** check if this needs to be removed ---
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,9 +12,9 @@ import Loader from "../../../../components/common/Loader";
 
 const StatusBadge = ({ status }) => {
   const map = {
-    applied: "bg-blue-100 text-blue-800 border border-blue-200",
-    shortlisted: "bg-green-100 text-green-800 border border-green-200",
-    rejected: "bg-red-100 text-red-800 border border-red-200",
+    applied: "bg-blue-50 text-blue-600",
+    shortlisted: "bg-yellow-50 text-yellow-700",
+    rejected: "bg-red-50 text-red-600",
   };
 
   return (

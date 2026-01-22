@@ -9,7 +9,6 @@ import {
   XMarkIcon,
   ChevronDownIcon,
   ArrowRightOnRectangleIcon,
-  EnvelopeIcon,
 } from "@heroicons/react/24/outline";
 import { useAuth } from "../../providers/AuthProvider";
 import Image from "next/image";
@@ -51,8 +50,6 @@ export default function Header() {
 
   const shouldRenderHeader =
     !pathname.startsWith("/dashboard") && !pathname.startsWith("/interviews");
-
-  const isLandingPage = pathname === "/";
 
   const roleParam = searchParams.get("role");
   const landingRole =

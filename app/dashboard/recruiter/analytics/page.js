@@ -84,7 +84,7 @@ export default function RecruiterAnalyticsPage() {
 
   const completed = attempts.filter((a) => a.status === "completed").length;
   const strongHires = attempts.filter(
-    (a) => a.recommendation === "hire" || a.recommendation === "strong_hire"
+    (a) => a.recommendation === "hire" || a.recommendation === "strong_hire",
   ).length;
 
   const completionRate = applications.length
@@ -98,7 +98,7 @@ export default function RecruiterAnalyticsPage() {
       { stage: "Completed", value: completed },
       { stage: "Strong Hires", value: strongHires },
     ],
-    [applications, interviews, completed, strongHires]
+    [applications, interviews, completed, strongHires],
   );
 
   const jobStatusData = useMemo(() => {
@@ -123,9 +123,7 @@ export default function RecruiterAnalyticsPage() {
   }
 
   if (!applications.length && !interviews.length) {
-    return (
-      <EmptyState />
-    );
+    return <EmptyState />;
   }
 
   return (
@@ -133,12 +131,8 @@ export default function RecruiterAnalyticsPage() {
       {/* HEADER */}
       <div className="flex justify-between items-start gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Hiring Analytics
-          </h1>
-          <p className="text-gray-600">
-            Insights across your hiring pipeline
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">Hiring Analytics</h1>
+          <p className="text-gray-600">Insights across your hiring pipeline</p>
         </div>
       </div>
 
@@ -168,7 +162,7 @@ export default function RecruiterAnalyticsPage() {
                 <XAxis dataKey="stage" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#2563eb" />
+                <Bar dataKey="value" fill="#39b7fb" />
               </BarChart>
             </ChartWrapper>
             <p className="text-sm text-gray-500 mt-4">
@@ -184,12 +178,14 @@ export default function RecruiterAnalyticsPage() {
           <Card title="Job Status">
             <ChartWrapper>
               <PieChart>
-                <Pie data={jobStatusData} dataKey="value" outerRadius={90} label>
+                <Pie
+                  data={jobStatusData}
+                  dataKey="value"
+                  outerRadius={90}
+                  label
+                >
                   {jobStatusData.map((item, i) => (
-                    <Cell
-                      key={i}
-                      fill={JOB_STATUS_COLORS[item.name]}
-                    />
+                    <Cell key={i} fill={JOB_STATUS_COLORS[item.name]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -207,10 +203,7 @@ export default function RecruiterAnalyticsPage() {
                   label
                 >
                   {interviewOutcomeData.map((item, i) => (
-                    <Cell
-                      key={i}
-                      fill={OUTCOME_COLORS[item.name]}
-                    />
+                    <Cell key={i} fill={OUTCOME_COLORS[item.name]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -224,36 +217,25 @@ export default function RecruiterAnalyticsPage() {
 }
 
 function SectionHeader({ title }) {
-  return (
-    <h2 className="text-lg font-semibold text-gray-900">
-      {title}
-    </h2>
-  );
+  return <h2 className="text-lg font-semibold text-gray-900">{title}</h2>;
 }
 
 function Metric({ title, value }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-sm p-5 hover:shadow-md transition-all">
-      <div className="flex justify-between items-center">
-        <p className="text-sm font-medium text-gray-600">{title}</p>
-        <div className="h-8 w-8 rounded-sm bg-gray-100 flex items-center justify-center text-gray-500">
-          •
-        </div>
-      </div>
-      <p className="text-2xl font-bold text-gray-900 mt-2">{value}</p>
+    <div className="bg-white border border-gray-100 rounded-xl p-5 hover:shadow-sm transition">
+      <p className="text-sm font-medium text-gray-500">{title}</p>
+      <p className="text-2xl font-semibold text-gray-900 mt-2">{value}</p>
     </div>
   );
 }
 
 function Card({ title, subtitle, children }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+    <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
       {(title || subtitle) && (
-        <div className="px-4 py-4 border-b border-gray-200">
+        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50">
           <h3 className="font-semibold text-gray-900">{title}</h3>
-          {subtitle && (
-            <p className="text-sm text-gray-500 mt-1">{subtitle}</p>
-          )}
+          {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
         </div>
       )}
       <div className="p-6">{children}</div>
@@ -274,24 +256,24 @@ function ChartWrapper({ children }) {
 function AnalyticsSkeleton() {
   return (
     <div className="p-6 animate-pulse space-y-4">
-      <div className="h-8 w-1/3 bg-gray-200 rounded" />
-      <div className="grid grid-cols-4 gap-4">
+      <div className="h-8 w-1/3 bg-gray-200 rounded-lg" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-24 bg-gray-200 rounded-sm" />
+          <div key={i} className="h-24 bg-gray-200 rounded-xl" />
         ))}
       </div>
-      <div className="h-72 bg-gray-200 rounded-sm" />
+      <div className="h-72 bg-gray-200 rounded-xl" />
     </div>
   );
 }
 
 function EmptyState() {
   return (
-    <div className="text-center py-24 text-gray-500">
-      <p className="font-semibold text-gray-900">
+    <div className="bg-white border border-dashed border-gray-200 rounded-xl py-20 text-center">
+      <p className="text-sm font-semibold text-gray-900">
         No analytics data yet
       </p>
-      <p className="text-sm mt-1">
+      <p className="text-sm mt-1 text-gray-500">
         Publish jobs and start interviews to see insights
       </p>
     </div>
