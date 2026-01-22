@@ -227,7 +227,7 @@ export default function RecruiterDashboard() {
             value={stats.completedInterviews}
             description="completed"
             icon={<SparklesIcon className="w-5 h-5" />}
-            color="purple"
+            color="#39b7fb"
             trend={stats.completedInterviews > 0 ? "positive" : "neutral"}
           />
 
@@ -487,7 +487,7 @@ export default function RecruiterDashboard() {
                 icon={<SparklesIcon className="w-5 h-5" />}
                 label="AI Interviews"
                 badge={stats.aiInterviews}
-                badgeColor="purple"
+                badgeColor="#39b7fb"
               />
             </div>
           </div>
@@ -528,7 +528,7 @@ export default function RecruiterDashboard() {
                 label="Strong Hires"
                 subLabel="AI recommended"
                 value={stats.strongHires}
-                valueColor="text-purple-600"
+                valueColor="text-[#39b7fb]"
               />
             </div>
 
@@ -565,9 +565,9 @@ const MetricCard = ({
       border: "border-green-200",
     },
     purple: {
-      bg: "bg-purple-50",
-      text: "text-purple-600",
-      border: "border-purple-200",
+      bg: "bg-[#39b7fb]",
+      text: "text-[#39b7fb]",
+      border: "border-[#39b7fb20]",
     },
     indigo: {
       bg: "bg-indigo-50",
@@ -615,7 +615,7 @@ const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
     gray: "bg-gray-100 text-gray-700",
     blue: "bg-blue-100 text-blue-700",
     green: "bg-green-100 text-green-700",
-    purple: "bg-purple-100 text-purple-700",
+    purple: "bg-purple-100 text-[#39b7fb]",
   };
 
   return (
