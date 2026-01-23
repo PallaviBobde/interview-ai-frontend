@@ -180,24 +180,24 @@ export function InterviewModal({ attempt, onClose }) {
             <div className="grid sm:grid-cols-3 gap-4">
               <Field
                 label="Started At"
-                value={formatDateTime(attempt.started_at)}
+                value={formatDateTime(attempt.start_time)}
               />
               <Field
                 label="Ended At"
-                value={formatDateTime(attempt.ended_at)}
+                value={formatDateTime(attempt.end_time)}
               />
               <Field
                 label="Interview Duration"
                 value={formatDuration(
-                  attempt.started_at,
-                  attempt.ended_at,
+                  attempt.start_time,
+                  attempt.end_time,
                 )}
               />
             </div>
 
-            {attempt.ended_at && (
+            {attempt.end_time && (
               <p className="mt-3 text-xs text-gray-400">
-                Interview ended {dayjs(attempt.ended_at).fromNow()}
+                Interview ended {dayjs(attempt.end_time).fromNow()}
               </p>
             )}
           </Section>
@@ -208,16 +208,14 @@ export function InterviewModal({ attempt, onClose }) {
               {transcript.map((m, i) => (
                 <div
                   key={i}
-                  className={`flex ${
-                    m.role === "ai" ? "justify-start" : "justify-end"
-                  }`}
+                  className={`flex ${m.role === "ai" ? "justify-start" : "justify-end"
+                    }`}
                 >
                   <div
-                    className={`max-w-[75%] px-4 py-2 rounded-xl text-sm leading-relaxed ${
-                      m.role === "ai"
-                        ? "bg-white border border-gray-100 text-gray-700"
-                        : "bg-[#39b7fb] text-white shadow-sm"
-                    }`}
+                    className={`max-w-[75%] px-4 py-2 rounded-xl text-sm leading-relaxed ${m.role === "ai"
+                      ? "bg-white border border-gray-100 text-gray-700"
+                      : "bg-[#39b7fb] text-white shadow-sm"
+                      }`}
                   >
                     {m.content}
                   </div>
