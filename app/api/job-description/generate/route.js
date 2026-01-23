@@ -41,7 +41,7 @@ export async function POST(request) {
         let description;
         let retryCount = 0;
         const maxRetries = 1;
-        let model = "gpt-4.1-mini";
+        let model = "gpt-4o-mini";
 
         const systemPrompt = `You are a professional HR content writer.
 
@@ -73,9 +73,9 @@ Rules:
 
         while (retryCount <= maxRetries) {
             try {
-                const completion = await openai.responses.create({
+                const completion = await openai.chat.completions.create({
                     model,
-                    input: [
+                    messages: [
                         { role: "system", content: systemPrompt },
                         { role: "user", content: userPrompt }
                     ],
@@ -83,7 +83,7 @@ Rules:
                     signal: AbortSignal.timeout(15000), // 15 second timeout
                 });
 
-                description = completion.output_text;
+                description = completion.choices[0].message.content;
                 validateOpenAIResponse({ output_text: description });
                 break; // Success
             } catch (err) {
@@ -91,7 +91,7 @@ Rules:
                 if (retryCount > maxRetries) {
                     throw new Error(`Job description generation failed: ${err.message}`);
                 }
-                model = "gpt-4.1-nano"; // Fallback
+                model = "gpt-3.5-turbo"; // Fallback
             }
         }
 

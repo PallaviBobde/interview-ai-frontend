@@ -1,26 +1,5 @@
-/**
- * POST /api/interview/end
- * 
- * Ends an interview and generates an AI evaluation
- * 
- * Request Body:
- * - candidate_id: ID of the candidate
- * - job_interview_id: ID of the job interview
- * 
- * Headers:
- * - Authorization: Bearer <supabase_jwt_token>
- * 
- * Returns:
- * - 200: { success: true, evaluation: <evaluation_object> }
- * - 400: { error: "Interview already completed" } or { error: "Transcript is empty..." }
- * - 401: { error: "Unauthorized" }
- * - 403: { error: "Forbidden" }
- * - 404: { error: "Interview attempt not found" }
- * - 500: { error: <error_message> }
- */
-
 import { NextResponse } from "next/server";
-import { createSupabaseClientWithAuth }  from "../../../../lib/supabase";
+import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
 import openai from "../../../../lib/openai";
 import {
     safeJsonParse,
@@ -63,7 +42,7 @@ export async function POST(request) {
             .select("id, status, candidate_id")
             .eq("candidate_id", candidate_id)
             .eq("job_interview_id", job_interview_id)
-            .single();
+            .maybeSingle();
 
         if (error || !attempt) {
             return NextResponse.json(
@@ -77,14 +56,29 @@ export async function POST(request) {
             return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 
-        if (attempt.status === "completed") {
+        // 🔒 HARD STATE GUARD (prevents premature ending)
+        if (attempt.status !== "started") {
             return NextResponse.json(
-                { error: "Interview already completed" },
+                { error: "Interview not in a valid state to end" },
                 { status: 400 }
             );
         }
 
-        // EVALUATION IDEMPOTENCY: Check if evaluation already exists
+        // 🔒 BLOCK ZERO-ANSWER INTERVIEWS
+        const { data: answers } = await supabase
+            .from("interview_message")
+            .select("id")
+            .eq("interview_attempt_id", attempt.id)
+            .eq("role", "candidate");
+
+        if (!answers || answers.length === 0) {
+            return NextResponse.json(
+                { error: "Interview has no answers" },
+                { status: 400 }
+            );
+        }
+
+        // EVALUATION IDEMPOTENCY
         const { data: existingEval } = await supabase
             .from("interview_evaluation")
             .select("*")
@@ -92,7 +86,6 @@ export async function POST(request) {
             .maybeSingle();
 
         if (existingEval) {
-            // Evaluation already exists, return it without calling OpenAI again
             return NextResponse.json({
                 success: true,
                 evaluation: existingEval
@@ -119,7 +112,7 @@ export async function POST(request) {
         let evaluationText;
         let retryCount = 0;
         const maxRetries = 1;
-        let model = "gpt-4.1-mini";
+        let model = "gpt-4o-mini";
 
         const systemPrompt = `You are an interview evaluator.
 You MUST return ONLY valid JSON.
@@ -142,23 +135,25 @@ JSON schema:
             .map(m => `${m.role}: ${m.content}`)
             .join("\n\n");
 
-        const fullPrompt = `${systemPrompt}\n\nEvaluate this interview transcript:\n\n${transcriptText}`;
-
         while (retryCount <= maxRetries) {
             try {
-                const completion = await openai.responses.create({
+                const completion = await openai.chat.completions.create({
                     model,
-                    input: [
+                    messages: [
+                        {
+                            role: "system",
+                            content: systemPrompt
+                        },
                         {
                             role: "user",
-                            content: fullPrompt
+                            content: `Evaluate this interview transcript:\n\n${transcriptText}`
                         }
                     ],
                 }, {
                     signal: AbortSignal.timeout(20000),
                 });
 
-                evaluationText = completion.output_text;
+                evaluationText = completion.choices[0].message.content;
                 validateOpenAIResponse({ output_text: evaluationText });
                 break;
             } catch (err) {
@@ -166,7 +161,7 @@ JSON schema:
                 if (retryCount > maxRetries) {
                     throw new Error(`Evaluation failed: ${err.message}`);
                 }
-                model = "gpt-4.1-nano";
+                model = "gpt-3.5-turbo";
             }
         }
 
@@ -178,11 +173,15 @@ JSON schema:
         } catch (parseError) {
             // Retry once with stricter prompt
             try {
-                const retryPrompt = `${systemPrompt}\n\nPREVIOUS ATTEMPT FAILED. Return ONLY valid JSON. No extra text.\n\nEvaluate this interview transcript:\n\n${transcriptText}`;
+                const retryPrompt = `PREVIOUS ATTEMPT FAILED. Return ONLY valid JSON. No extra text.\n\nEvaluate this interview transcript:\n\n${transcriptText}`;
 
-                const retryCompletion = await openai.responses.create({
-                    model: "gpt-4.1-mini",
-                    input: [
+                const retryCompletion = await openai.chat.completions.create({
+                    model: "gpt-4o-mini",
+                    messages: [
+                        {
+                            role: "system",
+                            content: systemPrompt
+                        },
                         {
                             role: "user",
                             content: retryPrompt
@@ -192,7 +191,7 @@ JSON schema:
                     signal: AbortSignal.timeout(20000),
                 });
 
-                const retryText = retryCompletion.output_text;
+                const retryText = retryCompletion.choices[0].message.content;
                 validateOpenAIResponse({ output_text: retryText });
                 result = safeJsonParse(retryText, "evaluation retry");
                 validateEvaluationSchema(result);
@@ -217,7 +216,7 @@ JSON schema:
             .from("interview_attempt")
             .update({
                 status: "completed",
-                ended_at: new Date(),
+                end_time: new Date(),
                 overall_score: normalized.score,
                 updated_at: new Date(),
             })

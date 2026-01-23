@@ -1,25 +1,3 @@
-/**
- * POST /api/interview/message
- * 
- * Continues an interview by sending the candidate's answer and receiving the AI's next question
- * 
- * Request Body:
- * - candidate_id: ID of the candidate
- * - job_interview_id: ID of the job interview
- * - message: Candidate's answer (max 2000 characters)
- * 
- * Headers:
- * - Authorization: Bearer <supabase_jwt_token>
- * 
- * Returns:
- * - 200: { reply: <ai_response> } or { reply: <conclusion_message>, completed: true }
- * - 400: { error: "Invalid message" } or { error: "Interview already completed" }
- * - 401: { error: "Unauthorized" }
- * - 403: { error: "Forbidden" }
- * - 404: { error: "Interview not started" }
- * - 500: { error: <error_message> }
- */
-
 import { NextResponse } from "next/server";
 import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
 import openai from "../../../../lib/openai";
@@ -70,7 +48,7 @@ export async function POST(request) {
             .select("id, status, candidate_id")
             .eq("candidate_id", candidate_id)
             .eq("job_interview_id", job_interview_id)
-            .single();
+            .maybeSingle();
 
         if (!attempt) {
             return NextResponse.json(
@@ -84,9 +62,10 @@ export async function POST(request) {
             return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 
-        if (attempt.status === "completed") {
+        // 🔒 HARD STATE GUARD
+        if (attempt.status !== "started") {
             return NextResponse.json(
-                { error: "Interview already completed" },
+                { error: "Interview not active" },
                 { status: 400 }
             );
         }
@@ -110,21 +89,19 @@ export async function POST(request) {
 
         if (lastCandidateMessage && lastCandidateMessage.content === message) {
             const nextSeq = lastCandidateMessage.sequence_no + 1;
-            const existingReply = history.find(m => m.sequence_no === nextSeq && m.role === "ai");
+            const existingReply = history.find(
+                m => m.sequence_no === nextSeq && m.role === "ai"
+            );
 
             if (existingReply) {
                 return NextResponse.json({ reply: existingReply.content });
             }
         }
 
-        const aiCount = history.filter((m) => m.role === "ai").length;
+        // ✅ CRITICAL FIX: count candidate answers, not AI messages
+        const answeredCount = history.filter(m => m.role === "candidate").length;
 
-        if (aiCount >= interview.total_questions) {
-            await supabase
-                .from("interview_attempt")
-                .update({ status: "pending_evaluation" })
-                .eq("id", attempt.id);
-
+        if (answeredCount >= interview.total_questions) {
             return NextResponse.json({
                 reply: "Thank you. This concludes the interview.",
                 completed: true,
@@ -140,36 +117,30 @@ export async function POST(request) {
             content: m.content,
         }));
 
+        // Add current user message
         conversationMessages.push({ role: "user", content: message });
 
-        // Build input text for OpenAI
-        const systemPrompt = buildSystemPrompt(interview, aiCount + 1);
-        const conversationText = conversationMessages
-            .map(m => `${m.role}: ${m.content}`)
-            .join("\n\n");
-        const fullPrompt = `${systemPrompt}\n\n${conversationText}`;
+        const systemPrompt = buildSystemPrompt(interview, answeredCount + 1);
 
         // OpenAI API with proper input format
         let reply;
         let retryCount = 0;
         const maxRetries = 1;
-        let model = "gpt-4.1-mini";
+        let model = "gpt-4o-mini";
 
         while (retryCount <= maxRetries) {
             try {
-                const completion = await openai.responses.create({
+                const completion = await openai.chat.completions.create({
                     model,
-                    input: [
-                        {
-                            role: "user",
-                            content: fullPrompt
-                        }
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        ...conversationMessages
                     ],
                 }, {
                     signal: AbortSignal.timeout(15000),
                 });
 
-                reply = completion.output_text;
+                reply = completion.choices[0].message.content;
                 validateOpenAIResponse({ output_text: reply });
                 break;
             } catch (err) {
@@ -177,12 +148,11 @@ export async function POST(request) {
                 if (retryCount > maxRetries) {
                     throw new Error(`OpenAI failed: ${err.message}`);
                 }
-                model = "gpt-4.1-nano";
+                model = "gpt-3.5-turbo";
             }
         }
 
         // TRANSACTIONAL INSERT using SQL function
-        // This runs advisory lock + insert in SAME transaction
         const { error: insertError } = await supabase
             .rpc('insert_interview_messages_safe', {
                 p_attempt_id: attempt.id,
@@ -191,7 +161,6 @@ export async function POST(request) {
             });
 
         if (insertError) {
-            // If duplicate key error, refetch and return existing reply
             if (insertError.code === "23505") {
                 const { data: latestHistory } = await supabase
                     .from("interview_message")
@@ -200,7 +169,11 @@ export async function POST(request) {
                     .order("sequence_no", { ascending: false })
                     .limit(1);
 
-                if (latestHistory && latestHistory.length > 0 && latestHistory[0].role === "ai") {
+                if (
+                    latestHistory &&
+                    latestHistory.length > 0 &&
+                    latestHistory[0].role === "ai"
+                ) {
                     return NextResponse.json({ reply: latestHistory[0].content });
                 }
             }
