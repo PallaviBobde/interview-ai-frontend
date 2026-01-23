@@ -45,8 +45,8 @@ export default function InterviewPerformancePage() {
     id,
     status,
     integrity_score,
-    started_at,
-    ended_at,
+    start_time,
+    end_time,
     created_at,
 
     candidate_profile (
@@ -198,13 +198,12 @@ export default function InterviewPerformancePage() {
                   {/* Integrity */}
                   <td className="px-4 py-3 text-center border-r border-gray-100">
                     <span
-                      className={`text-sm font-semibold ${
-                        a.integrity_score < 70
-                          ? "text-red-600"
-                          : a.integrity_score < 85
-                            ? "text-yellow-600"
-                            : "text-green-600"
-                      }`}
+                      className={`text-sm font-semibold ${a.integrity_score < 70
+                        ? "text-red-600"
+                        : a.integrity_score < 85
+                          ? "text-yellow-600"
+                          : "text-green-600"
+                        }`}
                     >
                       {a.integrity_score}
                     </span>
@@ -212,8 +211,8 @@ export default function InterviewPerformancePage() {
 
                   {/* Started */}
                   <td className="px-4 py-3 text-sm text-gray-500 border-r border-gray-100">
-                    {a.started_at
-                      ? new Date(a.started_at).toLocaleString()
+                    {a.start_time
+                      ? new Date(a.start_time).toLocaleString()
                       : "—"}
                   </td>
 
