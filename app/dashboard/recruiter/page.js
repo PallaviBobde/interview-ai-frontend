@@ -166,7 +166,7 @@ export default function RecruiterDashboard() {
         </div>
 
         {/* QUICK ACTIONS */}
-        <div className="bg-gradient-to-r from-[#39b7fb]/10 to-indigo-50 border border-[#39b7fb]/20 rounded-xl p-5">
+        <div className="bg-gradient-to-r from-[#39b7fb]/10 to-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="font-medium text-gray-900 mb-1">Ready to hire?</h2>
@@ -236,7 +236,7 @@ export default function RecruiterDashboard() {
             value={stats.strongHires}
             description="recommended"
             icon={<DocumentCheckIcon className="w-5 h-5" />}
-            color="indigo"
+            color="#39b7fb"
             trend={stats.strongHires > 0 ? "positive" : "neutral"}
           />
         </div>
@@ -570,9 +570,9 @@ const MetricCard = ({
       border: "border-[#39b7fb20]",
     },
     indigo: {
-      bg: "bg-indigo-50",
-      text: "text-indigo-600",
-      border: "border-indigo-200",
+      bg: "bg-[#39b7fb]/10",
+      text: "text-[#39b7fb]",
+      border: "border-[#39b7fb]/20",
     },
   };
 

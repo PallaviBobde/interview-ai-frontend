@@ -97,7 +97,7 @@ export default function CandidateJobCard({
           )}
 
           {job.salary_min && job.salary_max && (
-            <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-medium">
+            <span className="px-3 py-1 rounded-full bg-[#39b7fb]/10 text-[#39b7fb] font-medium">
               ₹{job.salary_min}–{job.salary_max}
               {job.salary_period === "monthly" ? "/mo" : "/yr"}
             </span>

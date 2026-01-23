@@ -213,7 +213,7 @@ const Input = ({ label, value, onChange, ...props }) => (
       {...props}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
+      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#39b7fb]/30"
     />
   </div>
 );
@@ -226,7 +226,7 @@ const Textarea = ({ label, value, onChange, ...props }) => (
       rows={4}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/30"
+      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#39b7fb]/30"
     />
   </div>
 );

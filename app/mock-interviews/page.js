@@ -545,7 +545,7 @@ export default function MockInterviewPage() {
             </div>
 
             {/* Recommendation */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-sm p-6">
+            <div className="bg-gradient-to-r from-blue-50 to-[#39b7fb]/10 border border-blue-200 rounded-sm p-6">
               <div className="flex items-center">
                 <ArrowPathIcon className="w-6 h-6 text-blue-600 mr-3 flex-shrink-0" />
                 <div>

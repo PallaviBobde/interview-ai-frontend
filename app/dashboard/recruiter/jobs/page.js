@@ -211,7 +211,7 @@ export default function RecruiterJobsPage() {
                   </td>
 
                   {/* SALARY */}
-                  <td className="px-5 py-4 text-center text-indigo-600 font-medium">
+                  <td className="px-5 py-4 text-center text-[#39b7fb] font-medium">
                     {job.salary_min
                       ? `₹${job.salary_min}–${job.salary_max}${
                           job.salary_period === "monthly" ? "/mo" : "/yr"

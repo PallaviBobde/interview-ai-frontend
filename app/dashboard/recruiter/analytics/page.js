@@ -193,7 +193,7 @@ export default function RecruiterAnalyticsPage() {
             </ChartWrapper>
           </Card>
 
-          <Card title="Interview Outcomes">
+          {/* <Card title="Interview Outcomes">
             <ChartWrapper>
               <PieChart>
                 <Pie
@@ -209,7 +209,7 @@ export default function RecruiterAnalyticsPage() {
                 <Tooltip />
               </PieChart>
             </ChartWrapper>
-          </Card>
+          </Card> */}
         </div>
       </div>
     </div>

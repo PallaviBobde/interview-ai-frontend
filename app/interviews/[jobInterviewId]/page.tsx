@@ -10,6 +10,15 @@ import {
 import { useAuth } from "../../../providers/AuthProvider";
 import Button from "../../components/ui/Button";
 import { supabase } from "../../../lib/supabaseClient";
+import {
+  BriefcaseIcon,
+  ClipboardDocumentCheckIcon,
+  ClockIcon,
+  ExclamationTriangleIcon,
+  ShieldCheckIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
+import InterviewShell from "../../components/interview/InterviewShell";
 
 type Stage = "permission" | "instructions" | "interview" | "finalizing";
 
@@ -22,29 +31,44 @@ type InterviewMeta = {
   durationMin: number;
 };
 
-const StageWrapper = ({
-  active,
-  children,
-}: {
-  active: boolean;
-  children: React.ReactNode;
-}) => (
+// const StageWrapper = ({
+//   active,
+//   children,
+// }: {
+//   active: boolean;
+//   children: React.ReactNode;
+// }) => (
+//   <div
+//     className={`absolute inset-0 transition-all duration-500 ease-out
+//       ${
+//         active
+//           ? "opacity-100 translate-y-0 scale-100"
+//           : "opacity-0 translate-y-4 scale-[0.98] pointer-events-none"
+//       }
+//     `}
+//   >
+//     {children}
+//   </div>
+// );
+
+const StageWrapper = ({ active, children }) => (
   <div
     className={`absolute inset-0 transition-all duration-500 ease-out
-      ${active
-        ? "opacity-100 translate-x-0 scale-100"
-        : "opacity-0 translate-x-6 scale-[0.98] pointer-events-none"
-      }
-    `}
+      ${
+        active
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-6 pointer-events-none"
+      }`}
   >
     {children}
   </div>
 );
 
+
 const getSpeechRecognition = () =>
   typeof window !== "undefined"
     ? (window as any).SpeechRecognition ||
-    (window as any).webkitSpeechRecognition
+      (window as any).webkitSpeechRecognition
     : null;
 
 const speak = (text: string, onEnd?: () => void) => {
@@ -66,41 +90,32 @@ function AIAvatar({ speaking }: { speaking: boolean }) {
   return (
     <div
       className={`w-24 h-24 rounded-full flex items-center justify-center
-                  text-white text-xl font-semibold transition-all
-                  ${speaking
-          ? "bg-blue-600 shadow-lg scale-105"
-          : "bg-blue-500 opacity-90"
-        }`}
+      font-semibold transition-all
+      ${
+        speaking
+          ? "bg-[#39b7fb] text-white shadow-md scale-105"
+          : "bg-[#39b7fb]/80 text-white"
+      }`}
     >
-      AI
+      <span className="text-sm">AI</span>
     </div>
   );
 }
 
-const SpeakingIndicator = ({
-  active,
-  label,
-  color = "blue",
-}: {
-  active: boolean;
-  label: string;
-  color?: "blue" | "green";
-}) => {
-  if (!active) return null;
-
-  const colors =
-    color === "blue"
-      ? "bg-blue-100 text-blue-700"
-      : "bg-green-100 text-green-700";
+const InterviewProgress = ({ stage }: { stage: Stage }) => {
+  const steps = ["permission", "instructions", "interview"];
+  const current = steps.indexOf(stage);
 
   return (
-    <div
-      className={`mt-4 inline-flex items-center gap-2
-              px-3 py-1.5 rounded-full
-              text-xs font-medium ${colors}`}
-    >
-      <span className="w-2 h-2 rounded-full animate-pulse bg-current" />
-      {label}
+    <div className="absolute top-4 right-6 hidden sm:flex items-center gap-2">
+      {steps.map((_, i) => (
+        <span
+          key={i}
+          className={`h-2 w-2 rounded-full ${
+            i <= current ? "bg-[#39b7fb]" : "bg-gray-300"
+          }`}
+        />
+      ))}
     </div>
   );
 };
@@ -125,7 +140,7 @@ export default function InterviewAttemptPage() {
   const router = useRouter();
 
   const [interviewMeta, setInterviewMeta] = useState<InterviewMeta | null>(
-    null
+    null,
   );
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -179,7 +194,7 @@ export default function InterviewAttemptPage() {
     } catch (err) {
       console.error(err);
       setPermissionError(
-        "Camera and microphone access are required to start the interview."
+        "Camera and microphone access are required to start the interview.",
       );
     }
   };
@@ -197,7 +212,6 @@ export default function InterviewAttemptPage() {
   }, [status]);
 
   const startListening = () => {
-
     if (recognitionRef.current) return;
 
     const SR = getSpeechRecognition();
@@ -268,14 +282,16 @@ export default function InterviewAttemptPage() {
     setStatus("AI_SPEAKING");
 
     // Get auth token
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const token = session?.access_token;
 
     const res = await fetch("/api/interview/message", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
         candidate_id: user?.id,
@@ -295,7 +311,7 @@ export default function InterviewAttemptPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           candidate_id: user?.id,
@@ -354,24 +370,23 @@ export default function InterviewAttemptPage() {
     setStatus("AI_THINKING");
 
     // Get auth token
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const token = session?.access_token;
 
-    const res = await fetch(
-      "/api/interview/start-or-resume",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          job_interview_id: Number(jobInterviewId),
-          candidate_id: user?.id,
-          job_application_id: jobApplicationId,
-        }),
-      }
-    );
+    const res = await fetch("/api/interview/start-or-resume", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        job_interview_id: Number(jobInterviewId),
+        candidate_id: user?.id,
+        job_application_id: jobApplicationId,
+      }),
+    });
 
     const data = await res.json();
 
@@ -403,7 +418,7 @@ export default function InterviewAttemptPage() {
 
     if (
       !confirm(
-        "Are you sure you want to end the interview early? This cannot be undone."
+        "Are you sure you want to end the interview early? This cannot be undone.",
       )
     ) {
       return;
@@ -414,14 +429,16 @@ export default function InterviewAttemptPage() {
     setStatus("FINALIZING");
 
     // Get auth token
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const token = session?.access_token;
 
     await fetch("/api/interview/end", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
         candidate_id: user?.id,
@@ -453,7 +470,7 @@ export default function InterviewAttemptPage() {
         job_posting (
           title
         )
-      `
+      `,
         )
         .eq("id", jobInterviewId)
         .single();
@@ -501,51 +518,51 @@ export default function InterviewAttemptPage() {
   const lastAIMessage = [...messages].reverse().find((m) => m.role === "ai");
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="relative w-full h-screen bg-white overflow-hidden">
-        {/* PERMISSION STAGE */}
-        <StageWrapper active={stage === "permission"}>
-          <PermissionStage
-            error={permissionError}
-            onAllow={requestPermissions}
-            interviewMeta={interviewMeta}
-          />
-        </StageWrapper>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <InterviewShell stage={stage}>
+          {/* PERMISSION STAGE */}
+          <StageWrapper active={stage === "permission"}>
+            <PermissionStage
+              error={permissionError}
+              onAllow={requestPermissions}
+              interviewMeta={interviewMeta}
+            />
+          </StageWrapper>
 
-        {/* INSTRUCTIONS STAGE */}
-        <StageWrapper active={stage === "instructions"}>
-          <InstructionStage
-            videoRef={videoRef}
-            onStart={startInterviewFromBackend}
-            interviewMeta={interviewMeta}
-          />
-        </StageWrapper>
+          {/* INSTRUCTIONS STAGE */}
+          <StageWrapper active={stage === "instructions"}>
+            <InstructionStage
+              videoRef={videoRef}
+              onStart={startInterviewFromBackend}
+              interviewMeta={interviewMeta}
+            />
+          </StageWrapper>
 
-        {/* INTERVIEW STAGE */}
-        <StageWrapper active={stage === "interview"}>
-          <LiveInterviewStage
-            status={status}
-            lastAIMessage={lastAIMessage}
-            videoRef={videoRef}
-            onEnd={endInterview}
-            interviewSecondsLeft={interviewSecondsLeft}
-            interviewMeta={interviewMeta}
-          />
-        </StageWrapper>
+          {/* INTERVIEW STAGE */}
+          <StageWrapper active={stage === "interview"}>
+            <LiveInterviewStage
+              status={status}
+              lastAIMessage={lastAIMessage}
+              videoRef={videoRef}
+              onEnd={endInterview}
+              interviewSecondsLeft={interviewSecondsLeft}
+              interviewMeta={interviewMeta}
+            />
+          </StageWrapper>
 
-        {/* FINALIZING STAGE */}
-        <StageWrapper active={stage === "finalizing"}>
-          <FinalizingStage />
-        </StageWrapper>
-      </div>
+          {/* FINALIZING STAGE */}
+          <StageWrapper active={stage === "finalizing"}>
+            <FinalizingStage />
+          </StageWrapper>
+
+         </InterviewShell>
     </div>
   );
 }
 
 const PermissionStage = ({ error, onAllow, interviewMeta }) => (
   <div className="h-full flex items-center justify-center p-6 bg-gray-50">
-    <div className="w-full max-w-lg bg-white border border-gray-200 rounded-md shadow-sm p-6 space-y-5">
-
+    <div className="w-full max-w-lg bg-white border border-gray-100 rounded-xl shadow-sm p-6 space-y-6">
       {/* STEP INDICATOR */}
       <div className="flex items-center justify-between text-xs text-gray-500">
         <span className="font-medium text-gray-700">Step 1 of 3</span>
@@ -553,31 +570,42 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
       </div>
 
       {/* TITLE */}
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold text-gray-900">
-          Camera & Microphone Access
-        </h1>
-        <p className="text-sm text-gray-600">
-          We need your permission to conduct a secure AI-powered interview.
-        </p>
-      </div>
+      <div className="flex gap-3">
+        <div className="h-10 w-10 rounded-lg bg-[#39b7fb]/10 flex items-center justify-center">
+          <VideoCameraIcon className="h-5 w-5 text-[#39b7fb]" />
+        </div>
+
+        {/* <div className=""> */}
+          <h1 className="text-lg font-semibold text-gray-900">
+            Camera & Microphone Access
+          </h1>
+          {/* <p className="text-sm text-gray-600">
+            This helps us simulate a real interview experience.
+          </p> */}
+        </div>
+      {/* </div> */}
 
       {/* TRUST / PRIVACY */}
-      <div className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm text-gray-600 space-y-2">
-        <p className="font-medium text-gray-800">Your privacy matters</p>
-        <ul className="list-disc pl-5 space-y-1 text-xs">
-          <li>No video or audio is stored</li>
-          <li>Only interview responses are evaluated</li>
+      <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 space-y-2">
+        <div className="flex items-center gap-2 text-sm font-medium text-gray-800">
+          <ShieldCheckIcon className="h-4 w-4 text-green-600" />
+          Your privacy matters
+        </div>
+
+        <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
+          <li>No video or audio is recorded or stored</li>
+          <li>Only your interview responses are evaluated</li>
           <li>Your data is never shared publicly</li>
         </ul>
       </div>
 
       {/* INTERVIEW DETAILS */}
       {interviewMeta && (
-        <div className="border border-gray-200 rounded-md p-4 space-y-2">
-          <p className="text-sm font-semibold text-gray-900">
-            {interviewMeta.jobTitle}
-          </p>
+        <div className="border border-gray-100 rounded-lg p-4 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+            <BriefcaseIcon className="h-4 w-4 text-gray-500" />
+            {interviewMeta?.jobTitle ? interviewMeta.jobTitle : "Interview"}
+          </div>
 
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
@@ -598,7 +626,7 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
 
       {/* ERROR */}
       {error && (
-        <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-3">
+        <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
           {error}
         </div>
       )}
@@ -613,16 +641,18 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
           You’ll be asked to confirm permissions in your browser
         </p>
       </div>
+
+      <p className="text-xs text-gray-300 text-center">Powered by TalenHire</p>
     </div>
   </div>
 );
 
+
 const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
   <div className="h-full flex items-center justify-center p-6 bg-gray-50">
-    <div className="w-full max-w-5xl bg-white border border-gray-200 rounded-md shadow-sm grid md:grid-cols-2 gap-6 p-6">
-
+    <div className="w-full max-w-5xl bg-white border border-gray-100 rounded-xl shadow-sm grid md:grid-cols-2 gap-6 p-6">
       {/* LEFT – INSTRUCTIONS */}
-      <div className="space-y-5">
+      <div className="space-y-6">
         {/* STEP INDICATOR */}
         <div className="flex items-center justify-between text-xs text-gray-500">
           <span className="font-medium text-gray-700">Step 2 of 3</span>
@@ -630,54 +660,43 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
         </div>
 
         {/* TITLE */}
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Interview Instructions
-          </h2>
-          <p className="text-sm text-gray-600">
-            Please read carefully before starting your interview.
-          </p>
+        <div className="flex gap-3">
+          <div className="h-10 w-10 rounded-lg bg-[#39b7fb]/10 flex items-center justify-center">
+            <ClipboardDocumentCheckIcon className="h-5 w-5 text-[#39b7fb]" />
+          </div>
+
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Interview Instructions
+            </h2>
+            <p className="text-sm text-gray-600">
+              Please read these carefully before you begin.
+            </p>
+          </div>
         </div>
 
         {/* RULES */}
-        <div className="bg-gray-50 border border-gray-200 rounded-md p-4 space-y-2 text-sm text-gray-600">
-          <p className="font-medium text-gray-800">Important guidelines</p>
-          <ul className="list-disc pl-5 space-y-1 text-xs">
-            <li>Ensure a quiet, well-lit environment</li>
-            <li>You have only one attempt</li>
+        <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 space-y-2">
+          <p className="text-sm font-medium text-gray-800">
+            Important guidelines
+          </p>
+
+          <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
+            <li>Choose a quiet, well-lit environment</li>
+            <li>You only get one interview attempt</li>
             <li>Do not leave fullscreen during the interview</li>
-            <li>Speak clearly and answer within the given time</li>
+            <li>Speak clearly and answer within the allotted time</li>
           </ul>
         </div>
 
         {/* WARNING */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 text-sm text-yellow-800">
-          Leaving fullscreen or refreshing the page may immediately end your interview.
+        <div className="flex gap-3 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600 mt-0.5" />
+          <p className="text-sm text-yellow-800 leading-relaxed">
+            To ensure fairness, leaving fullscreen or switching tabs will end
+            the interview.
+          </p>
         </div>
-
-        {/* INTERVIEW DETAILS */}
-        {interviewMeta && (
-          <div className="border border-gray-200 rounded-md p-4 space-y-2">
-            <p className="text-sm font-semibold text-gray-900">
-              {interviewMeta.jobTitle}
-            </p>
-
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
-                {interviewMeta.interviewType}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
-                {interviewMeta.difficulty}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-                {interviewMeta.totalQuestions} questions
-              </span>
-              <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-                {interviewMeta.durationMin} min
-              </span>
-            </div>
-          </div>
-        )}
 
         {/* CTA */}
         <div className="pt-2 space-y-2">
@@ -696,12 +715,13 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
       </div>
 
       {/* RIGHT – CAMERA PREVIEW */}
-      <div className="flex flex-col items-center justify-center">
-        <p className="text-sm font-medium text-gray-700 mb-2">
+      <div className="flex flex-col justify-center gap-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+          <VideoCameraIcon className="h-4 w-4 text-gray-500" />
           Camera Preview
-        </p>
+        </div>
 
-        <div className="w-full aspect-video bg-black rounded-md overflow-hidden border border-gray-200">
+        <div className="w-full aspect-video bg-black rounded-xl overflow-hidden border border-gray-100">
           <video
             ref={videoRef}
             autoPlay
@@ -711,14 +731,13 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
           />
         </div>
 
-        <p className="mt-2 text-xs text-gray-500 text-center">
-          Make sure your face is clearly visible
+        <p className="text-xs text-gray-500 text-center">
+          Make sure your face is clearly visible and centered
         </p>
       </div>
     </div>
   </div>
 );
-
 
 const LiveInterviewStage = ({
   status,
@@ -730,14 +749,19 @@ const LiveInterviewStage = ({
 }) => {
   const formatTime = (s: number) =>
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  return (
-    <div className="h-full flex flex-col p-6 space-y-4">
-      <div className="flex justify-between items-center border-b border-gray-200 pb-3">
-        <div>
-          <h1 className="font-semibold text-gray-900">
-            {interviewMeta?.jobTitle || "AI Interview"}
-          </h1>
 
+  const isListening = status === "LISTENING";
+  const isAISpeaking = status === "AI_SPEAKING";
+
+  return (
+      <div className="h-full flex flex-col">
+
+      {/* TOP BAR */}
+      <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-100">
+        <div className="space-y-0.5">
+          <h1 className="text-sm font-semibold text-gray-900">
+            {interviewMeta?.jobTitle ||interviewMeta?.title || "AI Interview"}
+          </h1>
           <p className="text-xs text-gray-500">
             {interviewMeta?.interviewType} · {interviewMeta?.difficulty} ·{" "}
             {interviewMeta?.totalQuestions} questions ·{" "}
@@ -745,47 +769,81 @@ const LiveInterviewStage = ({
           </p>
         </div>
 
-        <Button
-          onClick={onEnd}
-          variant="danger"
-          leftIcon={<PhoneXMarkIcon className="w-4 h-4" />}
-        >
-          End
-        </Button>
-      </div>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 text-xs text-gray-500 px-3 py-1 rounded-full border border-gray-200 bg-white">
+            <ClockIcon className="h-4 w-4 text-gray-400" />
+            {formatTime(interviewSecondsLeft)} left
+          </div>
 
-      <div className="flex items-center gap-4 text-xs text-gray-600">
-        <div className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs">
-          Interview time left · {formatTime(interviewSecondsLeft)}
+          <Button
+            onClick={onEnd}
+            variant="danger"
+            size="sm"
+            leftIcon={<PhoneXMarkIcon className="w-4 h-4" />}
+          >
+            End
+          </Button>
         </div>
       </div>
 
-      {/* PANELS */}
-      <div className="grid md:grid-cols-2 gap-4 flex-1">
-        <div
-          className={`border border-gray-200 rounded-sm p-6
-              flex flex-col items-center justify-center transition
-              ${status === "AI_SPEAKING" ? "ring-2 ring-blue-400 shadow-lg" : ""
-            }`}
-        >
-          <AIAvatar speaking={status === "AI_SPEAKING"} />
+      {/* QUESTION (PRIMARY FOCUS) */}
+      {lastAIMessage && (
+        <div className="px-6 pt-6">
+          <div className="bg-white border border-[#39b7fb]/20 rounded-2xl px-6 py-5 shadow-sm">
+            <p className="text-xs uppercase tracking-wide text-[#39b7fb] font-medium mb-2">
+              Current Question
+            </p>
 
-          <SpeakingIndicator
-            active={status === "AI_SPEAKING"}
-            label="AI is speaking"
-            color="blue"
-          />
+            <p className="text-base text-gray-900 leading-relaxed">
+              {lastAIMessage.content}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* MAIN INTERVIEW AREA */}
+      <div className="flex-1 px-6 py-6 grid md:grid-cols-[1fr_1.3fr] gap-6">
+
+        {/* AI INTERVIEWER */}
+        <div className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col items-center justify-center gap-4">
+          <AIAvatar speaking={isAISpeaking} />
+
+          <p className="text-sm font-medium text-gray-700">
+            AI Interviewer
+          </p>
+
+          {isAISpeaking && (
+            <span className="text-xs px-4 py-1.5 rounded-full bg-[#39b7fb]/10 text-[#39b7fb]">
+              Speaking…
+            </span>
+          )}
 
           {status === "AI_THINKING" && (
-            <SpeakingIndicator active label="AI is thinking" color="blue" />
+            <span className="text-xs px-4 py-1.5 rounded-full bg-gray-100 text-gray-600">
+              Thinking…
+            </span>
           )}
         </div>
 
-        <div
-          className={`border border-gray-200 rounded-sm p-6 transition
-              ${status === "LISTENING" ? "ring-2 ring-green-400 shadow-lg" : ""
-            }`}
-        >
+        {/* CANDIDATE CAMERA */}
+        <div className="relative rounded-2xl overflow-hidden border border-gray-100 bg-black">
+
+          {/* STATUS BADGE */}
+          <div className="absolute top-4 left-4 z-10">
+            {isListening && (
+              <span className="text-xs px-4 py-1.5 rounded-full bg-green-100 text-green-700">
+                Listening to you
+              </span>
+            )}
+
+            {status === "IDLE" && (
+              <span className="text-xs px-4 py-1.5 rounded-full bg-green-50 text-green-700">
+                Your turn to answer
+              </span>
+            )}
+          </div>
+
+          {/* VIDEO */}
           <video
             ref={videoRef}
             autoPlay
@@ -793,50 +851,55 @@ const LiveInterviewStage = ({
             playsInline
             className="w-full h-full object-cover scale-x-[-1]"
           />
-          <SpeakingIndicator
-            active={status === "IDLE"}
-            label="Your turn to answer"
-            color="green"
-          />
 
-          <SpeakingIndicator
-            active={status === "LISTENING"}
-            label="Listening to you"
-            color="green"
-          />
+          {/* FOOTER LABEL */}
+          <div className="absolute bottom-4 right-4 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full flex items-center gap-2 text-xs text-gray-700">
+            <UserIcon className="h-3.5 w-3.5" />
+            You
+          </div>
+
+          {/* SOFT GUIDANCE */}
+          {isListening && (
+            <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/80">
+              Speak naturally — pauses are okay
+            </p>
+          )}
         </div>
       </div>
-
-      {/* QUESTION */}
-      {lastAIMessage && (
-        <div
-          className="animate-fade-in-up
-                bg-indigo-50 border border-indigo-100
-                rounded-sm p-5"
-        >
-          <p className="text-xs uppercase text-indigo-500 mb-1">
-            Current Question
-          </p>
-          <p className="text-indigo-900 font-medium">{lastAIMessage.content}</p>
-        </div>
-      )}
     </div>
   );
 };
 
+const LoadingDots = () => (
+  <span className="inline-flex items-center gap-1 ml-1">
+    <span className="w-2 h-2 bg-[#39b7fb]/20 rounded-full animate-bounce [animation-delay:-0.3s]" />
+    <span className="w-2 h-2 bg-[#39b7fb]/20 rounded-full animate-bounce [animation-delay:-0.15s]" />
+    <span className="w-2 h-2 bg-[#39b7fb]/20 rounded-full animate-bounce" />
+  </span>
+);
+
 const FinalizingStage = () => (
-  <div className="h-full flex items-center justify-center">
-    <div className="text-center space-y-2">
-      <div className="w-3 h-3 bg-indigo-500 rounded-full animate-pulse mx-auto" />
-      <p className="text-sm font-medium text-gray-700">
-        Finalizing your interview…
+  <div className="h-full flex items-center justify-center bg-gray-50">
+    <div className="bg-white border border-gray-100 rounded-xl shadow-sm px-8 py-6 text-center space-y-3 max-w-sm">
+      {/* LOADER ICON */}
+      <div className="flex items-center justify-center">
+        <LoadingDots />
+      </div>
+
+      {/* TITLE */}
+      <p className="text-sm font-semibold text-[#39b7fb]">
+        Finalizing your interview
+        {/* <LoadingDots /> */}
       </p>
 
+      {/* SUBTEXT */}
       <p className="text-xs text-gray-500">
+        We’re reviewing your responses and preparing your feedback
+      </p>
+
+      <p className="text-xs text-gray-400">
         This usually takes less than a minute
       </p>
-
-      <p className="text-xs text-gray-500">Generating feedback summary</p>
     </div>
   </div>
 );

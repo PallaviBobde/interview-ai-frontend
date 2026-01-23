@@ -325,7 +325,7 @@ const SkillGroup = ({ title, skills, primary }: any) => (
           key={i}
           className={`px-3 py-1 rounded-full text-sm border ${
             primary
-              ? "bg-indigo-100 text-indigo-800 border-indigo-200"
+              ? "bg-[#39b7fb]/10 text-[#39b7fb] border-[#39b7fb]/20"
               : "bg-gray-100 text-gray-700 border-gray-200"
           }`}
         >
