@@ -216,7 +216,7 @@ JSON schema:
             .from("interview_attempt")
             .update({
                 status: "completed",
-                ended_at: new Date(),
+                end_time: new Date(),
                 overall_score: normalized.score,
                 updated_at: new Date(),
             })

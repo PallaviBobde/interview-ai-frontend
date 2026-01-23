@@ -78,7 +78,7 @@ export async function POST(request) {
                     job_interview_id,
                     job_application_id,
                     status: "started",
-                    started_at: new Date(),
+                    start_time: new Date(),
                 })
                 .select()
                 .single();
