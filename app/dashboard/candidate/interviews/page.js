@@ -9,10 +9,8 @@ import {
   ClockIcon,
   SparklesIcon,
   CheckCircleIcon,
-  EyeIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
-import InterviewFeedbackModal from "../../../components/interview/CandidateFeedbackModal";
 import Button from "../../../components/ui/Button";
 
 const STATUS = {
@@ -38,14 +36,19 @@ const STATUS = {
   },
 };
 
+const STATUS_PRIORITY = {
+  not_started: 0,
+  started: 1,
+  in_progress: 1,
+  completed: 2,
+};
+
 export default function CandidateInterviewsPage() {
   const { user } = useAuth();
 
   const [rows, setRows] = useState([]);
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [selectedInterview, setSelectedInterview] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -88,12 +91,30 @@ export default function CandidateInterviewsPage() {
         return interview && interview.status === "active";
       });
 
-      setRows(withInterviews);
+      const sorted = [...withInterviews].sort((a, b) => {
+        const aStatus = a.interview_attempt?.[0]?.status || "not_started";
+        const bStatus = b.interview_attempt?.[0]?.status || "not_started";
+
+        return STATUS_PRIORITY[aStatus] - STATUS_PRIORITY[bStatus];
+      });
+
+      setRows(sorted);
+
       setLoading(false);
     };
 
     load();
   }, [user]);
+
+  const pendingRows = rows.filter((row) => {
+    const status = row.interview_attempt?.[0]?.status;
+    return status !== "completed";
+  });
+
+  const completedRows = rows.filter((row) => {
+    const status = row.interview_attempt?.[0]?.status;
+    return status === "completed";
+  });
 
   if (loading) {
     return <Loader fullScreen text="Loading interviews..." />;
@@ -121,35 +142,43 @@ export default function CandidateInterviewsPage() {
           </Toggle>
         </div>
       </div>
-
       {rows.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-sm p-12 text-center text-gray-500">
           No interviews available yet.
         </div>
-      ) : view === "grid" ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {rows.map((row) => (
-            <InterviewCard
-              key={row.id}
-              row={row}
-              setSelectedInterview={setSelectedInterview}
-              setFeedbackOpen={setFeedbackOpen}
-            />
-          ))}
-        </div>
       ) : (
-          <InterviewTable
-            rows={rows}
-            setSelectedInterview={setSelectedInterview}
-            setFeedbackOpen={setFeedbackOpen}
-          />
-      )}
+        <div className="space-y-8">
+          {/* Pending */}
+          {pendingRows.length > 0 && (
+            <Section title="Pending interviews" count={pendingRows.length}>
+              {view === "grid" ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {pendingRows.map((row) => (
+                    <InterviewCard key={row.id} row={row} />
+                  ))}
+                </div>
+              ) : (
+                <InterviewTable rows={pendingRows} showActionColumn />
+              )}
+            </Section>
+          )}
 
-      <InterviewFeedbackModal
-        open={feedbackOpen}
-        onClose={() => setFeedbackOpen(false)}
-        interview={selectedInterview}
-      />
+          {/* Completed */}
+          {completedRows.length > 0 && (
+            <Section title="Completed interviews" count={completedRows.length}>
+              {view === "grid" ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {completedRows.map((row) => (
+                    <InterviewCard key={row.id} row={row} />
+                  ))}
+                </div>
+              ) : (
+                <InterviewTable rows={completedRows} showActionColumn={false} />
+              )}
+            </Section>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -176,24 +205,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
   let action;
 
   if (attempt?.status === "completed") {
-    action = (
-      <Button
-        onClick={() => {
-          setSelectedInterview({
-            jobInterviewId: interview.id,
-            jobTitle: row.job_posting.title,
-            difficulty: interview.difficulty_level,
-            type: interview.interview_type,
-            duration: interview.time_limit_min,
-          });
-          setFeedbackOpen(true);
-        }}
-        variant="outline"
-        leftIcon={<EyeIcon className="w-4 h-4" />}
-      >
-        View Feedback
-      </Button>
-    );
+    action = <span className="text-xs text-gray-500">Interview completed</span>;
   } else {
     action = (
       <Button
@@ -229,7 +241,6 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
       {/* Pre-interview instructions */}
       {statusKey !== "completed" && (
         <div className="mt-4 text-xs text-gray-600 bg-[#b9e5ff]/30 border border-[#b9e5ff] rounded-lg p-3">
-
           <p className="font-medium text-gray-700 mb-1">Before you start:</p>
           <ul className="list-disc pl-4 space-y-0.5">
             <li>Ensure a quiet environment</li>
@@ -246,7 +257,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
   );
 };
 
-const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
+const InterviewTable = ({ rows, showActionColumn = true }) => {
   return (
     <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
@@ -267,7 +278,10 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
             <th className="px-5 py-3 font-medium border-r border-gray-200">
               Status
             </th>
-            <th className="px-5 py-3 font-medium">Action</th>
+
+            {showActionColumn && (
+              <th className="px-5 py-3 font-medium">Action</th>
+            )}
           </tr>
         </thead>
 
@@ -277,30 +291,10 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
             const attempt = row.interview_attempt?.[0];
             const statusKey = attempt?.status || "not_started";
             const status = STATUS[statusKey];
-            console.log("status: ", statusKey);
 
-            let action;
+            let action = null;
 
-            if (attempt?.status === "completed") {
-              action = (
-                <Button
-                  onClick={() => {
-                    setSelectedInterview({
-                      jobInterviewId: interview.id,
-                      jobTitle: row.job_posting.title,
-                      difficulty: interview.difficulty_level,
-                      type: interview.interview_type,
-                      duration: interview.time_limit_min,
-                    });
-                    setFeedbackOpen(true);
-                  }}
-                  variant="outline"
-                  leftIcon={<EyeIcon className="w-4 h-4" />}
-                >
-                  View feedback
-                </Button>
-              );
-            } else {
+            if (showActionColumn && attempt?.status !== "completed") {
               action = (
                 <Button
                   href={`/interviews/${interview.id}?applicationId=${row.id}`}
@@ -313,7 +307,7 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
 
             return (
               <tr key={row.id} className="hover:bg-gray-50">
-                <td className="px-5 py-4 font-medium text-gray-900 border-r border-gray-200">
+                <td className="px-5 py-4 font-medium text-gray-900 border-r border-gray-200 capitalize">
                   {row.job_posting.title}
                 </td>
 
@@ -337,7 +331,7 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
                   </span>
                 </td>
 
-                <td className="px-5 py-4">{action}</td>
+                {showActionColumn && <td className="px-5 py-4">{action}</td>}
               </tr>
             );
           })}
@@ -346,3 +340,13 @@ const InterviewTable = ({ rows, setSelectedInterview, setFeedbackOpen }) => {
     </div>
   );
 };
+
+const Section = ({ title, count, children }) => (
+  <div className="space-y-3">
+    <div className="flex items-center justify-between">
+      <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
+      <span className="text-xs text-gray-500 rounded-full w-8 h-8 flex justify-center items-center shadow-2xl border-2 border-[#39b7fb]/20 bg-white">{count}</span>
+    </div>
+    {children}
+  </div>
+);

@@ -253,16 +253,15 @@ export default function SignupClient() {
           </button>
         </form>
 
-        <Divider />
+        {/* <Divider />
 
-        {/* Google */}
         <button
           onClick={handleGoogleSignup}
           className="w-full border border-gray-200 py-3 rounded-xl flex items-center justify-center gap-2 text-gray-700 hover:bg-gray-50 transition"
         >
           <GoogleIcon />
           Continue with Google
-        </button>
+        </button> */}
 
         {/* Login */}
         <p className="text-center text-sm mt-6 text-gray-600">

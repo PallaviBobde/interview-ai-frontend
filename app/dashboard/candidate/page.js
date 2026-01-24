@@ -291,7 +291,7 @@ export default function CandidateDashboard() {
                           href={`/interviews/${interview.id}?applicationId=${row.id}`}
                           target="_blank"
                           size="sm"
-                          variant={attempt ? "primary" : "outline"}
+                          variant="primary"
                           rightIcon={<ChevronRightIcon className="w-4 h-4" />}
                         >
                           {attempt ? "Resume" : "Start"}

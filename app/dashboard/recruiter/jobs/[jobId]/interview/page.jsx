@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../../../lib/supabaseClient";
 import { useAuth } from "../../../../../../providers/AuthProvider";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, ShareIcon } from "@heroicons/react/24/outline";
 import Button from "../../../../../components/ui/Button";
 
 export default function JobInterviewPage() {
@@ -23,6 +23,15 @@ export default function JobInterviewPage() {
     interview_type: "technical",
     total_questions: 8,
   });
+
+  const [copied, setCopied] = useState(false);
+
+  const shareInterviewLink = async () => {
+    const link = `${window.location.origin}/interviews/${interview.job_posting_id}`;
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   /* ---------------- LOAD JOB + INTERVIEW ---------------- */
   useEffect(() => {
@@ -46,7 +55,7 @@ export default function JobInterviewPage() {
       if (jobData?.title) {
         setForm((prev) => ({
           ...prev,
-          title: `${jobData.title} – AI Interview`,
+          title: jobData.title,
         }));
       }
 
@@ -121,10 +130,24 @@ export default function JobInterviewPage() {
               <Info label="Questions" value={interview.total_questions} />
             </div>
 
-            <div className="flex justify-end mt-6">
-              <Button onClick={() =>
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6">
+              {/* SHARE LINK */}
+              <Button
+                variant="outline"
+                onClick={shareInterviewLink}
+                leftIcon={<ShareIcon className="h-4 w-4"/>}
+              >
+                {copied ? "Link Copied ✓" : "Share Interview Link"}
+              </Button>
+
+              {/* RESULTS */}
+              <Button
+                onClick={() =>
                   router.push(`/dashboard/recruiter/jobs/${jobId}/interviews`)
-                } className="py-4">View Candidate Results</Button>
+                }
+              >
+                View Candidate Results
+              </Button>
             </div>
           </div>
         )}
@@ -194,8 +217,18 @@ export default function JobInterviewPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-6 border-t border-gray-100 m-4">
-              <Button  onClick={() => router.push(`/dashboard/recruiter/jobs/${jobId}`)} variant="secondary" className="py-4">Cancel</Button>
-              <Button onClick={createInterview} className="py-4">Create & Activate Interview</Button>
+              <Button
+                onClick={() =>
+                  router.push(`/dashboard/recruiter/jobs/${jobId}`)
+                }
+                variant="secondary"
+                className="py-4"
+              >
+                Cancel
+              </Button>
+              <Button onClick={createInterview} className="py-4">
+                Create & Activate Interview
+              </Button>
             </div>
           </div>
         )}

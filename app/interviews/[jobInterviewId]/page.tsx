@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo, JSX } from "react";
 import {
   PhoneXMarkIcon,
   PlayIcon,
@@ -31,47 +31,42 @@ type InterviewMeta = {
   durationMin: number;
 };
 
-// const StageWrapper = ({
-//   active,
-//   children,
-// }: {
-//   active: boolean;
-//   children: React.ReactNode;
-// }) => (
-//   <div
-//     className={`absolute inset-0 transition-all duration-500 ease-out
-//       ${
-//         active
-//           ? "opacity-100 translate-y-0 scale-100"
-//           : "opacity-0 translate-y-4 scale-[0.98] pointer-events-none"
-//       }
-//     `}
-//   >
-//     {children}
-//   </div>
-// );
+interface SpeechRecognitionEvent extends Event {
+  results: SpeechRecognitionResultList;
+}
 
-const StageWrapper = ({ active, children }) => (
+interface SpeechRecognitionErrorEvent extends Event {
+  error: string;
+}
+
+const StageWrapper = ({
+  active,
+  children,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+}) => (
   <div
-    className={`absolute inset-0 transition-all duration-500 ease-out
-      ${
-        active
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-6 pointer-events-none"
-      }`}
+    className={`absolute inset-0 transition-all duration-500 ease-out ${
+      active
+        ? "opacity-100 translate-y-0"
+        : "opacity-0 translate-y-6 pointer-events-none"
+    }`}
   >
     {children}
   </div>
 );
 
-
-const getSpeechRecognition = () =>
+const getSpeechRecognition = ():
+  | typeof SpeechRecognition
+  | typeof webkitSpeechRecognition
+  | null =>
   typeof window !== "undefined"
     ? (window as any).SpeechRecognition ||
       (window as any).webkitSpeechRecognition
     : null;
 
-const speak = (text: string, onEnd?: () => void) => {
+const speak = (text: string, onEnd?: () => void): void => {
   if (!text || typeof window === "undefined") return;
 
   window.speechSynthesis.cancel();
@@ -82,43 +77,36 @@ const speak = (text: string, onEnd?: () => void) => {
   utterance.pitch = 1;
   utterance.volume = 1;
 
-  utterance.onend = () => onEnd?.();
+  utterance.onend = () => {
+    onEnd?.();
+  };
+
   window.speechSynthesis.speak(utterance);
 };
 
-function AIAvatar({ speaking }: { speaking: boolean }) {
-  return (
+interface AIAvatarProps {
+  speaking: boolean;
+}
+
+const AIAvatar = ({ speaking }: AIAvatarProps): JSX.Element => (
+  <div className="relative flex items-center justify-center">
+    {speaking && (
+      <>
+        <span className="absolute inline-flex h-full w-full rounded-full bg-[#39b7fb]/30 animate-ping" />
+        <span className="absolute inline-flex h-[120%] w-[120%] rounded-full border border-[#39b7fb]/40 animate-pulse" />
+      </>
+    )}
     <div
-      className={`w-24 h-24 rounded-full flex items-center justify-center
-      font-semibold transition-all
-      ${
+      className={`relative z-10 w-24 h-24 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
         speaking
-          ? "bg-[#39b7fb] text-white shadow-md scale-105"
+          ? "bg-[#39b7fb] text-white shadow-lg ring-4 ring-[#39b7fb]/40"
           : "bg-[#39b7fb]/80 text-white"
       }`}
     >
       <span className="text-sm">AI</span>
     </div>
-  );
-}
-
-const InterviewProgress = ({ stage }: { stage: Stage }) => {
-  const steps = ["permission", "instructions", "interview"];
-  const current = steps.indexOf(stage);
-
-  return (
-    <div className="absolute top-4 right-6 hidden sm:flex items-center gap-2">
-      {steps.map((_, i) => (
-        <span
-          key={i}
-          className={`h-2 w-2 rounded-full ${
-            i <= current ? "bg-[#39b7fb]" : "bg-gray-300"
-          }`}
-        />
-      ))}
-    </div>
-  );
-};
+  </div>
+);
 
 type Message = {
   role: "ai" | "candidate";
@@ -130,30 +118,41 @@ type Status =
   | "WAITING"
   | "AI_SPEAKING"
   | "AI_THINKING"
+  | "READY_TO_LISTEN"
   | "LISTENING"
   | "IDLE"
   | "FINALIZING"
   | "COMPLETED";
 
-export default function InterviewAttemptPage() {
+interface InterviewAttemptPageProps {}
+
+export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
   const router = useRouter();
+  const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const jobApplicationId = Number(searchParams.get("applicationId"));
 
   const [interviewMeta, setInterviewMeta] = useState<InterviewMeta | null>(
     null,
   );
-
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<Status>("PERMISSION");
   const [permissionError, setPermissionError] = useState<string | null>(null);
 
-  const INTERVIEW_DURATION = 15 * 60; // 15 min (adjust if needed)
-
+  const INTERVIEW_DURATION = 15 * 60; // 15 minutes
   const [interviewSecondsLeft, setInterviewSecondsLeft] =
     useState(INTERVIEW_DURATION);
 
+  // Refs for cleanup and state management
   const interviewTimerRef = useRef<NodeJS.Timeout | null>(null);
   const answerTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const listeningLock = useRef(false);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const endingRef = useRef(false);
+  const answerFinalizedRef = useRef(false);
 
   const stage: Stage =
     status === "PERMISSION"
@@ -164,65 +163,70 @@ export default function InterviewAttemptPage() {
           ? "finalizing"
           : "interview";
 
-  const recognitionRef = useRef<any>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const lastAIMessage = useMemo(
+    () => [...messages].reverse().find((m) => m.role === "ai"),
+    [messages],
+  );
 
-  const { user } = useAuth();
-
-  const searchParams = useSearchParams();
-  const jobApplicationId = Number(searchParams.get("applicationId"));
-
-  const enterFullscreen = async () => {
+  // Enter fullscreen mode
+  const enterFullscreen = useCallback(async (): Promise<void> => {
     if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch (error) {
+        console.warn("Fullscreen request failed:", error);
+      }
     }
-  };
+  }, []);
 
-  const requestPermissions = async () => {
+  // Request media permissions
+  const requestPermissions = useCallback(async (): Promise<void> => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
         video: { facingMode: "user" },
       });
-
       streamRef.current = stream;
-
       await enterFullscreen();
-
-      setStatus("WAITING"); // render video first
-    } catch (err) {
-      console.error(err);
+      setStatus("WAITING");
+      setPermissionError(null);
+    } catch (error) {
+      console.error("Media permission error:", error);
       setPermissionError(
-        "Camera and microphone access are required to start the interview.",
+        "Camera and microphone access required for interview. Please check your browser settings.",
       );
     }
-  };
+  }, [enterFullscreen]);
 
+  // Video stream setup
   useEffect(() => {
-    if (!videoRef.current) return;
-    if (!streamRef.current) return;
+    if (!videoRef.current || !streamRef.current) return;
 
-    // Attach stream every time video mounts
     videoRef.current.srcObject = streamRef.current;
-
     videoRef.current.onloadedmetadata = () => {
-      videoRef.current?.play().catch(() => console.warn("Autoplay blocked"));
+      videoRef.current
+        ?.play()
+        .catch((e) => console.warn("Video autoplay blocked:", e));
     };
   }, [status]);
 
-  const startListening = () => {
+  // Speech recognition setup
+  const startListening = useCallback((): void => {
     if (recognitionRef.current) return;
+    if (listeningLock.current) return;
 
-    const SR = getSpeechRecognition();
-    if (!SR) {
-      alert("Speech recognition not supported");
+    listeningLock.current = true;
+
+    const SpeechRecognition = getSpeechRecognition();
+    if (!SpeechRecognition) {
+      listeningLock.current = false;
+      setStatus("IDLE");
       return;
     }
 
     window.speechSynthesis.cancel();
 
-    const recognition = new SR();
+    const recognition = new SpeechRecognition();
     recognition.lang = "en-US";
     recognition.continuous = true;
     recognition.interimResults = true;
@@ -230,14 +234,14 @@ export default function InterviewAttemptPage() {
     recognitionRef.current = recognition;
     setStatus("LISTENING");
 
-    let silenceTimeout: any;
+    let silenceTimeout: NodeJS.Timeout;
     const maxAnswerTimeout = setTimeout(() => {
       recognition.stop();
     }, 60_000);
 
-    recognition.onresult = (e) => {
-      const transcript = Array.from(e.results)
-        .map((r) => r[0].transcript)
+    recognition.onresult = ((event: SpeechRecognitionEvent) => {
+      const transcript = Array.from(event.results)
+        .map((result) => result[0].transcript)
         .join("")
         .trim();
 
@@ -247,101 +251,113 @@ export default function InterviewAttemptPage() {
 
       silenceTimeout = setTimeout(() => {
         clearTimeout(maxAnswerTimeout);
+        answerFinalizedRef.current = true;
         recognition.stop();
         recognitionRef.current = null;
         sendAnswer(transcript);
       }, 1200);
-    };
+    }) as any;
 
-    recognition.onerror = () => {
-      clearInterval(answerTimerRef.current!);
-      answerTimerRef.current = null;
-
-      clearTimeout(maxAnswerTimeout);
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      listeningLock.current = false;
       recognitionRef.current = null;
-      setStatus("IDLE");
+
+      if (["not-allowed", "audio-capture"].includes(event.error)) {
+        endInterview();
+      } else {
+        setStatus("IDLE");
+      }
     };
 
     recognition.onend = () => {
-      clearInterval(answerTimerRef.current!);
-      answerTimerRef.current = null;
-
-      clearTimeout(maxAnswerTimeout);
+      listeningLock.current = false;
       recognitionRef.current = null;
-      if (status === "LISTENING") setStatus("IDLE");
+
+      if (answerFinalizedRef.current) {
+        // Normal flow: AI will speak next
+        answerFinalizedRef.current = false;
+        return;
+      }
+
+      // Only idle if recognition ended unexpectedly
+      setStatus("IDLE");
     };
 
     setTimeout(() => recognition.start(), 300);
-  };
+  }, []);
 
-  const sendAnswer = async (answer: string) => {
-    recognitionRef.current?.abort();
-    recognitionRef.current = null;
+  // Send candidate answer to backend
+  const sendAnswer = useCallback(
+    async (answer: string): Promise<void> => {
 
-    setMessages((m) => [...m, { role: "candidate", content: answer }]);
-    setStatus("AI_SPEAKING");
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
 
-    // Get auth token
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const token = session?.access_token;
+      setMessages((prev) => [...prev, { role: "candidate", content: answer }]);
+      setStatus("AI_SPEAKING");
 
-    const res = await fetch("/api/interview/message", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        candidate_id: user?.id,
-        job_interview_id: Number(jobInterviewId),
-        message: answer,
-      }),
-    });
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
 
-    const data = await res.json();
+        if (!token) throw new Error("No auth token");
 
-    setMessages((m) => [...m, { role: "ai", content: data.reply }]);
+        const response = await fetch("/api/interview/message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            candidate_id: user?.id,
+            job_interview_id: Number(jobInterviewId),
+            message: answer,
+          }),
+        });
 
-    if (data.completed) {
-      setStatus("FINALIZING");
+        if (!response.ok) throw new Error("Failed to send answer");
 
-      await fetch("/api/interview/end", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          candidate_id: user?.id,
-          job_interview_id: Number(jobInterviewId),
-        }),
-      });
+        const data = await response.json();
 
-      await cleanup();
+        setMessages((prev) => [...prev, { role: "ai", content: data.reply }]);
 
-      router.push(`/interviews/${jobInterviewId}/feedback`);
-      return;
+        if (data.completed) {
+          setStatus("FINALIZING");
+          await endInterviewFlow();
+          router.replace("/dashboard/candidate/interviews");
+          return;
+        }
+
+        setStatus("AI_SPEAKING");
+
+        speak(data.reply, () => {
+          setStatus("READY_TO_LISTEN");
+        });
+      } catch (error) {
+        console.error("Send answer error:", error);
+        setStatus("AI_THINKING");
+      }
+    },
+    [jobInterviewId, user?.id, router],
+  );
+
+  // Cleanup resources
+  const cleanup = useCallback(async (): Promise<void> => {
+    if (interviewTimerRef.current) {
+      clearInterval(interviewTimerRef.current);
+      interviewTimerRef.current = null;
+    }
+    if (answerTimerRef.current) {
+      clearInterval(answerTimerRef.current);
+      answerTimerRef.current = null;
     }
 
-    speak(data.reply, () => {
-      setStatus("IDLE");
-      setTimeout(() => startListening(), 600);
-    });
-  };
-
-  const cleanup = async () => {
-    clearInterval(interviewTimerRef.current!);
-    clearInterval(answerTimerRef.current!);
-
-    interviewTimerRef.current = null;
-    answerTimerRef.current = null;
-
     recognitionRef.current?.abort();
     recognitionRef.current = null;
 
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
 
     if (videoRef.current) {
@@ -351,14 +367,42 @@ export default function InterviewAttemptPage() {
     if (document.fullscreenElement) {
       await document.exitFullscreen();
     }
-  };
+  }, []);
 
-  const startInterviewFromBackend = async () => {
+  // End interview flow
+  const endInterviewFlow = useCallback(async (): Promise<void> => {
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
+      if (token && user?.id && jobInterviewId) {
+        await fetch("/api/interview/end", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            candidate_id: user.id,
+            job_interview_id: Number(jobInterviewId),
+          }),
+        });
+      }
+    } catch (error) {
+      console.error("End interview error:", error);
+    }
+  }, [user?.id, jobInterviewId]);
+
+  // Start/resume interview
+  const startInterviewFromBackend = useCallback(async (): Promise<void> => {
     if (!interviewTimerRef.current) {
       interviewTimerRef.current = setInterval(() => {
         setInterviewSecondsLeft((prev) => {
           if (prev <= 1) {
             clearInterval(interviewTimerRef.current!);
+            interviewTimerRef.current = null;
             endInterview();
             return 0;
           }
@@ -369,51 +413,58 @@ export default function InterviewAttemptPage() {
 
     setStatus("AI_THINKING");
 
-    // Get auth token
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const token = session?.access_token;
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
 
-    const res = await fetch("/api/interview/start-or-resume", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        job_interview_id: Number(jobInterviewId),
-        candidate_id: user?.id,
-        job_application_id: jobApplicationId,
-      }),
-    });
+      if (!token) throw new Error("No auth token");
 
-    const data = await res.json();
+      const response = await fetch("/api/interview/start-or-resume", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          job_interview_id: Number(jobInterviewId),
+          candidate_id: user?.id,
+          job_application_id: jobApplicationId,
+        }),
+      });
 
-    if (data.resumed && data.messages?.length) {
-      setMessages(data.messages);
+      if (!response.ok) throw new Error("Failed to start interview");
 
-      const last = data.messages[data.messages.length - 1];
-      if (last.role === "ai") {
-        setStatus("AI_SPEAKING");
-        speak(last.content, () => startListening());
-      } else {
-        setStatus("IDLE");
-        startListening();
+      const data = await response.json();
+
+      if (data.resumed && data.messages?.length) {
+        setMessages(data.messages);
+        const lastMessage = data.messages[data.messages.length - 1];
+        if (lastMessage.role === "ai") {
+          setStatus("AI_SPEAKING");
+          speak(lastMessage.content, () => {
+            setStatus("READY_TO_LISTEN");
+          });
+        } else {
+          setStatus("IDLE");
+          startListening();
+        }
+        return;
       }
-      return;
+
+      // Fresh interview
+      setMessages([{ role: "ai", content: data.question }]);
+      setStatus("AI_SPEAKING");
+      speak(data.question, startListening);
+    } catch (error) {
+      console.error("Start interview error:", error);
+      setStatus("IDLE");
     }
+  }, [jobInterviewId, jobApplicationId, user?.id, startListening]);
 
-    // fresh interview
-    setMessages([{ role: "ai", content: data.question }]);
-    setStatus("AI_SPEAKING");
-
-    speak(data.question, () => startListening());
-  };
-
-  const endingRef = useRef(false);
-
-  const endInterview = async () => {
+  // End interview confirmation
+  const endInterview = useCallback(async (): Promise<void> => {
     if (endingRef.current) return;
 
     if (
@@ -425,63 +476,51 @@ export default function InterviewAttemptPage() {
     }
 
     endingRef.current = true;
-
     setStatus("FINALIZING");
-
-    // Get auth token
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const token = session?.access_token;
-
-    await fetch("/api/interview/end", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        candidate_id: user?.id,
-        job_interview_id: Number(jobInterviewId),
-      }),
-    });
-
+    await endInterviewFlow();
     await cleanup();
-
     setStatus("COMPLETED");
+    router.replace("/dashboard/candidate/interviews");
+  }, [endInterviewFlow, cleanup, jobInterviewId, router]);
 
-    router.push(`/interviews/${jobInterviewId}/feedback`);
-  };
+  useEffect(() => {
+    if (status === "FINALIZING") {
+      const timeout = setTimeout(() => {
+        router.replace("/dashboard/candidate/interviews");
+      }, 1500);
 
+      return () => clearTimeout(timeout);
+    }
+  }, [status, router]);
+
+  // Load interview metadata
   useEffect(() => {
     if (!jobInterviewId) return;
 
-    const loadInterviewMeta = async () => {
+    const loadInterviewMeta = async (): Promise<void> => {
       const { data, error } = await supabase
         .from("job_interview")
         .select(
           `
-        id,
-        title,
-        interview_type,
-        difficulty_level,
-        total_questions,
-        time_limit_min,
-        job_posting (
-          title
-        )
-      `,
+          id,
+          title,
+          interview_type,
+          difficulty_level,
+          total_questions,
+          time_limit_min,
+          job_posting(title)
+        `,
         )
         .eq("id", jobInterviewId)
         .single();
 
-      if (error) {
-        console.error("Failed to load interview meta", error);
+      if (error || !data) {
+        console.error("Failed to load interview metadata:", error);
         return;
       }
 
       setInterviewMeta({
-        jobTitle: data.job_posting?.[0]?.title || "",
+        jobTitle: data.job_posting?.title || "",
         interviewTitle: data.title,
         interviewType: data.interview_type,
         difficulty: data.difficulty_level,
@@ -493,105 +532,119 @@ export default function InterviewAttemptPage() {
     loadInterviewMeta();
   }, [jobInterviewId]);
 
+  // Fullscreen monitoring
   useEffect(() => {
-    const onExit = () => {
-      if (
-        !document.fullscreenElement &&
-        status === "LISTENING" &&
-        !endingRef.current
-      ) {
-        endInterview();
-      }
+    let fullscreenTimeout: NodeJS.Timeout;
+
+    const onFullscreenChange = (): void => {
+      clearTimeout(fullscreenTimeout);
+      fullscreenTimeout = setTimeout(() => {
+        if (
+          !document.fullscreenElement &&
+          !endingRef.current &&
+          status !== "PERMISSION"
+        ) {
+          endInterview();
+        }
+      }, 1500);
     };
 
-    document.addEventListener("fullscreenchange", onExit);
-    return () => document.removeEventListener("fullscreenchange", onExit);
-  }, [status]);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      clearTimeout(fullscreenTimeout);
+    };
+  }, [status, endInterview]);
 
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
       recognitionRef.current?.abort();
-      recognitionRef.current = null;
     };
   }, []);
 
-  const lastAIMessage = [...messages].reverse().find((m) => m.role === "ai");
+  useEffect(() => {
+    if (status !== "READY_TO_LISTEN") return;
+
+    startListening();
+  }, [status, startListening]);
+
+  useEffect(() => {
+    console.debug("[Interview Status]", status);
+  }, [status]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-    <InterviewShell stage={stage}>
-          {/* PERMISSION STAGE */}
-          <StageWrapper active={stage === "permission"}>
-            <PermissionStage
-              error={permissionError}
-              onAllow={requestPermissions}
-              interviewMeta={interviewMeta}
-            />
-          </StageWrapper>
+      <InterviewShell stage={stage}>
+        <StageWrapper active={stage === "permission"}>
+          <PermissionStage
+            error={permissionError}
+            onAllow={requestPermissions}
+            interviewMeta={interviewMeta}
+          />
+        </StageWrapper>
 
-          {/* INSTRUCTIONS STAGE */}
-          <StageWrapper active={stage === "instructions"}>
-            <InstructionStage
-              videoRef={videoRef}
-              onStart={startInterviewFromBackend}
-              interviewMeta={interviewMeta}
-            />
-          </StageWrapper>
+        <StageWrapper active={stage === "instructions"}>
+          <InstructionStage
+            videoRef={videoRef}
+            onStart={startInterviewFromBackend}
+            interviewMeta={interviewMeta}
+          />
+        </StageWrapper>
 
-          {/* INTERVIEW STAGE */}
-          <StageWrapper active={stage === "interview"}>
-            <LiveInterviewStage
-              status={status}
-              lastAIMessage={lastAIMessage}
-              videoRef={videoRef}
-              onEnd={endInterview}
-              interviewSecondsLeft={interviewSecondsLeft}
-              interviewMeta={interviewMeta}
-            />
-          </StageWrapper>
+        <StageWrapper active={stage === "interview"}>
+          <LiveInterviewStage
+            status={status}
+            lastAIMessage={lastAIMessage}
+            videoRef={videoRef}
+            onEnd={endInterview}
+            interviewSecondsLeft={interviewSecondsLeft}
+            interviewMeta={interviewMeta}
+          />
+        </StageWrapper>
 
-          {/* FINALIZING STAGE */}
-          <StageWrapper active={stage === "finalizing"}>
-            <FinalizingStage />
-          </StageWrapper>
-
-         </InterviewShell>
+        <StageWrapper active={stage === "finalizing"}>
+          <FinalizingStage />
+        </StageWrapper>
+      </InterviewShell>
     </div>
   );
 }
 
-const PermissionStage = ({ error, onAllow, interviewMeta }) => (
+// Permission Stage Component
+interface PermissionStageProps {
+  error: string | null;
+  onAllow: () => void;
+  interviewMeta: InterviewMeta | null;
+}
+
+const PermissionStage = ({
+  error,
+  onAllow,
+  interviewMeta,
+}: PermissionStageProps): JSX.Element => (
   <div className="h-full flex items-center justify-center p-6 bg-gray-50">
     <div className="w-full max-w-lg bg-white border border-gray-100 rounded-xl shadow-sm p-6 space-y-6">
-      {/* STEP INDICATOR */}
       <div className="flex items-center justify-between text-xs text-gray-500">
         <span className="font-medium text-gray-700">Step 1 of 3</span>
         <span>Setup</span>
       </div>
 
-      {/* TITLE */}
       <div className="flex gap-3">
         <div className="h-10 w-10 rounded-lg bg-[#39b7fb]/10 flex items-center justify-center">
           <VideoCameraIcon className="h-5 w-5 text-[#39b7fb]" />
         </div>
+        <h1 className="text-lg font-semibold text-gray-900">
+          Camera & Microphone Access
+        </h1>
+      </div>
 
-        {/* <div className=""> */}
-          <h1 className="text-lg font-semibold text-gray-900">
-            Camera & Microphone Access
-          </h1>
-          {/* <p className="text-sm text-gray-600">
-            This helps us simulate a real interview experience.
-          </p> */}
-        </div>
-      {/* </div> */}
-
-      {/* TRUST / PRIVACY */}
       <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium text-gray-800">
           <ShieldCheckIcon className="h-4 w-4 text-green-600" />
           Your privacy matters
         </div>
-
         <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
           <li>No video or audio is recorded or stored</li>
           <li>Only your interview responses are evaluated</li>
@@ -599,14 +652,12 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
         </ul>
       </div>
 
-      {/* INTERVIEW DETAILS */}
       {interviewMeta && (
         <div className="border border-gray-100 rounded-lg p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
             <BriefcaseIcon className="h-4 w-4 text-gray-500" />
-            {interviewMeta?.jobTitle ? interviewMeta.jobTitle : "Interview"}
+            {interviewMeta.jobTitle}
           </div>
-
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
               {interviewMeta.interviewType}
@@ -624,21 +675,18 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
         </div>
       )}
 
-      {/* ERROR */}
       {error && (
         <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
           {error}
         </div>
       )}
 
-      {/* CTA */}
       <div className="pt-2 space-y-2">
         <Button className="w-full" onClick={onAllow}>
           Allow Access & Continue
         </Button>
-
         <p className="text-xs text-gray-500 text-center">
-          You’ll be asked to confirm permissions in your browser
+          You'll be asked to confirm permissions in your browser
         </p>
       </div>
 
@@ -647,24 +695,30 @@ const PermissionStage = ({ error, onAllow, interviewMeta }) => (
   </div>
 );
 
+// Instruction Stage Component
+interface InstructionStageProps {
+  videoRef: React.RefObject<HTMLVideoElement>;
+  onStart: () => void;
+  interviewMeta: InterviewMeta | null;
+}
 
-const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
+const InstructionStage = ({
+  videoRef,
+  onStart,
+  interviewMeta,
+}: InstructionStageProps): JSX.Element => (
   <div className="h-full flex items-center justify-center p-6 bg-gray-50">
     <div className="w-full max-w-5xl bg-white border border-gray-100 rounded-xl shadow-sm grid md:grid-cols-2 gap-6 p-6">
-      {/* LEFT – INSTRUCTIONS */}
       <div className="space-y-6">
-        {/* STEP INDICATOR */}
         <div className="flex items-center justify-between text-xs text-gray-500">
           <span className="font-medium text-gray-700">Step 2 of 3</span>
           <span>Instructions</span>
         </div>
 
-        {/* TITLE */}
         <div className="flex gap-3">
           <div className="h-10 w-10 rounded-lg bg-[#39b7fb]/10 flex items-center justify-center">
             <ClipboardDocumentCheckIcon className="h-5 w-5 text-[#39b7fb]" />
           </div>
-
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-gray-900">
               Interview Instructions
@@ -675,12 +729,10 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
           </div>
         </div>
 
-        {/* RULES */}
         <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 space-y-2">
           <p className="text-sm font-medium text-gray-800">
             Important guidelines
           </p>
-
           <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
             <li>Choose a quiet, well-lit environment</li>
             <li>You only get one interview attempt</li>
@@ -689,16 +741,14 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
           </ul>
         </div>
 
-        {/* WARNING */}
         <div className="flex gap-3 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
           <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600 mt-0.5" />
           <p className="text-sm text-yellow-800 leading-relaxed">
-            To ensure fairness, leaving fullscreen or switching tabs will end
-            the interview.
+            Leaving fullscreen or switching tabs will end the interview to
+            ensure fairness.
           </p>
         </div>
 
-        {/* CTA */}
         <div className="pt-2 space-y-2">
           <Button
             onClick={onStart}
@@ -707,20 +757,17 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
           >
             Start Interview
           </Button>
-
           <p className="text-xs text-gray-500 text-center">
             Once started, the interview cannot be paused or restarted
           </p>
         </div>
       </div>
 
-      {/* RIGHT – CAMERA PREVIEW */}
       <div className="flex flex-col justify-center gap-3">
         <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
           <VideoCameraIcon className="h-4 w-4 text-gray-500" />
           Camera Preview
         </div>
-
         <div className="w-full aspect-video bg-black rounded-xl overflow-hidden border border-gray-100">
           <video
             ref={videoRef}
@@ -730,7 +777,6 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
             className="w-full h-full object-cover scale-x-[-1]"
           />
         </div>
-
         <p className="text-xs text-gray-500 text-center">
           Make sure your face is clearly visible and centered
         </p>
@@ -739,6 +785,16 @@ const InstructionStage = ({ videoRef, onStart, interviewMeta }) => (
   </div>
 );
 
+// Live Interview Stage Component
+interface LiveInterviewStageProps {
+  status: Status;
+  lastAIMessage: Message | undefined;
+  videoRef: React.RefObject<HTMLVideoElement>;
+  onEnd: () => void;
+  interviewSecondsLeft: number;
+  interviewMeta: InterviewMeta | null;
+}
+
 const LiveInterviewStage = ({
   status,
   lastAIMessage,
@@ -746,21 +802,19 @@ const LiveInterviewStage = ({
   onEnd,
   interviewSecondsLeft,
   interviewMeta,
-}) => {
-  const formatTime = (s: number) =>
-    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}: LiveInterviewStageProps): JSX.Element => {
+  const formatTime = (seconds: number): string =>
+    `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
   const isListening = status === "LISTENING";
   const isAISpeaking = status === "AI_SPEAKING";
 
   return (
-      <div className="h-full flex flex-col">
-
-      {/* TOP BAR */}
+    <div className="h-full flex flex-col">
       <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-100">
         <div className="space-y-0.5">
           <h1 className="text-sm font-semibold text-gray-900">
-            {interviewMeta?.jobTitle ||interviewMeta?.title || "AI Interview"}
+            {interviewMeta?.jobTitle || "AI Interview"}
           </h1>
           <p className="text-xs text-gray-500">
             {interviewMeta?.interviewType} · {interviewMeta?.difficulty} ·{" "}
@@ -768,13 +822,11 @@ const LiveInterviewStage = ({
             {interviewMeta?.durationMin} min
           </p>
         </div>
-
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-2 text-xs text-gray-500 px-3 py-1 rounded-full border border-gray-200 bg-white">
             <ClockIcon className="h-4 w-4 text-gray-400" />
             {formatTime(interviewSecondsLeft)} left
           </div>
-
           <Button
             onClick={onEnd}
             variant="danger"
@@ -786,14 +838,12 @@ const LiveInterviewStage = ({
         </div>
       </div>
 
-      {/* QUESTION (PRIMARY FOCUS) */}
       {lastAIMessage && (
         <div className="px-6 pt-6">
           <div className="bg-white border border-[#39b7fb]/20 rounded-2xl px-6 py-5 shadow-sm">
             <p className="text-xs uppercase tracking-wide text-[#39b7fb] font-medium mb-2">
               Current Question
             </p>
-
             <p className="text-base text-gray-900 leading-relaxed">
               {lastAIMessage.content}
             </p>
@@ -801,23 +851,22 @@ const LiveInterviewStage = ({
         </div>
       )}
 
-      {/* MAIN INTERVIEW AREA */}
       <div className="flex-1 px-6 py-6 grid md:grid-cols-[1fr_1.3fr] gap-6">
-
-        {/* AI INTERVIEWER */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col items-center justify-center gap-4">
+        <div
+          className={`bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-4 transition-opacity ${
+            isListening
+              ? "border border-gray-100"
+              : "border-4 border-[#39b7fb]/50"
+          }`}
+        >
           <AIAvatar speaking={isAISpeaking} />
-
-          <p className="text-sm font-medium text-gray-700">
-            AI Interviewer
-          </p>
-
+          <p className="text-sm font-medium text-gray-700">AI Interviewer</p>
           {isAISpeaking && (
-            <span className="text-xs px-4 py-1.5 rounded-full bg-[#39b7fb]/10 text-[#39b7fb]">
+            <span className="text-xs px-4 py-1.5 rounded-full bg-[#39b7fb]/10 text-[#39b7fb] flex items-center gap-2">
+              <span className="w-2 h-2 bg-[#39b7fb] rounded-full animate-pulse" />
               Speaking…
             </span>
           )}
-
           {status === "AI_THINKING" && (
             <span className="text-xs px-4 py-1.5 rounded-full bg-gray-100 text-gray-600">
               Thinking…
@@ -825,25 +874,25 @@ const LiveInterviewStage = ({
           )}
         </div>
 
-        {/* CANDIDATE CAMERA */}
-        <div className="relative rounded-2xl overflow-hidden border border-gray-100 bg-black">
-
-          {/* STATUS BADGE */}
+        <div
+          className={`relative rounded-2xl overflow-hidden bg-black transition-all duration-300 ${
+            isListening
+              ? "ring-4 ring-[#39b7fb]/50 shadow-lg"
+              : "border border-gray-100"
+          }`}
+        >
           <div className="absolute top-4 left-4 z-10">
             {isListening && (
               <span className="text-xs px-4 py-1.5 rounded-full bg-green-100 text-green-700">
                 Listening to you
               </span>
             )}
-
             {status === "IDLE" && (
               <span className="text-xs px-4 py-1.5 rounded-full bg-green-50 text-green-700">
                 Your turn to answer
               </span>
             )}
           </div>
-
-          {/* VIDEO */}
           <video
             ref={videoRef}
             autoPlay
@@ -851,55 +900,29 @@ const LiveInterviewStage = ({
             playsInline
             className="w-full h-full object-cover scale-x-[-1]"
           />
-
-          {/* FOOTER LABEL */}
           <div className="absolute bottom-4 right-4 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full flex items-center gap-2 text-xs text-gray-700">
             <UserIcon className="h-3.5 w-3.5" />
             You
           </div>
-
-          {/* SOFT GUIDANCE */}
-          {isListening && (
-            <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/80">
-              Speak naturally — pauses are okay
-            </p>
-          )}
         </div>
       </div>
     </div>
   );
 };
 
-const LoadingDots = () => (
-  <span className="inline-flex items-center gap-1 ml-1">
-    <span className="w-2 h-2 bg-[#39b7fb]/20 rounded-full animate-bounce [animation-delay:-0.3s]" />
-    <span className="w-2 h-2 bg-[#39b7fb]/20 rounded-full animate-bounce [animation-delay:-0.15s]" />
-    <span className="w-2 h-2 bg-[#39b7fb]/20 rounded-full animate-bounce" />
-  </span>
-);
-
-const FinalizingStage = () => (
-  <div className="h-full flex items-center justify-center bg-gray-50">
-    <div className="bg-white border border-gray-100 rounded-xl shadow-sm px-8 py-6 text-center space-y-3 max-w-sm">
-      {/* LOADER ICON */}
-      <div className="flex items-center justify-center">
-        <LoadingDots />
+// Finalizing Stage Component
+const FinalizingStage = (): JSX.Element => {
+  return (
+    <div className="h-full flex items-center justify-center bg-gray-50">
+      <div className="bg-white border border-gray-100 rounded-xl shadow-sm px-8 py-6 text-center space-y-3 max-w-sm">
+        <p className="text-sm font-semibold text-[#39b7fb]">
+          Interview completed
+        </p>
+        <p className="text-xs text-gray-500">
+          Wrapping things up and redirecting you to your interviews
+        </p>
+        <p className="text-xs text-gray-400">Please don’t close this tab</p>
       </div>
-
-      {/* TITLE */}
-      <p className="text-sm font-semibold text-[#39b7fb]">
-        Finalizing your interview
-        {/* <LoadingDots /> */}
-      </p>
-
-      {/* SUBTEXT */}
-      <p className="text-xs text-gray-500">
-        We’re reviewing your responses and preparing your feedback
-      </p>
-
-      <p className="text-xs text-gray-400">
-        This usually takes less than a minute
-      </p>
     </div>
-  </div>
-);
+  );
+};
