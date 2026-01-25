@@ -12,6 +12,8 @@ import {
 } from "@heroicons/react/24/outline";
 import { useAuth } from "../../../providers/AuthProvider";
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
 
 /* ---------------- NAV CONFIG ---------------- */
 
@@ -57,6 +59,7 @@ const NAV = {
         name: "Interviews",
         href: "/dashboard/candidate/interviews",
         icon: MicrophoneIcon,
+        showPendingCount: true,
       },
     ],
     account: [
@@ -70,6 +73,45 @@ const NAV = {
 export default function DashboardSidebar() {
   const { role } = useAuth();
   const pathname = usePathname();
+  const [pendingInterviewCount, setPendingInterviewCount] = useState(0);
+  useEffect(() => {
+    if (role !== "candidate") return;
+
+    const loadPendingCount = async () => {
+      const { data, error } = await supabase
+        .from("job_application")
+        .select(
+          `
+        id,
+        interview_attempt!left (
+          status
+        ),
+        job_posting (
+          job_interview (
+            status
+          )
+        )
+      `,
+        )
+        .eq("candidate_id", (await supabase.auth.getUser()).data.user.id);
+
+      if (error) return;
+
+      const pending = (data || []).filter((row) => {
+        const interviewActive =
+          row.job_posting?.job_interview?.status === "active";
+
+        if (!interviewActive) return false;
+
+        const attemptStatus = row.interview_attempt?.[0]?.status;
+        return attemptStatus !== "completed";
+      });
+
+      setPendingInterviewCount(pending.length);
+    };
+
+    loadPendingCount();
+  }, [role]);
 
   if (!role) return null;
 
@@ -106,7 +148,12 @@ export default function DashboardSidebar() {
 
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto px-3 space-y-6">
-        <NavSection title="Main" items={NAV[role].main} isActive={isActive} />
+        <NavSection
+          title="Main"
+          items={NAV[role].main}
+          isActive={isActive}
+          pendingInterviewCount={pendingInterviewCount}
+        />
         <NavSection
           title="Account"
           items={NAV[role].account}
@@ -124,7 +171,7 @@ export default function DashboardSidebar() {
 
 /* ---------------- NAV SECTION ---------------- */
 
-function NavSection({ title, items, isActive }: any) {
+function NavSection({ title, items, isActive, pendingInterviewCount }: any) {
   return (
     <div>
       <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
@@ -140,26 +187,33 @@ function NavSection({ title, items, isActive }: any) {
             <Link
               key={item.name}
               href={item.href}
-              className={`group relative flex items-center gap-3 rounded-xl px-4 py-2 text-sm font-medium transition
-  ${
-    active
-      ? "bg-[#39b7fb]/20 text-[#39b7fb]"
-      : "text-slate-300 hover:bg-[#39b7fb]/10 hover:text-white"
-  }
-`}
+              className={`group relative flex items-center justify-between rounded-xl px-4 py-2 text-sm font-medium transition
+    ${
+      active
+        ? "bg-[#39b7fb]/20 text-[#39b7fb]"
+        : "text-slate-300 hover:bg-[#39b7fb]/10 hover:text-white"
+    }
+  `}
             >
-              {active && (
-                <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-[#39b7fb]" />
-              )}
+              <div className="flex items-center gap-3">
+                <Icon
+                  className={`w-5 h-5 transition ${
+                    active
+                      ? "text-[#39b7fb]"
+                      : "text-slate-400 group-hover:text-[#39b7fb]"
+                  }`}
+                />
+                <span className="truncate">{item.name}</span>
+              </div>
 
-              <Icon
-                className={`w-5 h-5 transition ${
-                  active
-                    ? "text-[#39b7fb]"
-                    : "text-slate-400 group-hover:text-[#39b7fb]"
-                }`}
-              />
-              <span className="truncate">{item.name}</span>
+              {item.showPendingCount && pendingInterviewCount > 0 && (
+                <span
+                  className="min-w-[22px] h-5 px-1 text-xs font-semibold rounded-full
+      bg-[#39b7fb]/20 text-[#39b7fb] flex items-center justify-center"
+                >
+                  {pendingInterviewCount}
+                </span>
+              )}
             </Link>
           );
         })}
