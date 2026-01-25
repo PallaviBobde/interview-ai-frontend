@@ -4,9 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../../lib/supabaseClient";
 import { useAuth } from "../../../../providers/AuthProvider";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import {
+  InformationCircleIcon,
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
+import { calculateMatch } from "@/lib/matchUtils";
+import { createPortal } from "react-dom";
 
 const StatusBadge = ({ status }) => {
   const map = {
@@ -25,6 +30,72 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+const CircularProgress = ({ value, size = 36 }) => {
+  const radius = 16;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (value / 100) * circumference;
+
+  return (
+    <svg width={size} height={size} className="rotate-[-90deg]">
+      <circle
+        cx="18"
+        cy="18"
+        r={radius}
+        stroke="#e5e7eb"
+        strokeWidth="4"
+        fill="none"
+      />
+      <circle
+        cx="18"
+        cy="18"
+        r={radius}
+        stroke={value >= 75 ? "#22c55e" : value >= 50 ? "#eab308" : "#ef4444"}
+        strokeWidth="4"
+        fill="none"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+};
+
+const getMatchDetails = (job, app) => {
+  if (!job) {
+    return {
+      matchedRequired: [],
+      missingRequired: [],
+      matchedOptional: [],
+      screeningAnswered: 0,
+    };
+  }
+
+  const normalize = (skills = []) =>
+    skills
+      .map((s) =>
+        typeof s === "string"
+          ? s.toLowerCase().trim()
+          : s?.name?.toLowerCase().trim(),
+      )
+      .filter(Boolean);
+
+  const required = normalize(job.skills_required || []);
+  const optional = normalize(job.skills_optional || []);
+  const candidate = normalize(app.candidate_profile?.skills || []);
+
+  return {
+    matchedRequired: required.filter((s) => candidate.includes(s)),
+    missingRequired: required.filter((s) => !candidate.includes(s)),
+    matchedOptional: optional.filter((s) => candidate.includes(s)),
+    screeningAnswered:
+      job.screening_questions?.filter((q) =>
+        app.screening_answers?.some(
+          (a) => a.question === q.question && a.answer?.trim(),
+        ),
+      ).length || 0,
+  };
+};
+
 export default function RecruiterApplicationsPage() {
   const { user } = useAuth();
 
@@ -32,6 +103,9 @@ export default function RecruiterApplicationsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [openMatchId, setOpenMatchId] = useState(null);
+  const [popupPos, setPopupPos] = useState(null);
+  const [openScreeningId, setOpenScreeningId] = useState(null);
 
   /* ---------------- LOAD DATA ---------------- */
   useEffect(() => {
@@ -42,7 +116,10 @@ export default function RecruiterApplicationsPage() {
 
       const { data: jobsData } = await supabase
         .from("job_posting")
-        .select("id,title,screening_questions")
+        .select(
+          "id,title,screening_questions,skills_required,skills_optional,experience_min",
+        )
+
         .eq("created_by_recruiter_id", user.id);
 
       const jobIds = jobsData?.map((j) => j.id) || [];
@@ -60,7 +137,9 @@ export default function RecruiterApplicationsPage() {
               candidate_profile (
                 first_name,
                 last_name,
-                experience_years
+                experience_years,
+                skills,
+                public_slug
               )
             `,
             )
@@ -125,6 +204,17 @@ export default function RecruiterApplicationsPage() {
     [jobs],
   );
 
+  useEffect(() => {
+    const close = (e) => {
+      if (e.target.closest("[data-match-popup]")) return;
+      if (e.target.closest("[data-match-trigger]")) return;
+      setOpenMatchId(null);
+    };
+
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, []);
+
   if (loading) {
     return (
       <Loader fullScreen role="recruiter" text="Loading applications..." />
@@ -187,16 +277,16 @@ export default function RecruiterApplicationsPage() {
                 className="bg-white border border-gray-100 rounded-xl overflow-hidden"
               >
                 {/* JOB HEADER */}
-                <Link
+                <div
                   href={`/dashboard/recruiter/jobs/${job.id}`}
                   className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex items-center justify-between"
                 >
-                  <div>
+                  <Link href={`/dashboard/recruiter/jobs/${job.id}`}>
                     <h3 className="font-semibold text-gray-900">{job.title}</h3>
                     <p className="text-sm text-gray-500">
                       {job.applications.length} applications
                     </p>
-                  </div>
+                  </Link>
 
                   <div className="flex items-center gap-3">
                     <Button
@@ -205,66 +295,326 @@ export default function RecruiterApplicationsPage() {
                       View all →
                     </Button>
                   </div>
-                </Link>
+                </div>
 
                 {/* TABLE */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-separate border-spacing-0">
                     <thead className="bg-white border-b border-gray-100 text-gray-500">
-                      <th className="px-4 py-3 text-left">Candidate</th>
+                      <tr className="border-b border-gray-100">
+                        <th className="px-4 py-3 text-left">Candidate</th>
 
-                      <th className="px-4 py-3 border-l border-gray-100">
-                        Experience
-                      </th>
-                      <th className="px-4 py-3 border-l border-gray-100">
-                        Status
-                      </th>
-
-                      {questions.map((_, i) => (
-                        <th
-                          key={i}
-                          className="px-4 py-3 border-l border-gray-100"
-                        >
-                          Q{i + 1}
+                        <th className="px-4 py-3 border-l border-gray-100">
+                          Experience
                         </th>
-                      ))}
+                        <th className="px-4 py-3 border-l border-gray-100">
+                          Status
+                        </th>
+                        <th className="px-4 py-3 border-l border-gray-100">
+                          Match
+                        </th>
 
-                      <th className="px-4 py-3 border-l border-gray-100">
-                        Applied
-                      </th>
-                      <th className="px-4 py-3 border-l border-gray-100 text-center">
-                        Shortlist
-                      </th>
-                      <th className="px-4 py-3 border-l border-gray-100 text-center">
-                        Reject
-                      </th>
-                      <th className="px-4 py-3 border-l border-gray-100 text-center">
-                        Hire
-                      </th>
+                        {/* {questions.map((_, i) => (
+                          <th
+                            key={i}
+                            className="px-4 py-3 border-l border-gray-100"
+                          >
+                            Q{i + 1}
+                          </th>
+                        ))} */}
+
+                        <th className="px-4 py-3 border-l border-gray-100">
+                          Screening
+                        </th>
+
+                        <th className="px-4 py-3 border-l border-gray-100">
+                          Applied
+                        </th>
+
+                        <th className="px-4 py-3 border-l border-gray-100 text-center">
+                          Shortlist
+                        </th>
+                        <th className="px-4 py-3 border-l border-gray-100 text-center">
+                          Reject
+                        </th>
+                        <th className="px-4 py-3 border-l border-gray-100 text-center">
+                          Hire
+                        </th>
+                      </tr>
                     </thead>
 
                     <tbody className="divide-y">
                       {visibleApplications.slice(0, 3).map((app) => (
-                        <tr key={app.id} className="hover:bg-gray-50">
-                          <td className="px-4 py-4 font-medium">
-                            <Link
-                              href={`/dashboard/recruiter/applications/${app.id}`}
-                              className="text-[#39b7fb] hover:underline"
-                            >
-                              {app.candidate_profile?.first_name}{" "}
-                              {app.candidate_profile?.last_name}
-                            </Link>
-                          </td>
+                        <>
+                          <tr key={app.id} className="hover:bg-gray-50">
+                            <td className="px-4 py-4 font-medium">
+                              <Link
+                                href={`/candidates/${app.candidate_profile?.public_slug}`}
+                                target="_blank"
+                                className="text-[#39b7fb] hover:underline"
+                              >
+                                {app.candidate_profile?.first_name}{" "}
+                                {app.candidate_profile?.last_name}
+                              </Link>
+                            </td>
 
-                          <td className="px-4 py-4 border-l border-gray-100">
-                            {app.candidate_profile?.experience_years ?? "—"} yrs
-                          </td>
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              {app.candidate_profile?.experience_years ?? "—"}{" "}
+                              yrs
+                            </td>
 
-                          <td className="px-4 py-4 border-l border-gray-100">
-                            <StatusBadge status={app.application_status} />
-                          </td>
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              <StatusBadge status={app.application_status} />
+                            </td>
 
-                          {questions.map((q, idx) => {
+                            <td className="px-4 py-4 border-l border-gray-100 relative">
+                              {(() => {
+                                const match = calculateMatch(job, app);
+                                const details = getMatchDetails(job, app);
+                                const isOpen = openMatchId === app.id;
+
+                                return (
+                                  <div className="flex items-center gap-2">
+                                    {/* CIRCULAR PROGRESS */}
+                                    <div className="relative">
+                                      <CircularProgress value={match} />
+                                      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-medium text-gray-700">
+                                        {match}%
+                                      </span>
+                                    </div>
+
+                                    {/* LABEL */}
+                                    <span
+                                      className={`text-xs font-medium ${
+                                        match >= 75
+                                          ? "text-green-600"
+                                          : match >= 50
+                                            ? "text-yellow-600"
+                                            : "text-red-600"
+                                      }`}
+                                    >
+                                      {match >= 75
+                                        ? "Strong"
+                                        : match >= 50
+                                          ? "Partial"
+                                          : "Low"}
+                                    </span>
+
+                                    {/* INFO ICON */}
+                                    <button
+                                      data-match-trigger
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        const rect =
+                                          e.currentTarget.getBoundingClientRect();
+
+                                        setPopupPos({
+                                          top: rect.bottom + 8,
+                                          left: rect.left,
+                                        });
+
+                                        setOpenMatchId(app.id);
+                                      }}
+                                    >
+                                      <InformationCircleIcon className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                                    </button>
+
+                                    {/* POPUP */}
+                                    {isOpen &&
+                                      popupPos &&
+                                      createPortal(
+                                        <div
+                                          className="fixed z-[9999] w-80 bg-white border border-gray-200 rounded-xl shadow-lg p-4 text-xs text-gray-700"
+                                          style={{
+                                            top: popupPos.top,
+                                            left: popupPos.left,
+                                          }}
+                                          onClick={(e) => e.stopPropagation()}
+                                        >
+                                          {/* HEADER */}
+                                          <p className="font-semibold text-gray-900 mb-3">
+                                            Match score breakdown
+                                          </p>
+
+                                          {/* REQUIRED SKILLS */}
+                                          <div className="mb-3">
+                                            <p className="font-medium text-gray-800 mb-1">
+                                              Required skills
+                                            </p>
+
+                                            <div className="flex flex-wrap gap-1">
+                                              {details.matchedRequired.map(
+                                                (s) => (
+                                                  <span
+                                                    key={s}
+                                                    className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full"
+                                                  >
+                                                    {s}
+                                                  </span>
+                                                ),
+                                              )}
+
+                                              {details.missingRequired.map(
+                                                (s) => (
+                                                  <span
+                                                    key={s}
+                                                    className="px-2 py-0.5 bg-red-100 text-red-600 rounded-full"
+                                                  >
+                                                    {s}
+                                                  </span>
+                                                ),
+                                              )}
+                                            </div>
+
+                                            <p className="mt-1 text-[11px]">
+                                              {details.matchedRequired
+                                                .length ===
+                                              job.skills_required.length ? (
+                                                <span className="text-green-600 font-medium">
+                                                  All required skills matched
+                                                </span>
+                                              ) : (
+                                                <span className="text-red-600 font-medium">
+                                                  Missing{" "}
+                                                  {
+                                                    details.missingRequired
+                                                      .length
+                                                  }{" "}
+                                                  required skill
+                                                  {details.missingRequired
+                                                    .length > 1
+                                                    ? "s"
+                                                    : ""}
+                                                </span>
+                                              )}
+                                            </p>
+                                          </div>
+
+                                          {/* OPTIONAL SKILLS */}
+
+                                          {/* OPTIONAL SKILLS (only if job has them) */}
+                                          {Array.isArray(job.skills_optional) &&
+                                            job.skills_optional.length > 0 && (
+                                              <div className="mb-3">
+                                                <p className="font-medium text-gray-800 mb-1">
+                                                  Optional skills
+                                                </p>
+
+                                                {details.matchedOptional
+                                                  .length > 0 ? (
+                                                  <div className="flex flex-wrap gap-1">
+                                                    {details.matchedOptional.map(
+                                                      (s) => (
+                                                        <span
+                                                          key={s}
+                                                          className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full"
+                                                        >
+                                                          {s}
+                                                        </span>
+                                                      ),
+                                                    )}
+                                                  </div>
+                                                ) : (
+                                                  <p className="text-[11px] text-gray-400">
+                                                    No optional skills matched
+                                                  </p>
+                                                )}
+                                              </div>
+                                            )}
+
+                                          {/* EXPERIENCE */}
+                                          <div className="mb-3">
+                                            <p className="font-medium text-gray-800 mb-1">
+                                              Experience
+                                            </p>
+
+                                            {(() => {
+                                              const candidateExp =
+                                                app.candidate_profile
+                                                  ?.experience_years ?? 0;
+                                              const requiredExp =
+                                                job.experience_min ?? 0;
+
+                                              if (candidateExp > requiredExp) {
+                                                return (
+                                                  <p className="text-green-600 font-medium text-[11px]">
+                                                    {candidateExp} yrs (required{" "}
+                                                    {requiredExp})
+                                                  </p>
+                                                );
+                                              }
+
+                                              if (
+                                                candidateExp === requiredExp
+                                              ) {
+                                                return (
+                                                  <p className="text-yellow-700 font-medium text-[11px]">
+                                                    {candidateExp} yrs
+                                                  </p>
+                                                );
+                                              }
+
+                                              return (
+                                                <p className="text-red-700 font-medium text-[11px]">
+                                                  {candidateExp} yrs (required{" "}
+                                                  {requiredExp})
+                                                </p>
+                                              );
+                                            })()}
+                                          </div>
+
+                                          {/* SCREENING */}
+                                          <div className="mb-3">
+                                            <p className="font-medium text-gray-800 mb-1">
+                                              Screening questions
+                                            </p>
+
+                                            <p className="text-[11px]">
+                                              {details.screeningAnswered}/
+                                              {job.screening_questions
+                                                ?.length || 0}{" "}
+                                              answered
+                                              {details.screeningAnswered ===
+                                              job.screening_questions
+                                                ?.length ? (
+                                                <span className="ml-1 text-green-600 font-medium">
+                                                  (All answered)
+                                                </span>
+                                              ) : (
+                                                <span className="ml-1 text-yellow-600 font-medium">
+                                                  (Partial)
+                                                </span>
+                                              )}
+                                            </p>
+                                          </div>
+
+                                          {/* DIVIDER */}
+                                          <div className="my-3 border-t border-dashed border-gray-100" />
+
+                                          {/* FORMULA */}
+                                          {job.skills_optional.length === 0 ? (
+                                            <p className="text-[11px] text-gray-400 leading-snug">
+                                              Final score = Required skills
+                                              (45%) + Experience (20%) +
+                                              Screening responses (20%)
+                                            </p>
+                                          ) : (
+                                            <p className="text-[11px] text-gray-400 leading-snug">
+                                              Final score = Required skills
+                                              (45%) + Optional skills (15%) +
+                                              Experience (20%) + Screening
+                                              responses (20%)
+                                            </p>
+                                          )}
+                                        </div>,
+                                        document.body,
+                                      )}
+                                  </div>
+                                );
+                              })()}
+                            </td>
+
+                            {/* {questions.map((q, idx) => {
                             const answer = app.screening_answers?.find(
                               (a) => a.question === q.question,
                             )?.answer;
@@ -276,56 +626,147 @@ export default function RecruiterApplicationsPage() {
                                 {answer || "—"}
                               </td>
                             );
-                          })}
+                          })} */}
 
-                          <td className="px-4 py-4 border-l border-gray-100">
-                            {new Date(app.applied_at).toLocaleDateString()}
-                          </td>
+                            {/* <td className="px-4 py-4 border-l border-gray-100">
+                            {(() => {
+                              const answered =
+                                app.screening_answers?.filter((a) =>
+                                  a.answer?.trim(),
+                                ).length || 0;
+                              const total =
+                                job.screening_questions?.length || 0;
 
-                          {/* SHORTLIST */}
-                          <td className="px-4 py-4 border-l border-gray-100">
-                            <input
-                              type="checkbox"
-                              checked={app.application_status === "shortlisted"}
-                              disabled={app.application_status !== "applied"}
-                              onChange={() =>
-                                updateApplicationStatus(app.id, "shortlisted")
-                              }
-                              className="h-4 w-4 accent-[#39b7fb]"
-                            />
-                          </td>
+                              return total === 0 ? (
+                                <span className="text-gray-400 text-xs">—</span>
+                              ) : (
+                                <div className="flex items-center gap-2 text-xs">
+                                  <span className="font-medium">
+                                    {answered}/{total}
+                                  </span>
+                                  <span className="text-gray-400">
+                                    answered
+                                  </span>
+                                </div>
+                              );
+                            })()}
+                          </td> */}
 
-                          {/* REJECT */}
-                          <td className="px-4 py-4 border-l border-gray-100">
-                            <input
-                              type="checkbox"
-                              checked={app.application_status === "rejected"}
-                              disabled={
-                                app.application_status === "rejected" ||
-                                app.application_status === "hired"
-                              }
-                              onChange={() =>
-                                updateApplicationStatus(app.id, "rejected")
-                              }
-                              className="h-4 w-4 accent-[#39b7fb]"
-                            />
-                          </td>
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              {(() => {
+                                const answered =
+                                  app.screening_answers?.filter((a) =>
+                                    a.answer?.trim(),
+                                  ).length || 0;
+                                const total =
+                                  job.screening_questions?.length || 0;
 
-                          {/* HIRE */}
-                          <td className="px-4 py-4 border-l border-gray-100">
-                            <input
-                              type="checkbox"
-                              checked={app.application_status === "hired"}
-                              disabled={
-                                app.application_status !== "shortlisted"
-                              }
-                              onChange={() =>
-                                updateApplicationStatus(app.id, "hired")
-                              }
-                              className="h-4 w-4 accent-[#39b7fb]"
-                            />
-                          </td>
-                        </tr>
+                                if (total === 0) {
+                                  return (
+                                    <span className="text-gray-400 text-xs">
+                                      —
+                                    </span>
+                                  );
+                                }
+
+                                return (
+                                  <button
+                                    onClick={() =>
+                                      setOpenScreeningId(
+                                        openScreeningId === app.id
+                                          ? null
+                                          : app.id,
+                                      )
+                                    }
+                                    className="flex items-center gap-2 text-xs text-[#39b7fb] hover:underline"
+                                  >
+                                    <span className="font-medium">
+                                      {answered}/{total}
+                                    </span>
+                                    <span className="text-gray-400">
+                                      answered
+                                    </span>
+                                  </button>
+                                );
+                              })()}
+                            </td>
+
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              {new Date(app.applied_at).toLocaleDateString()}
+                            </td>
+
+                            {/* SHORTLIST */}
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              <input
+                                type="checkbox"
+                                checked={
+                                  app.application_status === "shortlisted"
+                                }
+                                disabled={app.application_status !== "applied"}
+                                onChange={() =>
+                                  updateApplicationStatus(app.id, "shortlisted")
+                                }
+                                className="h-4 w-4 accent-[#39b7fb]"
+                              />
+                            </td>
+
+                            {/* REJECT */}
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              <input
+                                type="checkbox"
+                                checked={app.application_status === "rejected"}
+                                disabled={
+                                  app.application_status === "rejected" ||
+                                  app.application_status === "hired"
+                                }
+                                onChange={() =>
+                                  updateApplicationStatus(app.id, "rejected")
+                                }
+                                className="h-4 w-4 accent-[#39b7fb]"
+                              />
+                            </td>
+
+                            {/* HIRE */}
+                            <td className="px-4 py-4 border-l border-gray-100">
+                              <input
+                                type="checkbox"
+                                checked={app.application_status === "hired"}
+                                disabled={
+                                  app.application_status !== "shortlisted"
+                                }
+                                onChange={() =>
+                                  updateApplicationStatus(app.id, "hired")
+                                }
+                                className="h-4 w-4 accent-[#39b7fb]"
+                              />
+                            </td>
+                          </tr>
+
+                          {openScreeningId === app.id && (
+                            <tr className="bg-gray-50">
+                              <td colSpan={100} className="px-6 py-4 text-sm">
+                                <div className="space-y-3">
+                                  {job.screening_questions.map((q, i) => {
+                                    const answer = app.screening_answers?.find(
+                                      (a) => a.question === q.question,
+                                    )?.answer;
+
+                                    return (
+                                      <div key={i}>
+                                        <p className="font-medium text-gray-800">
+                                          Q{i + 1}. {q.question}
+                                        </p>
+                                        <p className="mt-1 text-gray-600 text-sm">
+                                          {answer || "—"}
+                                        </p>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </>
                       ))}
                     </tbody>
                   </table>
