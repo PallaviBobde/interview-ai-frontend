@@ -129,7 +129,7 @@ interface InterviewAttemptPageProps {}
 export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const searchParams = useSearchParams();
   const jobApplicationId = Number(searchParams.get("applicationId"));
 
@@ -139,6 +139,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<Status>("PERMISSION");
   const [permissionError, setPermissionError] = useState<string | null>(null);
+  const [checkingAccess, setCheckingAccess] = useState(true);
 
   const INTERVIEW_DURATION = 15 * 60; // 15 minutes
   const [interviewSecondsLeft, setInterviewSecondsLeft] =
@@ -155,6 +156,30 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const answerFinalizedRef = useRef(false);
   const activeQuestionRef = useRef<string | null>(null);
   const sendingAnswerRef = useRef(false);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const runAccessCheck = async () => {
+      // ❌ Recruiter or non-candidate
+      if (role !== "candidate") {
+        alert("This interview is only accessible to candidates.");
+        router.replace("/dashboard/recruiter");
+        return;
+      }
+
+      // ❌ Missing applicationId
+      if (!jobApplicationId || !jobInterviewId) {
+        alert("Invalid interview link. Apply to the job then attempt interview.");
+        router.replace("/dashboard/candidate/interviews");
+        return;
+      }
+
+      setCheckingAccess(false);
+    };
+
+    runAccessCheck();
+  }, [user, jobInterviewId, jobApplicationId, router]);
 
   const stage: Stage =
     status === "PERMISSION"
@@ -600,6 +625,16 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   }, [status]);
 
   const currentQuestion = activeQuestionRef.current;
+
+  if (checkingAccess) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="bg-white border border-gray-100 rounded-xl px-6 py-4 text-sm text-gray-600 shadow-sm">
+          Verifying interview access…
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
