@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import { useRouter, useSearchParams } from "next/navigation";
-import GoogleIcon from "../../components/common/GoogleIcon";
+import Button from "../../components/ui/Button";
 
 export default function SignupClient() {
   const router = useRouter();
@@ -51,17 +51,16 @@ export default function SignupClient() {
     const displayName =
       role === "candidate" ? formData.fullName : formData.companyName;
 
-    const { data: authData, error: authError } =
-      await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            display_name: displayName,
-            role,
-          },
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: formData.email,
+      password: formData.password,
+      options: {
+        data: {
+          display_name: displayName,
+          role,
         },
-      });
+      },
+    });
 
     if (authError) {
       setError(authError.message);
@@ -212,9 +211,7 @@ export default function SignupClient() {
                 <input
                   type="text"
                   required
-                  onChange={(e) =>
-                    handleChange("companyName", e.target.value)
-                  }
+                  onChange={(e) => handleChange("companyName", e.target.value)}
                   className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                 />
               </div>
@@ -245,12 +242,12 @@ export default function SignupClient() {
             </>
           )}
 
-          <button
+          <Button
             disabled={loading}
             className="w-full bg-[#39b7fb] text-white py-3 rounded-xl font-semibold hover:bg-[#2aaae9] transition disabled:opacity-60"
           >
             {loading ? "Creating account…" : "Create Account"}
-          </button>
+          </Button>
         </form>
 
         {/* <Divider />

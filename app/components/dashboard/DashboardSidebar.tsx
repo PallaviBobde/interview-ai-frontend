@@ -77,7 +77,7 @@ export default function DashboardSidebar() {
 
   return (
     <aside
-      className="hidden md:flex w-64 flex-col
+      className="hidden md:flex w-54 flex-col
   bg-gradient-to-b from-slate-900 to-slate-950
   border-r border-slate-800"
     >

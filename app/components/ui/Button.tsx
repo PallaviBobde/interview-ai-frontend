@@ -4,7 +4,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ReactNode, ButtonHTMLAttributes } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "danger";
+type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "link";
 type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -26,10 +26,13 @@ const variantStyles: Record<ButtonVariant, string> = {
     "bg-[#39b7fb] text-white hover:bg-[#1e9fe6] focus:ring-[#39b7fb]/40",
 
   secondary:
-    "bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-300",
+    "bg-[#39b7fb]/10 text-[#39b7fb] hover:bg-gray-200 focus:ring-gray-300",
 
   outline:
-    "border border-gray-200 text-gray-700 hover:bg-gray-50 focus:ring-gray-200",
+    "border border-[#39b7fb] text-[#39b7fb] hover:bg-gray-50 focus:ring-gray-200",
+  
+  link:
+    "text-[#39b7fb] hover:bg-gray-50 focus:ring-gray-200",
 
   danger:
     "bg-red-600 text-white hover:bg-red-700 focus:ring-red-400",

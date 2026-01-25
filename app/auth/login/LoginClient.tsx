@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import { useRouter, useSearchParams } from "next/navigation";
-import GoogleIcon from "../../components/common/GoogleIcon";
+import Button from "../../components/ui/Button";
 
 export default function LoginClient() {
   const router = useRouter();
@@ -86,9 +86,7 @@ export default function LoginClient() {
     }
 
     const safeRedirect =
-      redirect && redirect.startsWith("/")
-        ? redirect
-        : `/dashboard/${role}`;
+      redirect && redirect.startsWith("/") ? redirect : `/dashboard/${role}`;
 
     router.push(safeRedirect);
   }
@@ -166,13 +164,12 @@ export default function LoginClient() {
               className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
             />
           </div>
-
-          <button
+          <Button
             disabled={loading}
             className="w-full bg-[#39b7fb] text-white py-3 rounded-xl font-semibold hover:bg-[#2aaae9] transition disabled:opacity-60"
           >
             {loading ? "Signing in…" : currentConfig.cta}
-          </button>
+          </Button>
         </form>
 
         {/* <Divider />

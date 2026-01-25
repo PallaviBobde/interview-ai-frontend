@@ -345,7 +345,7 @@ const Section = ({ title, count, children }) => (
   <div className="space-y-3">
     <div className="flex items-center justify-between">
       <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-      <span className="text-xs text-gray-500 rounded-full w-8 h-8 flex justify-center items-center shadow-2xl border-2 border-[#39b7fb]/20 bg-white">{count}</span>
+      <span className="text-xs  rounded-lg flex justify-center items-center shadow-2xl border border-gray-100 bg-white p-2 text-[#39b7fb]"><span className="font-semibold mr-1 text-[#39b7fb]">{count}</span>interviews</span>
     </div>
     {children}
   </div>

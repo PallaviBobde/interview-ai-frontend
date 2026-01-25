@@ -153,6 +153,8 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const endingRef = useRef(false);
   const answerFinalizedRef = useRef(false);
+  const activeQuestionRef = useRef<string | null>(null);
+  const sendingAnswerRef = useRef(false);
 
   const stage: Stage =
     status === "PERMISSION"
@@ -249,11 +251,24 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
       clearTimeout(silenceTimeout);
 
+      // silenceTimeout = setTimeout(() => {
+      //   clearTimeout(maxAnswerTimeout);
+      //   answerFinalizedRef.current = true;
+      //   recognition.stop();
+      //   recognitionRef.current = null;
+      //   sendAnswer(transcript);
+      // }, 1200);
+
       silenceTimeout = setTimeout(() => {
+        if (sendingAnswerRef.current) return;
+
+        sendingAnswerRef.current = true;
         clearTimeout(maxAnswerTimeout);
+
         answerFinalizedRef.current = true;
         recognition.stop();
         recognitionRef.current = null;
+
         sendAnswer(transcript);
       }, 1200);
     }) as any;
@@ -289,18 +304,18 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   // Send candidate answer to backend
   const sendAnswer = useCallback(
     async (answer: string): Promise<void> => {
-
       recognitionRef.current?.abort();
       recognitionRef.current = null;
 
       setMessages((prev) => [...prev, { role: "candidate", content: answer }]);
-      setStatus("AI_SPEAKING");
+      setStatus("AI_THINKING");
 
       try {
         const {
           data: { session },
         } = await supabase.auth.getSession();
         const token = session?.access_token;
+        const candidateId = session?.user?.id;
 
         if (!token) throw new Error("No auth token");
 
@@ -311,7 +326,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
-            candidate_id: user?.id,
+            candidate_id: candidateId,
             job_interview_id: Number(jobInterviewId),
             message: answer,
           }),
@@ -330,12 +345,15 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           return;
         }
 
+        activeQuestionRef.current = data.reply;
         setStatus("AI_SPEAKING");
 
         speak(data.reply, () => {
+          sendingAnswerRef.current = false;
           setStatus("READY_TO_LISTEN");
         });
       } catch (error) {
+        sendingAnswerRef.current = false;
         console.error("Send answer error:", error);
         setStatus("AI_THINKING");
       }
@@ -442,6 +460,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         setMessages(data.messages);
         const lastMessage = data.messages[data.messages.length - 1];
         if (lastMessage.role === "ai") {
+          activeQuestionRef.current = lastMessage.content;
           setStatus("AI_SPEAKING");
           speak(lastMessage.content, () => {
             setStatus("READY_TO_LISTEN");
@@ -456,7 +475,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       // Fresh interview
       setMessages([{ role: "ai", content: data.question }]);
       setStatus("AI_SPEAKING");
-      speak(data.question, startListening);
+      speak(data.question, () => {
+        setStatus("READY_TO_LISTEN");
+      });
     } catch (error) {
       console.error("Start interview error:", error);
       setStatus("IDLE");
@@ -567,12 +588,18 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   useEffect(() => {
     if (status !== "READY_TO_LISTEN") return;
 
-    startListening();
+    const t = setTimeout(() => {
+      startListening();
+    }, 300); // human pause
+
+    return () => clearTimeout(t);
   }, [status, startListening]);
 
   useEffect(() => {
     console.debug("[Interview Status]", status);
   }, [status]);
+
+  const currentQuestion = activeQuestionRef.current;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -601,6 +628,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
             onEnd={endInterview}
             interviewSecondsLeft={interviewSecondsLeft}
             interviewMeta={interviewMeta}
+            currentQuestion={currentQuestion}
           />
         </StageWrapper>
 
@@ -793,6 +821,7 @@ interface LiveInterviewStageProps {
   onEnd: () => void;
   interviewSecondsLeft: number;
   interviewMeta: InterviewMeta | null;
+  currentQuestion: string | null;
 }
 
 const LiveInterviewStage = ({
@@ -802,6 +831,7 @@ const LiveInterviewStage = ({
   onEnd,
   interviewSecondsLeft,
   interviewMeta,
+  currentQuestion,
 }: LiveInterviewStageProps): JSX.Element => {
   const formatTime = (seconds: number): string =>
     `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -840,12 +870,12 @@ const LiveInterviewStage = ({
 
       {lastAIMessage && (
         <div className="px-6 pt-6">
-          <div className="bg-white border border-[#39b7fb]/20 rounded-2xl px-6 py-5 shadow-sm">
-            <p className="text-xs uppercase tracking-wide text-[#39b7fb] font-medium mb-2">
+          <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-2xl px-4 py-4 shadow-sm">
+            {/* <p className="text-[10px] uppercase tracking-wide text-gray-400 font-medium">
               Current Question
-            </p>
-            <p className="text-base text-gray-900 leading-relaxed">
-              {lastAIMessage.content}
+            </p> */}
+            <p className="text-sm text-gray-700 leading-relaxed">
+              {currentQuestion}
             </p>
           </div>
         </div>
@@ -882,14 +912,9 @@ const LiveInterviewStage = ({
           }`}
         >
           <div className="absolute top-4 left-4 z-10">
-            {isListening && (
+            {(status === "READY_TO_LISTEN" || status === "LISTENING") && (
               <span className="text-xs px-4 py-1.5 rounded-full bg-green-100 text-green-700">
                 Listening to you
-              </span>
-            )}
-            {status === "IDLE" && (
-              <span className="text-xs px-4 py-1.5 rounded-full bg-green-50 text-green-700">
-                Your turn to answer
               </span>
             )}
           </div>

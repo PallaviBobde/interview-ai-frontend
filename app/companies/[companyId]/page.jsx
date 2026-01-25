@@ -8,6 +8,7 @@ import { supabase } from "../../../lib/supabaseClient";
 import Loader from "../../components/common/Loader";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
 import Button from "../../components/ui/Button";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 
 dayjs.extend(relativeTime);
 
@@ -84,12 +85,7 @@ export default function CompanyDetailsPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-6xl mx-auto px-4 md:px-4 py-4 space-y-4">
         {/* BACK */}
-        <button
-          onClick={() => router.back()}
-          className="text-sm text-gray-500 hover:text-gray-800"
-        >
-          ← Back
-        </button>
+        <Button onClick={() => router.back()} variant="secondary">← Back</Button>
 
         {/* COMPANY HERO */}
         <section className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-4">

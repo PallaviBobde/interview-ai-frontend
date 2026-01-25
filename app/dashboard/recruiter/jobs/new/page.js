@@ -248,20 +248,17 @@ export default function CreateJobPage() {
     setError(null);
 
     try {
-      const res = await fetch(
-        "/api/job-description/generate",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: form.title,
-            requiredSkills,
-            optionalSkills,
-            experience_min: form.experience_min,
-            experience_max: form.experience_max,
-          }),
-        },
-      );
+      const res = await fetch("/api/job-description/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.title,
+          requiredSkills,
+          optionalSkills,
+          experience_min: form.experience_min,
+          experience_max: form.experience_max,
+        }),
+      });
 
       const data = await res.json();
 

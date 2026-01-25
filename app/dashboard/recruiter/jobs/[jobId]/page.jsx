@@ -107,12 +107,13 @@ export default function JobDetailPage() {
     <div className="min-h-screen bg-white">
       <div className="max-w-6xl mx-auto px-4 md:px-4 py-4">
         {/* BACK */}
-        <button
+        {/* <button
           onClick={() => router.push("/dashboard/recruiter/jobs")}
           className="text-sm text-gray-500 hover:text-gray-800 mb-6"
         >
           ← Back to jobs
-        </button>
+        </button> */}
+        <Button onClick={() => router.push("/dashboard/recruiter/jobs")} variant="link">← Back to jobs</Button>
 
         {/* HEADER (FLAT – WELLFOUND STYLE) */}
         <div className="mb-10">

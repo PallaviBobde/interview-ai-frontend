@@ -158,16 +158,11 @@ export default function JobDetailPage() {
     <div className="min-h-screen bg-white">
       <div className="max-w-6xl mx-auto px-4 md:px-4 py-4">
         {/* BACK */}
-        <button
-          onClick={() => router.back()}
-          className="text-sm text-gray-500 hover:text-gray-800 mb-6"
-        >
-          ← Back
-        </button>
+        <Button onClick={() => router.back()} variant="secondary">← Back</Button>
 
         {/* HEADER */}
         <div className="mb-10">
-          <h1 className="text-3xl font-semibold text-gray-900">{job.title}</h1>
+          <h1 className="text-3xl font-semibold text-gray-900 capitalize mt-4">{job.title}</h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-500">
             <span className="font-medium text-gray-700">

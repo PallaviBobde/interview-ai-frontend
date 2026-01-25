@@ -544,28 +544,6 @@ export default function RecruiterProfilePage() {
           </div>
         </div>
       </div>
-
-      {/* STICKY SAVE BAR */}
-      {/* {editMode && (
-        <div className="sticky bottom-0 bg-white/90 backdrop-blur border-t border-gray-100 px-6 py-4 flex justify-end gap-3">
-          <button
-            onClick={() => setEditMode(false)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600"
-          >
-            <XMarkIcon className="w-4 h-4" />
-            Cancel
-          </button>
-
-          <button
-            onClick={saveProfile}
-            disabled={saving}
-            className="flex items-center gap-2 px-5 py-2 bg-[#39b7fb] text-white rounded-lg hover:bg-[#2fa9e6]"
-          >
-            <CheckIcon className="w-4 h-4" />
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
-      )} */}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   CheckCircleIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
+import Button from "../components/ui/Button";
 
 const PRICING_PLANS = [
   {
@@ -150,16 +151,12 @@ function PricingCard({
       </ul>
 
       {/* CTA */}
-      <button
-        onClick={() => onBuy(credits)}
+      <Button  onClick={() => onBuy(credits)}
         className={`w-full py-3 font-semibold rounded-xl transition ${
           highlighted
             ? "bg-[#39b7fb] text-white hover:bg-[#2aaae9]"
             : "bg-gray-900 text-white hover:bg-gray-800"
-        }`}
-      >
-        {isCustom ? "Contact Sales" : "Buy Credits"}
-      </button>
+        }`}>{isCustom ? "Contact Sales" : "Buy Credits"}</Button>
     </div>
   );
 }

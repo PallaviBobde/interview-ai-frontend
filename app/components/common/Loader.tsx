@@ -37,7 +37,7 @@ export default function Loader({
     <div
       className={`flex flex-col items-center justify-center gap-4 ${
         fullScreen
-          ? "fixed inset-0 z-50 bg-white/80 backdrop-blur-sm"
+          ? "fixed inset-0 z-50 "
           : ""
       }`}
     >

@@ -85,12 +85,7 @@ export default function JobInterviewPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className=" mx-auto px-4 md:px-4 py-4 space-y-4">
-        <button
-          onClick={() => router.push(`/dashboard/recruiter/jobs/${jobId}`)}
-          className="text-sm text-gray-500 hover:text-gray-800"
-        >
-          ← Back to job
-        </button>
+        <Button onClick={() => router.push(`/dashboard/recruiter/jobs/${jobId}`)} variant="link">← Back to job</Button>
 
         {/* HEADER */}
         <div className="flex items-center justify-between">
