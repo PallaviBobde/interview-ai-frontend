@@ -104,14 +104,9 @@ const DesktopOnlyGate = () => {
   );
 };
 
-
-const getSpeechRecognition = ():
-  | typeof SpeechRecognition
-  | typeof webkitSpeechRecognition
-  | null =>
+const getSpeechRecognition = (): typeof SpeechRecognition | null =>
   typeof window !== "undefined"
-    ? (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition
+    ? window.SpeechRecognition || (window as any).webkitSpeechRecognition
     : null;
 
 interface AIAvatarProps {
@@ -847,7 +842,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       }
 
       setInterviewMeta({
-        jobTitle: data.job_posting?.title || "",
+        jobTitle: data.job_posting?.[0]?.title || "",
         interviewTitle: data.title,
         interviewType: data.interview_type,
         difficulty: data.difficulty_level,
@@ -980,9 +975,8 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   }
 
   if (!isDesktopDevice()) {
-  return <DesktopOnlyGate />;
-}
-
+    return <DesktopOnlyGate />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">

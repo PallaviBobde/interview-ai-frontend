@@ -99,7 +99,7 @@ export default function DashboardSidebar() {
 
       const pending = (data || []).filter((row) => {
         const interviewActive =
-          row.job_posting?.job_interview?.status === "active";
+          row.job_posting?.[0]?.job_interview?.[0]?.status === "active";
 
         if (!interviewActive) return false;
 

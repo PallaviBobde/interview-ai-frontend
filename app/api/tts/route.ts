@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     model: "gpt-4o-mini-tts",
     voice: selectedVoice,
     input: text,
-    format: "mp3",
+    // format: "mp3",
   });
 
   const buffer = Buffer.from(await audio.arrayBuffer());
