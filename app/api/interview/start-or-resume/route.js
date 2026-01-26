@@ -61,7 +61,7 @@ export async function POST(request) {
         // Check if attempt already exists
         const { data: existingAttempt } = await supabase
             .from("interview_attempt")
-            .select("id, status")
+            .select("id, status, start_time")
             .eq("candidate_id", candidate_id)
             .eq("job_interview_id", job_interview_id)
             .eq("job_application_id", job_application_id)
@@ -101,7 +101,7 @@ export async function POST(request) {
                 .eq("interview_attempt_id", attempt.id)
                 .order("sequence_no");
 
-            return NextResponse.json({ resumed: true, messages: history });
+            return NextResponse.json({ resumed: true, messages: history, start_time: attempt.start_time, });
         }
 
         // Generate first question with OpenAI
@@ -164,12 +164,13 @@ export async function POST(request) {
                 .eq("interview_attempt_id", attempt.id)
                 .order("sequence_no");
 
-            return NextResponse.json({ resumed: true, messages: history });
+            return NextResponse.json({ resumed: true, messages: history, start_time: attempt.start_time, });
         }
 
         return NextResponse.json({
             resumed: false,
             question,
+            start_time: attempt.start_time,
         });
     } catch (err) {
         console.error("Start/resume error:", err);

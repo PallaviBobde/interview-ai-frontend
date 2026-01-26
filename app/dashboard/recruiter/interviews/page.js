@@ -14,8 +14,6 @@ import {
 import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
 
-/* ---------------- CONFIG ---------------- */
-
 const getPublicUrl = (interviewId) =>
   `${window.location.origin}/interview/${interviewId}`;
 
@@ -32,6 +30,9 @@ export default function RecruiterInterviewsPage() {
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [jobStatus, setJobStatus] = useState("all");
+  const [interviewProgress, setInterviewProgress] = useState("all");
+  const [sortOrder, setSortOrder] = useState("recent");
 
   useEffect(() => {
     if (!user) return;
@@ -77,22 +78,53 @@ export default function RecruiterInterviewsPage() {
     load();
   }, [user]);
 
-  const byJob = useMemo(() => {
-    return jobs
-      .map((job) => {
-        const interview = interviews.find((i) => i.job_posting_id === job.id);
+  const filteredJobs = useMemo(() => {
+    let result = jobs.map((job) => {
+      const interview = interviews.find((i) => i.job_posting_id === job.id);
 
-        return {
-          ...job,
-          interviewId: interview?.id,
-          interviewCount: interview?.count || 0,
-        };
-      })
-      .filter((job) => job.title.toLowerCase().includes(search.toLowerCase()));
-  }, [jobs, interviews, search]);
+      return {
+        ...job,
+        interviewId: interview?.id,
+        interviewCount: interview?.count || 0,
+      };
+    });
 
-  const openJobs = byJob.filter((job) => job.status === "open");
-  const closedJobs = byJob.filter((job) => job.status === "closed");
+    // Search by job title
+    if (search) {
+      result = result.filter((job) =>
+        job.title.toLowerCase().includes(search.toLowerCase()),
+      );
+    }
+
+    // Job status filter
+    if (jobStatus !== "all") {
+      result = result.filter((job) => job.status === jobStatus);
+    }
+
+    // Interview progress filter
+    if (interviewProgress === "needs") {
+      result = result.filter((job) => job.interviewCount === 0);
+    }
+
+    if (interviewProgress === "has") {
+      result = result.filter((job) => job.interviewCount > 0);
+    }
+
+    // Sorting
+    if (sortOrder === "interviews") {
+      result.sort((a, b) => b.interviewCount - a.interviewCount);
+    } else {
+      result.sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+    }
+
+    return result;
+  }, [jobs, interviews, search, jobStatus, interviewProgress, sortOrder]);
+
+  const jobsNeedingInterviews = filteredJobs.filter((job) => !job.interviewId);
+  const otherJobs = filteredJobs.filter((job) => job.interviewId);
 
   if (loading) {
     return <Loader fullScreen role="recruiter" text="Loading interviews..." />;
@@ -117,6 +149,41 @@ export default function RecruiterInterviewsPage() {
           />
         </div>
 
+        <div className="flex flex-wrap gap-3">
+          {/* JOB STATUS */}
+          <select
+            value={jobStatus}
+            onChange={(e) => setJobStatus(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+          >
+            <option value="all">All jobs</option>
+            <option value="open">Open jobs</option>
+            <option value="closed">Closed jobs</option>
+            <option value="draft">Draft jobs</option>
+          </select>
+
+          {/* INTERVIEW PROGRESS */}
+          <select
+            value={interviewProgress}
+            onChange={(e) => setInterviewProgress(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+          >
+            <option value="all">All interview states</option>
+            <option value="needs">No interview yet</option>
+            <option value="has">Has interviews</option>
+          </select>
+
+          {/* SORT */}
+          <select
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+          >
+            <option value="recent">Recently created</option>
+            <option value="interviews">Most interviews</option>
+          </select>
+        </div>
+
         <div className="inline-flex bg-gray-100 rounded-xl p-1">
           <Toggle active={view === "grid"} onClick={() => setView("grid")}>
             <Squares2X2Icon className="w-4 h-4" /> Grid
@@ -126,40 +193,49 @@ export default function RecruiterInterviewsPage() {
           </Toggle>
         </div>
       </div>
+
       {view === "grid" ? (
         <div className="space-y-10">
-          {/* OPEN JOBS */}
-          <section>
-            <h2 className="text-lg font-semibold mb-4">Open Jobs</h2>
-            {openJobs.length ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {openJobs.map((job) => (
-                  <InterviewJobCard key={job.id} job={job} />
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-gray-500">No open jobs found</p>
-            )}
-          </section>
+          {/* NEEDS INTERVIEWS */}
+          {jobsNeedingInterviews.length > 0 && (
+            <section>
+              <h2 className="text-md font-semibold mb-4 text-red-600">
+                Need to Add Interview ({jobsNeedingInterviews.length})
+              </h2>
 
-          {/* CLOSED JOBS */}
-          <section>
-            <h2 className="text-lg font-semibold mb-4">Closed Jobs</h2>
-            {closedJobs.length ? (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {closedJobs.map((job) => (
+                {jobsNeedingInterviews.map((job) => (
+                  <InterviewJobCard key={job.id} job={job} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 📋 ALL OTHER JOBS */}
+          <section>
+            <h2 className="text-md font-semibold mb-4">All Jobs</h2>
+
+            {otherJobs.length ? (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {otherJobs.map((job) => (
                   <InterviewJobCard key={job.id} job={job} />
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No closed jobs found</p>
+              <p className="text-sm text-gray-500">No jobs found</p>
             )}
           </section>
         </div>
       ) : (
         <div className="space-y-10">
-          <InterviewTable title="Open Jobs" jobs={openJobs} />
-          <InterviewTable title="Closed Jobs" jobs={closedJobs} />
+          {jobsNeedingInterviews.length > 0 && (
+            <InterviewTable
+              title={`Needs Interviews (${jobsNeedingInterviews.length})`}
+              jobs={jobsNeedingInterviews}
+            />
+          )}
+
+          <InterviewTable title="All Jobs" jobs={otherJobs} />
         </div>
       )}
     </div>
@@ -194,14 +270,16 @@ const InterviewJobCard = ({ job }) => {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="group bg-white border border-gray-100 rounded-xl p-6 flex flex-col justify-between hover:shadow-md transition">
-      {/* TOP */}
+    <div
+      className={`group bg-white border-2 rounded-xl p-6 flex flex-col justify-between hover:shadow-md transition
+    ${!job.interviewId ? "border-red-100 bg-red-50/20" : "border-[#39b7fb]/20"}
+  `}
+    >
       <div>
-        {/* Title + Status */}
         <div className="flex justify-between items-start gap-3">
           <Link
             href={`/dashboard/recruiter/jobs/${job.id}`}
-            className="font-semibold text-gray-900 text-lg"
+            className="font-semibold text-gray-900 text-lg capitalize"
           >
             {job.title}
           </Link>
@@ -212,13 +290,10 @@ const InterviewJobCard = ({ job }) => {
             {status.label}
           </span>
         </div>
-
-        {/* Description */}
         <p className="mt-2 text-sm text-gray-500 line-clamp-2">
           {job.description || "No description provided"}
         </p>
 
-        {/* Stats */}
         <div className="flex items-center gap-2 mt-4 text-sm text-gray-600">
           <UserGroupIcon className="w-4 h-4 text-gray-400" />
           <span>
@@ -312,10 +387,10 @@ const InterviewTableRow = ({ job }) => {
   return (
     <tr className="hover:bg-gray-50">
       {/* Job Title */}
-      <td className="px-4 py-3 border-r border-gray-100">
+      <td className="px-4 py-3 border-r border-gray-100 w-150">
         <Link
           href={`/dashboard/recruiter/jobs/${job.id}`}
-          className="font-medium text-gray-900 hover:underline"
+          className="font-medium text-gray-900 hover:underline capitalize"
         >
           {job.title}
         </Link>
@@ -337,17 +412,17 @@ const InterviewTableRow = ({ job }) => {
       {/* Actions */}
       <td className="px-4 py-3 text-right space-x-2">
         {job.interviewId ? (
-          <div className="">
+          <div className="flex items-center justify-center">
             {job.interviewCount > 0 ? (
               <Button
                 href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
                 variant="secondary"
-                className="mb-1 w-full"
+                className="mb-1 w-full mr-2"
               >
-                View Results →
+                Results →
               </Button>
             ) : (
-              <span className="text-sm text-gray-400">No interviews yet</span>
+              <span className="text-sm text-gray-400 w-full mr-2 text-center">No interviews yet</span>
             )}
             <Button
               onClick={() => copy(job.interviewId, setCopied)}
