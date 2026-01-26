@@ -66,6 +66,45 @@ const StageWrapper = ({
   </div>
 );
 
+const DesktopOnlyGate = () => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+      <div className="w-full max-w-md bg-white border border-gray-100 rounded-xl shadow-sm p-6 text-center space-y-4">
+        <div className="mx-auto h-12 w-12 rounded-full bg-red-50 flex items-center justify-center">
+          <ExclamationTriangleIcon className="h-6 w-6 text-red-600" />
+        </div>
+
+        <h2 className="text-lg font-semibold text-gray-900">
+          Desktop Required
+        </h2>
+
+        <p className="text-sm text-gray-600 leading-relaxed">
+          This interview must be taken on a desktop or laptop computer to ensure
+          fairness and proper monitoring.
+        </p>
+
+        <div className="bg-gray-50 border border-gray-100 rounded-lg p-3 text-xs text-gray-500">
+          Please open this interview link on a desktop browser (Chrome or Edge
+          recommended).
+        </div>
+
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() => window.history.back()}
+        >
+          Go Back
+        </Button>
+
+        <p className="text-[10px] text-gray-400">
+          Mobile and tablet devices are not supported
+        </p>
+      </div>
+    </div>
+  );
+};
+
+
 const getSpeechRecognition = ():
   | typeof SpeechRecognition
   | typeof webkitSpeechRecognition
@@ -939,6 +978,11 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       </div>
     );
   }
+
+  if (!isDesktopDevice()) {
+  return <DesktopOnlyGate />;
+}
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
