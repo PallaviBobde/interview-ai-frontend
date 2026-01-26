@@ -48,11 +48,19 @@ export default function InterviewPerformancePage() {
     start_time,
     end_time,
     created_at,
+      start_time,
+      end_time,
+      fullscreen_exits,
+      tab_switches,
+      mic_disabled_count,
+      cam_disabled_count,
 
     candidate_profile (
       first_name,
       last_name
     ),
+
+
 
     interview_evaluation (
       ai_decision,
@@ -106,6 +114,7 @@ export default function InterviewPerformancePage() {
         <div className="bg-white border border-gray-100 rounded-xl overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 border-b border-gray-100">
+              <tr>
               <th className="px-4 py-3 text-left border-r border-gray-100">
                 Candidate
               </th>
@@ -131,7 +140,7 @@ export default function InterviewPerformancePage() {
                 Started
               </th>
               <th className="px-4 py-3 text-right">Action</th>
-              {/* </tr> */}
+              </tr>
             </thead>
 
             <tbody className="divide-y divide-gray-100 text-gray-700">
@@ -198,12 +207,13 @@ export default function InterviewPerformancePage() {
                   {/* Integrity */}
                   <td className="px-4 py-3 text-center border-r border-gray-100">
                     <span
-                      className={`text-sm font-semibold ${a.integrity_score < 70
-                        ? "text-red-600"
-                        : a.integrity_score < 85
-                          ? "text-yellow-600"
-                          : "text-green-600"
-                        }`}
+                      className={`text-sm font-semibold ${
+                        a.integrity_score < 70
+                          ? "text-red-600"
+                          : a.integrity_score < 85
+                            ? "text-yellow-600"
+                            : "text-green-600"
+                      }`}
                     >
                       {a.integrity_score}
                     </span>

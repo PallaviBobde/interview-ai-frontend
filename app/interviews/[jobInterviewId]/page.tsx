@@ -119,6 +119,16 @@ interface InterviewAttemptPageProps {}
 
 type Voice = "male" | "female";
 
+const isDesktopDevice = () => {
+  if (typeof window === "undefined") return true;
+
+  const isSmallScreen = window.innerWidth < 1024; // tablets + mobiles
+  const isTouchDevice =
+    "ontouchstart" in window || navigator.maxTouchPoints > 0;
+
+  return !isSmallScreen && !isTouchDevice;
+};
+
 export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
   const router = useRouter();
@@ -151,13 +161,22 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   const aiAudioRef = useRef<HTMLAudioElement | null>(null);
   const isSpeakingRef = useRef(false);
+  const warningShownRef = useRef(false);
+  const interviewStartedRef = useRef(false);
 
   const [voice, setVoice] = useState<Voice>("male");
   const [interviewStartTime, setInterviewStartTime] = useState<Date | null>(
     null,
   );
+  const integrityRef = useRef({
+    fullscreen_exits: 0,
+    tab_switches: 0,
+    mic_disabled_count: 0,
+    cam_disabled_count: 0,
+  });
 
-  // const [timerStarted, setTimerStarted] = useState(false);
+  const integritySaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const fullscreenExitLockRef = useRef(false);
 
   const playAI = async (text: string, onEnd?: () => void) => {
     if (!text) return;
@@ -251,6 +270,48 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     }
   }, []);
 
+  const persistIntegrity = useCallback(() => {
+    if (!interviewStartedRef.current) return;
+    if (integritySaveTimeoutRef.current) {
+      clearTimeout(integritySaveTimeoutRef.current);
+    }
+
+    integritySaveTimeoutRef.current = setTimeout(async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const token = session?.access_token;
+        if (!token || !jobInterviewId || !user?.id) return;
+
+        const res = await fetch("/api/interview/integrity", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            job_interview_id: Number(jobInterviewId),
+            candidate_id: user.id,
+            // ...integrityRef.current,
+            fullscreen_exits: integrityRef.current.fullscreen_exits ?? 0,
+            tab_switches: integrityRef.current.tab_switches ?? 0,
+            mic_disabled_count: integrityRef.current.mic_disabled_count,
+            cam_disabled_count: integrityRef.current.cam_disabled_count,
+          }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          console.error("Integrity API error:", err);
+        }
+      } catch (err) {
+        console.error("Integrity update failed", err);
+      }
+    }, 800); // ⏱ debounce window
+  }, [jobInterviewId, user?.id]);
+
   // Request media permissions
   const requestPermissions = useCallback(async (): Promise<void> => {
     try {
@@ -258,7 +319,10 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         audio: true,
         video: { facingMode: "user" },
       });
+
       streamRef.current = stream;
+      attachMediaTrackListeners(stream); // ✅ ADD THIS
+
       await enterFullscreen();
       setStatus("WAITING");
       setPermissionError(null);
@@ -268,7 +332,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         "Camera and microphone access required for interview. Please check your browser settings.",
       );
     }
-  }, [enterFullscreen]);
+  }, [enterFullscreen, persistIntegrity]);
 
   // Video stream setup
   useEffect(() => {
@@ -462,6 +526,62 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     isSpeakingRef.current = false;
   }, []);
 
+  const attachMediaTrackListeners = (stream: MediaStream) => {
+    stream.getAudioTracks().forEach((track) => {
+      track.onmute = () => {
+        integrityRef.current.mic_disabled_count += 1;
+        persistIntegrity();
+      };
+      track.onended = () => {
+        integrityRef.current.mic_disabled_count += 1;
+        persistIntegrity();
+      };
+    });
+
+    stream.getVideoTracks().forEach((track) => {
+      track.onmute = () => {
+        integrityRef.current.cam_disabled_count += 1;
+        persistIntegrity();
+      };
+      track.onended = () => {
+        integrityRef.current.cam_disabled_count += 1;
+        persistIntegrity();
+      };
+    });
+  };
+
+  const flushIntegrityImmediately = useCallback(async () => {
+    if (!interviewStartedRef.current) return;
+    if (integritySaveTimeoutRef.current) {
+      clearTimeout(integritySaveTimeoutRef.current);
+      integritySaveTimeoutRef.current = null;
+    }
+
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const token = session?.access_token;
+      if (!token || !jobInterviewId || !user?.id) return;
+
+      await fetch("/api/interview/integrity", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          job_interview_id: Number(jobInterviewId),
+          candidate_id: user.id,
+          ...integrityRef.current,
+        }),
+      });
+    } catch (err) {
+      console.error("Final integrity flush failed", err);
+    }
+  }, [jobInterviewId, user?.id]);
+
   // End interview flow
   const endInterviewFlow = useCallback(async (): Promise<void> => {
     try {
@@ -471,6 +591,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       const token = session?.access_token;
 
       if (token && user?.id && jobInterviewId) {
+        // await persistIntegrity();
+        await flushIntegrityImmediately();
+
         await fetch("/api/interview/end", {
           method: "POST",
           headers: {
@@ -560,6 +683,15 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   // Start/resume interview
   const startInterviewFromBackend = useCallback(async (): Promise<void> => {
+    if (!isDesktopDevice()) {
+      alert(
+        "This interview can only be taken on a desktop or laptop. Please switch to a desktop device to continue.",
+      );
+      return;
+    }
+    warningShownRef.current = false;
+    fullscreenExitLockRef.current = false;
+
     setStatus("AI_THINKING");
 
     try {
@@ -586,6 +718,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       if (!response.ok) throw new Error("Failed to start interview");
 
       const data = await response.json();
+
+      // ✅ Interview attempt now exists in DB
+      interviewStartedRef.current = true;
 
       if (data.start_time) {
         setInterviewStartTime(new Date(data.start_time));
@@ -694,9 +829,25 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       fullscreenTimeout = setTimeout(() => {
         if (
           !document.fullscreenElement &&
+          interviewStartedRef.current &&
           !endingRef.current &&
+          !fullscreenExitLockRef.current &&
           status !== "PERMISSION"
         ) {
+          fullscreenExitLockRef.current = true; // ✅ ADD THIS
+          integrityRef.current.fullscreen_exits += 1;
+          persistIntegrity(); // ✅ SAVE
+
+          // ⚠️ First violation → warning only
+          if (!warningShownRef.current) {
+            warningShownRef.current = true;
+            alert(
+              "Please remain in fullscreen mode. Leaving fullscreen again will end the interview.",
+            );
+            return;
+          }
+
+          // ❌ Second violation → end interview
           endInterview();
         }
       }, 1500);
@@ -707,7 +858,48 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       clearTimeout(fullscreenTimeout);
     };
-  }, [status, endInterview]);
+  }, [status, endInterview, persistIntegrity]);
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      // if (status !== "PERMISSION" && status !== "COMPLETED") {
+      if (interviewStartedRef.current && status !== "COMPLETED") {
+        integrityRef.current.tab_switches += 1;
+        persistIntegrity();
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [status, persistIntegrity]);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      // if (document.hidden && status !== "PERMISSION") {
+      if (document.hidden && interviewStartedRef.current) {
+        integrityRef.current.tab_switches += 1;
+        persistIntegrity();
+
+        // ⚠️ First violation → warning
+        if (!warningShownRef.current) {
+          warningShownRef.current = true;
+          alert(
+            "Please stay on this tab during the interview. Further violations will end the interview.",
+          );
+          return;
+        }
+
+        // ❌ Second violation → hard end
+        endInterview();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [status, persistIntegrity]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -961,6 +1153,12 @@ const InstructionStage = ({
           >
             Start Interview
           </Button>
+          {!isDesktopDevice() && (
+            <p className="text-xs text-red-500 text-center">
+              Desktop or laptop required to start the interview
+            </p>
+          )}
+
           <p className="text-xs text-gray-500 text-center">
             Once started, the interview cannot be paused or restarted
           </p>

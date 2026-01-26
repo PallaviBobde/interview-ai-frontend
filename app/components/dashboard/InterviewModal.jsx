@@ -155,8 +155,8 @@ export function InterviewModal({ attempt, onClose }) {
           {/* KEY METRICS */}
           <Section title="Key Signals">
             <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <Metric label="Overall Score" value={attempt.overall_score} />
-              <Metric label="Recommendation" value={attempt.recommendation} />
+              <Metric label="Overall Score" value={evaluation?.hire_confidence ? evaluation?.hire_confidence + '/100' : '-' } />
+              <Metric label="Recommendation" value={evaluation?.recommendation || ''} />
               <Metric label="Integrity Score" value={attempt.integrity_score} />
               <Metric label="AI Score" value={evaluation?.score} />
             </div>
