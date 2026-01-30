@@ -19,6 +19,19 @@ import Button from "../ui/Button";
 
 dayjs.extend(relativeTime);
 
+const Toggle = ({ active, children, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition ${
+      active
+        ? "bg-white shadow-sm text-gray-900"
+        : "text-gray-500 hover:text-gray-700"
+    }`}
+  >
+    {children}
+  </button>
+);
+
 export default function OpenJobsPage() {
   const { user } = useAuth();
   const router = useRouter();
@@ -75,7 +88,9 @@ export default function OpenJobsPage() {
             id,
             name,
             logo_url,
-            location
+            location,
+            description,
+            website
           )
         `,
         )
@@ -166,19 +181,6 @@ export default function OpenJobsPage() {
 
     setApplyingId(null);
   };
-
-  const Toggle = ({ active, children, onClick }) => (
-    <button
-      onClick={onClick}
-      className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition ${
-        active
-          ? "bg-white shadow-sm text-gray-900"
-          : "text-gray-500 hover:text-gray-700"
-      }`}
-    >
-      {children}
-    </button>
-  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-4 py-4 space-y-4">
@@ -307,7 +309,6 @@ export default function OpenJobsPage() {
               isApplied={appliedJobs.has(job.id)}
               applying={applyingId === job.id}
               onApply={() => setSelectedJob(job)}
-              // onView={() => setSelectedJob(job)}
               onView={() => router.push(`/jobs/${job.id}`)}
             />
           ))}
@@ -372,8 +373,10 @@ export default function OpenJobsPage() {
 
                     {/* ROLE */}
                     <td className="px-5 py-4">
-                      <p className="font-medium text-gray-900">{job.title}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="font-medium text-gray-900 capitalize">
+                        {job.title}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize">
                         {job.work_mode} ·{" "}
                         {job.employment_type?.replace("_", " ")}
                       </p>
@@ -386,12 +389,24 @@ export default function OpenJobsPage() {
                     </td>
 
                     {/* SALARY */}
-                    <td className="px-5 py-4 text-center text-[#39b7fb] font-medium">
-                      {job.salary_min
-                        ? `₹${job.salary_min}–${job.salary_max}${
-                            job.salary_period === "monthly" ? "/mo" : "/yr"
-                          }`
-                        : "—"}
+                    <td className="px-5 py-4 text-center text-gray-500 font-medium">
+                      {job.salary_min && job.salary_max && (
+                        <>
+                          ₹
+                          {(
+                            (job.salary_period === "monthly"
+                              ? job.salary_min * 12
+                              : job.salary_min) / 100000
+                          ).toFixed(1)}
+                          {" - "}
+                          {(
+                            (job.salary_period === "monthly"
+                              ? job.salary_max * 12
+                              : job.salary_max) / 100000
+                          ).toFixed(1)}{" "}
+                          LPA
+                        </>
+                      )}
                     </td>
 
                     {/* POSTED */}

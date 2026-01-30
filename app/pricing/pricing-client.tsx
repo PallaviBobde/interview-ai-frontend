@@ -1,11 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  CheckCircleIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+import { useMemo, useState } from "react";
+import { CheckCircleIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import Button from "../components/ui/Button";
+import { supabase } from "../../lib/supabaseClient";
+
+/* ---------------- CONFIG ---------------- */
+
+const PRICE_PER_CREDIT = 150;
+const MIN_CUSTOM_CREDITS = 35;
+const MIN_CUSTOM_AMOUNT = MIN_CUSTOM_CREDITS * PRICE_PER_CREDIT; // ₹5250
+
+/* ---------------- DATA ---------------- */
 
 const PRICING_PLANS = [
   {
@@ -47,30 +54,36 @@ const PRICING_PLANS = [
   },
 ];
 
+/* ---------------- PAGE ---------------- */
+
 export default function PricingClient() {
   const router = useRouter();
 
-  const handleBuyCredits = async (credits?: number) => {
-    if (!credits) {
-      router.push("/contact");
+  const handleBuyCredits = async (
+    credits?: number,
+    planType?: "starter" | "pro" | "custom",
+  ) => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session) {
+      router.push("/auth/login?role=recruiter");
       return;
     }
 
     const res = await fetch("/api/recruiter/add-credits", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credits }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ credits, planType }),
     });
 
-    if (res.status === 401) {
-      router.push("/auth/login?role=recruiter");
-      return;
-    }
-
-    const data = await res.json();
-
     if (!res.ok) {
-      alert(data.error || "Something went wrong");
+      const data = await res.json();
+      alert(data.error);
       return;
     }
 
@@ -79,25 +92,22 @@ export default function PricingClient() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-24 px-4 text-gray-700">
-      {/* Heading */}
       <div className="max-w-6xl mx-auto text-center mb-20">
         <h1 className="text-5xl font-bold mb-6 text-gray-900">
           Simple, Transparent Pricing
         </h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          Pay only when you interview a candidate. No subscriptions. No long-term
-          contracts.
+          Pay only when you interview a candidate. No subscriptions. No
+          long-term contracts.
         </p>
       </div>
 
-      {/* Pricing Cards */}
       <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
         {PRICING_PLANS.map((plan, i) => (
           <PricingCard key={i} {...plan} onBuy={handleBuyCredits} />
         ))}
       </div>
 
-      {/* Footer Note */}
       <p className="mt-12 text-center text-sm text-gray-500">
         1 interview = 1 credit • Credits never expire
       </p>
@@ -116,15 +126,25 @@ function PricingCard({
   credits,
   onBuy,
 }: any) {
+  const [customCredits, setCustomCredits] = useState<number | "">("");
+
+  const calculatedPrice = useMemo(() => {
+    if (!isCustom || !customCredits) return null;
+    if (customCredits < MIN_CUSTOM_CREDITS) return null;
+    return customCredits * PRICE_PER_CREDIT;
+  }, [customCredits, isCustom]);
+
+  const isCustomInvalid =
+    isCustom && (!customCredits || customCredits < MIN_CUSTOM_CREDITS);
+
   return (
     <div
-      className={`relative p-8 rounded-2xl bg-white text-left transition-all ${
+      className={`relative p-8 rounded-2xl bg-white ${
         highlighted
           ? "border-2 border-[#39b7fb] shadow-xl scale-[1.03]"
           : "border border-gray-200 shadow-sm hover:shadow-lg"
       }`}
     >
-      {/* Highlight Badge */}
       {highlighted && (
         <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#39b7fb] text-white px-4 py-1 rounded-full text-xs font-medium flex items-center gap-1">
           <SparklesIcon className="w-4 h-4" />
@@ -132,31 +152,72 @@ function PricingCard({
         </div>
       )}
 
-      {/* Title */}
       <h3 className="text-2xl font-bold mb-2 text-gray-900">{title}</h3>
 
-      {/* Price */}
       <div className="text-4xl font-bold mb-6 text-[#39b7fb]">
-        {price}
+        {isCustom ? (calculatedPrice ? `₹${calculatedPrice}` : "—") : price}
       </div>
 
-      {/* Features */}
+      {isCustom && (
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-gray-600 mb-2">
+            Number of interview credits
+          </label>
+
+          <input
+            type="number"
+            min={MIN_CUSTOM_CREDITS}
+            placeholder={`Minimum ${MIN_CUSTOM_CREDITS} interview credits required`}
+            value={customCredits}
+            onChange={(e) =>
+              setCustomCredits(
+                e.target.value === "" ? "" : Number(e.target.value),
+              )
+            }
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-[#39b7fb]"
+          />
+
+          {calculatedPrice && (
+            <p className="mt-2 text-sm text-gray-500">
+              You’ll get <span className="font-semibold">{customCredits}</span>{" "}
+              interview credits
+            </p>
+          )}
+
+          {customCredits && customCredits < MIN_CUSTOM_CREDITS && (
+            <p className="mt-2 text-sm text-red-500">
+              Minimum {MIN_CUSTOM_CREDITS} interview credits required
+            </p>
+          )}
+        </div>
+      )}
+
       <ul className="space-y-3 text-gray-600 mb-8">
         {features.map((f: string, i: number) => (
-          <li key={i} className="flex items-start gap-2">
-            <CheckCircleIcon className="w-5 h-5 text-[#39b7fb] mt-0.5" />
+          <li key={i} className="flex gap-2">
+            <CheckCircleIcon className="w-5 h-5 text-[#39b7fb]" />
             <span>{f}</span>
           </li>
         ))}
       </ul>
 
-      {/* CTA */}
-      <Button  onClick={() => onBuy(credits)}
-        className={`w-full py-3 font-semibold rounded-xl transition ${
+      <Button
+        disabled={isCustomInvalid}
+        onClick={() =>
+          isCustom
+            ? onBuy(customCredits, "custom")
+            : title === "Starter"
+              ? onBuy(credits, "starter")
+              : onBuy(credits, "pro")
+        }
+        className={`w-full py-3 font-semibold ${
           highlighted
             ? "bg-[#39b7fb] text-white hover:bg-[#2aaae9]"
             : "bg-gray-900 text-white hover:bg-gray-800"
-        }`}>{isCustom ? "Contact Sales" : "Buy Credits"}</Button>
+        } disabled:opacity-50`}
+      >
+        {isCustom ? "Buy Custom Credits" : "Buy Credits"}
+      </Button>
     </div>
   );
 }

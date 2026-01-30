@@ -291,6 +291,7 @@ export default function RecruiterApplicationsPage() {
                   <div className="flex items-center gap-3">
                     <Button
                       href={`/dashboard/recruiter/jobs/${job.id}/applications`}
+                      variant="link"
                     >
                       View all →
                     </Button>

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import Button from '../ui/Button';
 
 export default function Modal({ open, onClose, title, children }) {
   useEffect(() => {
@@ -34,23 +35,18 @@ export default function Modal({ open, onClose, title, children }) {
       <div className="relative w-full max-w-4xl mx-4 bg-white rounded-xl shadow-xl animate-scaleIn overflow-hidden">
         {/* Header */}
         {(title || onClose) && (
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100">
             <h2 className="text-sm font-semibold text-gray-900">
               {title}
             </h2>
-
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg hover:bg-gray-100 transition"
-              aria-label="Close modal"
-            >
-              <XMarkIcon className="w-5 h-5 text-gray-500" />
-            </button>
+            <Button onClick={onClose} variant='link'>
+              <XMarkIcon className="w-4 h-4 text-gray-500" />
+            </Button>
           </div>
         )}
 
         {/* Content */}
-        <div className="p-5 max-h-[80vh] overflow-y-auto">
+        <div className="p-4 max-h-[80vh] overflow-y-auto">
           {children}
         </div>
       </div>

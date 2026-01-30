@@ -46,6 +46,25 @@ export default function CreateJobPage() {
 
   const [companyId, setCompanyId] = useState(null);
 
+  const [salaryLPA, setSalaryLPA] = useState({
+    min: "",
+    max: "",
+  });
+
+  useEffect(() => {
+    if (
+      form.salary_currency === "INR" &&
+      form.salary_period === "yearly" &&
+      form.salary_min &&
+      form.salary_max
+    ) {
+      setSalaryLPA({
+        min: (form.salary_min / 100000).toString(),
+        max: (form.salary_max / 100000).toString(),
+      });
+    }
+  }, [form.salary_currency, form.salary_period]);
+
   useEffect(() => {
     if (!user) return;
 
@@ -438,40 +457,73 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
 
           {/* SALARY */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-lg bg-[#39b7fb]/5 border border-[#39b7fb]/20">
+            {/* MIN */}
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-700">
-                Min Salary
+                Min Salary {form.salary_currency === "INR" ? "(LPA)" : ""}
               </label>
+
               <input
-                name="salary_min"
                 type="number"
-                value={form.salary_min || ""}
-                onChange={handleChange}
-                placeholder="e.g. 600000"
-                className="w-full rounded-lg px-3 py-2 text-sm
-      border border-gray-200
-      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
-      focus:border-[#39b7fb] bg-white"
+                step="0.1"
+                value={
+                  form.salary_currency === "INR"
+                    ? salaryLPA.min
+                    : form.salary_min || ""
+                }
+                onChange={(e) => {
+                  if (form.salary_currency === "INR") {
+                    setSalaryLPA({ ...salaryLPA, min: e.target.value });
+                    setForm({
+                      ...form,
+                      salary_min: Number(e.target.value) * 100000,
+                    });
+                  } else {
+                    setForm({ ...form, salary_min: e.target.value });
+                  }
+                }}
+                placeholder={
+                  form.salary_currency === "INR" ? "e.g. 6" : "e.g. 600000"
+                }
+                className="w-full rounded-lg px-3 py-2 text-sm border border-gray-200
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
               />
             </div>
 
+            {/* MAX */}
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-700">
-                Max Salary
+                Max Salary {form.salary_currency === "INR" ? "(LPA)" : ""}
               </label>
+
               <input
-                name="salary_max"
                 type="number"
-                value={form.salary_max || ""}
-                onChange={handleChange}
-                placeholder="e.g. 1200000"
-                className="w-full rounded-lg px-3 py-2 text-sm
-      border border-gray-200
-      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
-      focus:border-[#39b7fb] bg-white"
+                step="0.1"
+                value={
+                  form.salary_currency === "INR"
+                    ? salaryLPA.max
+                    : form.salary_max || ""
+                }
+                onChange={(e) => {
+                  if (form.salary_currency === "INR") {
+                    setSalaryLPA({ ...salaryLPA, max: e.target.value });
+                    setForm({
+                      ...form,
+                      salary_max: Number(e.target.value) * 100000,
+                    });
+                  } else {
+                    setForm({ ...form, salary_max: e.target.value });
+                  }
+                }}
+                placeholder={
+                  form.salary_currency === "INR" ? "e.g. 12" : "e.g. 1200000"
+                }
+                className="w-full rounded-lg px-3 py-2 text-sm border border-gray-200
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
               />
             </div>
 
+            {/* Currency */}
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-700">
                 Currency
@@ -479,35 +531,45 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
               <select
                 name="salary_currency"
                 value={form.salary_currency}
-                onChange={handleChange}
-                className="w-full rounded-lg px-3 py-2 text-sm bg-white
-      border border-gray-200
-      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
-      focus:border-[#39b7fb]"
+                onChange={(e) => {
+                  setForm({ ...form, salary_currency: e.target.value });
+                  setSalaryLPA({ min: "", max: "" });
+                }}
+                className="w-full rounded-lg px-3 py-2 text-sm bg-white border border-gray-200"
               >
                 <option value="INR">₹ INR</option>
                 <option value="USD">$ USD</option>
               </select>
             </div>
 
+            {/* Period */}
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-700">
                 Period
               </label>
               <select
                 name="salary_period"
-                value={form.salary_period || ""}
+                value={form.salary_period}
                 onChange={handleChange}
-                className="w-full rounded-lg px-3 py-2 text-sm bg-white
-      border border-gray-200
-      focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
-      focus:border-[#39b7fb]"
+                className="w-full rounded-lg px-3 py-2 text-sm bg-white border border-gray-200"
               >
-                <option value="">Select</option>
                 <option value="yearly">Per Year</option>
                 <option value="monthly">Per Month</option>
               </select>
             </div>
+
+            {/* HELPER */}
+            {form.salary_currency === "INR" &&
+              salaryLPA.min &&
+              salaryLPA.max && (
+                <div className="md:col-span-4 text-xs text-gray-600">
+                  Candidates will see this as{" "}
+                  <span className="font-semibold">
+                    ₹{Number(salaryLPA.min).toFixed(1)} –{" "}
+                    {Number(salaryLPA.max).toFixed(1)} LPA
+                  </span>
+                </div>
+              )}
           </div>
 
           {/* Skills */}

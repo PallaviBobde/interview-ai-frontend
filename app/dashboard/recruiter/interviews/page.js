@@ -271,7 +271,7 @@ const InterviewJobCard = ({ job }) => {
 
   return (
     <div
-      className={`group bg-white border-2 rounded-xl p-6 flex flex-col justify-between hover:shadow-md transition
+      className={`group bg-white border-2 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition
     ${!job.interviewId ? "border-red-100 bg-red-50/20" : "border-[#39b7fb]/20"}
   `}
     >
@@ -279,7 +279,7 @@ const InterviewJobCard = ({ job }) => {
         <div className="flex justify-between items-start gap-3">
           <Link
             href={`/dashboard/recruiter/jobs/${job.id}`}
-            className="font-semibold text-gray-900 text-lg capitalize"
+            className="font-semibold text-gray-900 text-md capitalize"
           >
             {job.title}
           </Link>
@@ -290,29 +290,39 @@ const InterviewJobCard = ({ job }) => {
             {status.label}
           </span>
         </div>
-        <p className="mt-2 text-sm text-gray-500 line-clamp-2">
+        <p className="mt-2 text-xs text-gray-500 line-clamp-2">
           {job.description || "No description provided"}
         </p>
 
-        <div className="flex items-center gap-2 mt-4 text-sm text-gray-600">
-          <UserGroupIcon className="w-4 h-4 text-gray-400" />
+        {
+          job.interviewId && <div className="flex items-center gap-2 mt-4 text-sm text-gray-600">
+          {/* <UserGroupIcon className="w-4 h-4 text-gray-400" /> */}
           <span>
-            <span className="font-medium text-gray-900">
+            <span className="font-semibold text-gray-900">
               {job.interviewCount}
             </span>{" "}
             interviewed
           </span>
         </div>
+        }
       </div>
 
       {/* ACTIONS */}
-      <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center">
+      <div className="mt-4 border-t border-gray-100 pt-2 flex justify-end items-center">
         {job.interviewId ? (
           <>
-            {job.interviewCount > 0 ? (
+            <Button
+              onClick={() => copy(job.interviewId, setCopied)}
+              leftIcon={<ShareIcon className="w-4 h-4" />}
+              variant="link"
+            >
+              {" "}
+              {copied ? "Copied!" : "Copy link"}
+            </Button>
+             {job.interviewCount > 0 ? (
               <Button
                 href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
-                variant="secondary"
+                variant="link"
               >
                 {" "}
                 View Results →
@@ -320,14 +330,6 @@ const InterviewJobCard = ({ job }) => {
             ) : (
               <span className="text-sm text-gray-400">No interviews yet</span>
             )}
-            <Button
-              onClick={() => copy(job.interviewId, setCopied)}
-              leftIcon={<ShareIcon className="w-4 h-4" />}
-              variant="outline"
-            >
-              {" "}
-              {copied ? "Copied!" : "Share"}
-            </Button>
           </>
         ) : (
           <Button href={`/dashboard/recruiter/jobs/${job.id}/interview`}>
@@ -413,7 +415,7 @@ const InterviewTableRow = ({ job }) => {
       <td className="px-4 py-3 text-right space-x-2">
         {job.interviewId ? (
           <div className="flex items-center justify-center">
-            {job.interviewCount > 0 ? (
+            {/* {job.interviewCount > 0 ? (
               <Button
                 href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
                 variant="secondary"
@@ -431,7 +433,27 @@ const InterviewTableRow = ({ job }) => {
               className="w-full"
             >
               {copied ? "Copied!" : "Share"}
+            </Button> */}
+
+            <Button
+              onClick={() => copy(job.interviewId, setCopied)}
+              leftIcon={<ShareIcon className="w-4 h-4" />}
+              variant="link"
+            >
+              {" "}
+              {copied ? "Copied!" : "Copy link"}
             </Button>
+             {job.interviewCount > 0 ? (
+              <Button
+                href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
+                variant="link"
+              >
+                {" "}
+                View Results →
+              </Button>
+            ) : (
+              <span className="text-sm text-gray-400">No interviews yet</span>
+            )}
           </div>
         ) : (
           <Button href={`/dashboard/recruiter/jobs/${job.id}/interview`}>

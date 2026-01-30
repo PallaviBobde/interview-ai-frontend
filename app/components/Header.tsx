@@ -21,7 +21,7 @@ const NAV_CONFIG = {
       { name: "Jobs", href: "/jobs" },
       { name: "Dashboard", href: "/dashboard/candidate" },
     ],
-    loggedOut: [{ name: "Jobs", href: "/jobs" }],
+    loggedOut: [{ name: "Open Jobs", href: "/jobs" }],
     ctas: [
       { name: "Get Started", href: "/auth/signup?role=candidate" },
       { name: "Login", href: "/auth/login?role=candidate" },

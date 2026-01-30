@@ -1,59 +1,68 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../../../lib/supabaseClient";
+import { createSupabaseClientWithAuth } from "@/lib/supabase";
+
+const ALLOWED_PLANS = {
+  starter: 10,
+  pro: 30,
+};
+
+const MIN_CUSTOM_CREDITS = 35;
 
 export async function POST(req: Request) {
-  const { credits } = await req.json();
+  const authHeader = req.headers.get("authorization");
 
-  if (!credits || credits <= 0) {
-    return NextResponse.json(
-      { error: "Invalid credits" }, 
-      { status: 400 }
-    );
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!authHeader) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }
     );
   }
 
-  // Fetch recruiter profile
-  const { data: recruiter, error: recruiterError } = await supabase
-    .from("recruiter_profile")
-    .select("id, credits_balance, total_credits_added")
-    .eq("user_id", user.id)
-    .single();
+  const token = authHeader.replace("Bearer ", "");
 
-  if (recruiterError || !recruiter) {
+  const supabase = createSupabaseClientWithAuth(token);
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
     return NextResponse.json(
-      { error: "Recruiter profile not found" },
-      { status: 404 }
+      { error: "Unauthorized" },
+      { status: 401 }
     );
   }
 
-  const { error: updateError } = await supabase
-    .from("recruiter_profile")
-    .update({
-      credits_balance: recruiter.credits_balance + credits,
-      total_credits_added: recruiter.total_credits_added + credits,
-    })
-    .eq("id", recruiter.id);
+  const { credits, planType } = await req.json();
 
-  if (updateError) {
+  // plan validation
+  if (planType === "custom") {
+    if (credits < MIN_CUSTOM_CREDITS) {
+      return NextResponse.json(
+        { error: "Custom plan requires minimum 35 credits" },
+        { status: 400 }
+      );
+    }
+  } else {
+    if (ALLOWED_PLANS[planType] !== credits) {
+      return NextResponse.json(
+        { error: "Invalid plan credits" },
+        { status: 400 }
+      );
+    }
+  }
+
+  const { error } = await supabase.rpc("add_recruiter_credits", {
+    p_credits: credits,
+  });
+
+  if (error) {
     return NextResponse.json(
-      { error: "Failed to add credits" },
+      { error: error.message },
       { status: 500 }
     );
   }
 
-  return NextResponse.json({
-    success: true,
-    added: credits,
-    newBalance: recruiter.credits_balance + credits,
-  });
+  return NextResponse.json({ success: true });
 }

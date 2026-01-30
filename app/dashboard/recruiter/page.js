@@ -20,6 +20,7 @@ import {
   DocumentCheckIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
+import Button from "@/app/components/ui/Button";
 
 export default function RecruiterDashboard() {
   const { user } = useAuth();
@@ -29,6 +30,7 @@ export default function RecruiterDashboard() {
   const [loading, setLoading] = useState(true);
   const [jobInterviews, setJobInterviews] = useState([]);
   const [interviewAttempts, setInterviewAttempts] = useState([]);
+  const [creditsBalance, setCreditsBalance] = useState(0);
 
   /* ---------------- FETCH DATA ---------------- */
 
@@ -108,6 +110,14 @@ export default function RecruiterDashboard() {
       setJobInterviews(interviewData || []);
       setInterviewAttempts(attemptsData || []);
 
+      const { data: recruiterProfile } = await supabase
+        .from("recruiter_profile")
+        .select("credits_balance")
+        .eq("user_id", user.id)
+        .single();
+
+      setCreditsBalance(recruiterProfile?.credits_balance || 0);
+
       setLoading(false);
     };
 
@@ -156,14 +166,76 @@ export default function RecruiterDashboard() {
             </p>
           </div>
 
-          <div className="text-xs text-gray-500">
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
+          <div className="flex items-center justify-between gap-4 px-4 py-3 bg-white border border-gray-100 rounded-2xl">
+            {/* LEFT: CREDIT STATUS */}
+            <div className="flex items-center gap-3">
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold
+        ${
+          creditsBalance > 10
+            ? "bg-gray-100 text-gray-900"
+            : creditsBalance > 0
+              ? " text-gray-700 bg-gray-100 border border-gray-200"
+              : "bg-red-100 text-red-700"
+        }`}
+              >
+                {creditsBalance}
+              </div>
+
+              <div className="leading-tight">
+                <p className="text-xs font-medium text-gray-900">
+                  Interview credits
+                </p>
+                <p className="text-xs text-gray-400">Available</p>
+              </div>
+            </div>
+
+            {/* RIGHT: ACTION */}
+            <Button
+              href="/dashboard/recruiter/credits"
+              variant="secondary"
+              className="text-sm"
+              
+            >
+              Manage →
+            </Button>
           </div>
         </div>
+
+        {creditsBalance > 0 && creditsBalance <= 5 && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm flex items-start gap-3">
+            <SparklesIcon className="w-5 h-5 text-yellow-600 mt-0.5" />
+            <div>
+              <p className="font-medium text-yellow-800">
+                Low interview credits
+              </p>
+              <p className="text-yellow-700 mt-0.5">
+                You may run out soon. Consider topping up to avoid
+                interruptions.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {creditsBalance === 0 && (
+          <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+            <SparklesIcon className="w-5 h-5 text-red-600 mt-0.5" />
+            <div>
+              <p className="font-medium text-red-800">
+                No interview credits available
+              </p>
+              <p className="text-red-700 mt-0.5">
+                You’ll need credits to start new interviews.
+              </p>
+              <Link
+                href="/pricing"
+                className="inline-block mt-2 text-sm font-medium text-red-800 underline"
+              >
+                Buy credits
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* QUICK ACTIONS */}
         <div className="bg-gradient-to-r from-[#39b7fb]/10 to-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-5">
@@ -318,7 +390,9 @@ export default function RecruiterDashboard() {
                               className="font-medium text-gray-900 hover:text-[#39b7fb] capitalize"
                             >
                               <div>{job.title}</div>
-                              <div className="text-xs text-gray-500">{job.openings_count} openings</div>
+                              <div className="text-xs text-gray-500">
+                                {job.openings_count} openings
+                              </div>
                             </Link>
                           </td>
 
@@ -408,7 +482,9 @@ export default function RecruiterDashboard() {
                               {initials || "?"}
                             </div>
                             <div className="font-medium text-gray-900">
-                              <div>{first} {last}</div>
+                              <div>
+                                {first} {last}
+                              </div>
                               {/* <div className="text-xs text-gray-500">{job.openings_count} openings</div> */}
                             </div>
                           </div>
@@ -643,7 +719,6 @@ const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
     </Link>
   );
 };
-
 
 const StatusBadge = ({ status, size = "default" }) => {
   const statusConfig = {
