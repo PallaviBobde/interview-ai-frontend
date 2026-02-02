@@ -14,9 +14,6 @@ export default function SignupClient() {
     email: "",
     password: "",
     fullName: "",
-    companyName: "",
-    companyWebsite: "",
-    industry: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -43,13 +40,12 @@ export default function SignupClient() {
 
   /* ---------------- AUTH ---------------- */
 
-  async function handleSignup(e: any) {
+  async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const displayName =
-      role === "candidate" ? formData.fullName : formData.companyName;
+    const displayName = formData.fullName || formData.email;
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: formData.email,
@@ -76,6 +72,7 @@ export default function SignupClient() {
       return;
     }
 
+    /* ---------- USERS TABLE ---------- */
     await supabase.from("users").insert({
       id: userId,
       email: formData.email,
@@ -84,6 +81,7 @@ export default function SignupClient() {
       display_name: displayName,
     });
 
+    /* ---------- ROLE PROFILES ---------- */
     if (role === "candidate") {
       const [firstName, ...rest] = formData.fullName.trim().split(" ");
       await supabase.from("candidate_profile").insert({
@@ -96,25 +94,14 @@ export default function SignupClient() {
     if (role === "recruiter") {
       await supabase.from("recruiter_profile").insert({
         user_id: userId,
-        company_name: formData.companyName,
-        company_website: formData.companyWebsite || null,
-        industry: formData.industry || null,
+        full_name: formData.fullName,
       });
     }
 
     setLoading(false);
+
+    // Redirect to login (email verification flow)
     router.push(`/auth/login?role=${role}&verify=1`);
-  }
-
-  function handleGoogleSignup() {
-    localStorage.setItem("signup_role", role);
-
-    supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${location.origin}/auth/callback?role=${role}`,
-      },
-    });
   }
 
   /* ---------------- UI ---------------- */
@@ -164,7 +151,9 @@ export default function SignupClient() {
         <form onSubmit={handleSignup} className="space-y-4">
           {/* Email */}
           <div>
-            <label className="text-sm font-medium text-gray-700">Email</label>
+            <label className="text-sm font-medium text-gray-700">
+              Email
+            </label>
             <input
               type="email"
               required
@@ -186,61 +175,18 @@ export default function SignupClient() {
             />
           </div>
 
-          {/* Candidate */}
-          {role === "candidate" && (
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                onChange={(e) => handleChange("fullName", e.target.value)}
-                className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
-              />
-            </div>
-          )}
-
-          {/* Recruiter */}
-          {role === "recruiter" && (
-            <>
-              <div>
-                <label className="text-sm font-medium text-gray-700">
-                  Company Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  onChange={(e) => handleChange("companyName", e.target.value)}
-                  className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700">
-                  Company Website
-                </label>
-                <input
-                  type="url"
-                  onChange={(e) =>
-                    handleChange("companyWebsite", e.target.value)
-                  }
-                  className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700">
-                  Industry
-                </label>
-                <input
-                  type="text"
-                  onChange={(e) => handleChange("industry", e.target.value)}
-                  className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
-                />
-              </div>
-            </>
-          )}
+          {/* Full Name (Both roles) */}
+          <div>
+            <label className="text-sm font-medium text-gray-700">
+              Full Name
+            </label>
+            <input
+              type="text"
+              required
+              onChange={(e) => handleChange("fullName", e.target.value)}
+              className="w-full mt-1 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+            />
+          </div>
 
           <Button
             disabled={loading}
@@ -249,16 +195,6 @@ export default function SignupClient() {
             {loading ? "Creating account…" : "Create Account"}
           </Button>
         </form>
-
-        {/* <Divider />
-
-        <button
-          onClick={handleGoogleSignup}
-          className="w-full border border-gray-200 py-3 rounded-xl flex items-center justify-center gap-2 text-gray-700 hover:bg-gray-50 transition"
-        >
-          <GoogleIcon />
-          Continue with Google
-        </button> */}
 
         {/* Login */}
         <p className="text-center text-sm mt-6 text-gray-600">
@@ -272,17 +208,5 @@ export default function SignupClient() {
         </p>
       </div>
     </main>
-  );
-}
-
-/* ---------------- DIVIDER ---------------- */
-
-function Divider() {
-  return (
-    <div className="flex items-center gap-3 my-6">
-      <div className="flex-1 h-px bg-gray-200" />
-      <span className="text-xs text-gray-400">OR</span>
-      <div className="flex-1 h-px bg-gray-200" />
-    </div>
   );
 }

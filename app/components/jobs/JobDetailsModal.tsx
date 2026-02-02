@@ -208,7 +208,7 @@ export default function JobDetailsModal({
                   <p className="text-xs text-gray-500">
                     {company?.description}
                   </p>
-                  <Link href={company?.website} className="text-[#39b7fb] text-xs underline">{company?.website}</Link>
+                  <Link href={company?.website || ""} className="text-[#39b7fb] text-xs underline">{company?.website}</Link>
                 </div>
               </div>
             </Section>

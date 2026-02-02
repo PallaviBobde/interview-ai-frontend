@@ -24,12 +24,7 @@ const STATUS = {
   },
 };
 
-export default function RecruiterJobCard({
-  job,
-  applicantsCount = 0,
-  onView,
-  onEdit,
-}) {
+export default function RecruiterJobCard({ job, onView, onEdit }) {
   const isClosingSoon =
     job.application_deadline &&
     dayjs(job.application_deadline).diff(dayjs(), "day") <= 7;
@@ -63,6 +58,7 @@ export default function RecruiterJobCard({
         {/* META */}
         <div className=" text-xs text-gray-500 flex flex-wrap">
           <div>{job.location || "Remote"}</div>
+          {", "}
           <div>
             {job.work_mode && (
               <span className="capitalize italic">{job.work_mode}</span>
@@ -93,23 +89,22 @@ export default function RecruiterJobCard({
           )} */}
 
           {job.salary_min && job.salary_max && (
-  <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 font-medium">
-    ₹
-    {(
-      (job.salary_period === "monthly"
-        ? job.salary_min * 12
-        : job.salary_min) / 100000
-    ).toFixed(1)}
-    {" - "}
-    {(
-      (job.salary_period === "monthly"
-        ? job.salary_max * 12
-        : job.salary_max) / 100000
-    ).toFixed(1)}{" "}
-    LPA
-  </span>
-)}
-
+            <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 font-medium">
+              ₹
+              {(
+                (job.salary_period === "monthly"
+                  ? job.salary_min * 12
+                  : job.salary_min) / 100000
+              ).toFixed(1)}
+              {" - "}
+              {(
+                (job.salary_period === "monthly"
+                  ? job.salary_max * 12
+                  : job.salary_max) / 100000
+              ).toFixed(1)}{" "}
+              LPA
+            </span>
+          )}
 
           {job.openings_count && (
             <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600">
