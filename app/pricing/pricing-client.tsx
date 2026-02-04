@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircleIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import Button from "../components/ui/Button";
 import { supabase } from "../../lib/supabaseClient";
+import { supabaseAdmin } from "@/lib/supabase";
 
 /* ---------------- CONFIG ---------------- */
 
@@ -59,10 +60,14 @@ const PRICING_PLANS = [
 export default function PricingClient() {
   const router = useRouter();
 
-  const handleBuyCredits = async (
-    credits?: number,
-    planType?: "starter" | "pro" | "custom",
-  ) => {
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
+  const handleBuyCredits = async (credits, planType) => {
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -72,22 +77,47 @@ export default function PricingClient() {
       return;
     }
 
-    const res = await fetch("/api/recruiter/add-credits", {
+    const amount =
+      planType === "starter" ? 2000 : planType === "pro" ? 5000 : credits * 150;
+
+    const res = await fetch("/api/payments/create-order", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+      headers: { "Content-Type": "application/json",
         Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ credits, planType }),
+       },
+      body: JSON.stringify({ planType, credits }),
     });
 
-    if (!res.ok) {
-      const data = await res.json();
-      alert(data.error);
-      return;
-    }
+    const order = await res.json();
 
-    router.push("/dashboard/recruiter");
+    const options = {
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: "INR",
+      name: "TalenHire " + planType,
+      description: "Interview Credits",
+      order_id: order.orderId,
+      handler: async function (response) {
+        await fetch("/api/payments/verify", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            ...response,
+            credits,
+            planType,
+          }),
+        });
+
+        router.push("/dashboard/recruiter");
+      },
+      theme: { color: "#39b7fb" },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
   };
 
   return (

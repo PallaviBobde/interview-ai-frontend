@@ -6,10 +6,7 @@ import { supabase } from "../../../../lib/supabaseClient";
 import { useAuth } from "../../../../providers/AuthProvider";
 import Button from "../../../components/ui/Button";
 import Loader from "../../../components/common/Loader";
-import {
-  SparklesIcon,
-  CheckCircleIcon,
-} from "@heroicons/react/24/outline";
+import { SparklesIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 
 /* ---------------- CONFIG ---------------- */
 
@@ -33,6 +30,14 @@ const CREDIT_PLANS = [
   },
 ];
 
+type Payment = {
+  id: string;
+  amount: number;
+  credits: number;
+  status: string;
+  created_at: string;
+};
+
 /* ---------------- PAGE ---------------- */
 
 export default function RecruiterCreditsPage() {
@@ -43,6 +48,7 @@ export default function RecruiterCreditsPage() {
   const [totalCreditsAdded, setTotalCreditsAdded] = useState(0);
   const [customCredits, setCustomCredits] = useState<number | "">("");
   const [loading, setLoading] = useState(true);
+  const [payments, setPayments] = useState<Payment[]>([]);
 
   /* -------- FETCH CREDITS -------- */
 
@@ -64,31 +70,106 @@ export default function RecruiterCreditsPage() {
     fetchCredits();
   }, [user]);
 
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchData = async () => {
+      setLoading(true);
+
+      // Fetch credits
+      const { data: profile } = await supabase
+        .from("recruiter_profile")
+        .select("credits_balance, total_credits_added")
+        .eq("user_id", user.id)
+        .single();
+
+      setCreditsBalance(profile?.credits_balance || 0);
+      setTotalCreditsAdded(profile?.total_credits_added || 0);
+
+      // Fetch payment history
+      const { data: paymentData } = await supabase
+        .from("payments")
+        .select("id, amount, credits, status, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      setPayments(paymentData || []);
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [user]);
+
   /* -------- BUY CREDITS -------- */
 
-  const buyCredits = async (
+  const handleBuyCredits = async (
     credits: number,
     planType: "starter" | "pro" | "custom",
   ) => {
-    const res = await fetch("/api/recruiter/add-credits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credits, planType }),
-    });
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
 
-    if (res.status === 401) {
+    if (!session) {
       router.push("/auth/login?role=recruiter");
       return;
     }
 
-    const data = await res.json();
+    // 1️⃣ Create Razorpay order
+    const res = await fetch("/api/payments/create-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ planType, credits }),
+    });
+
+    const order = await res.json();
 
     if (!res.ok) {
-      alert(data.error || "Something went wrong");
+      alert(order.error || "Failed to create order");
       return;
     }
 
-    router.refresh();
+    // 2️⃣ Open Razorpay checkout
+    const options = {
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: "INR",
+      name: `TalenHire – ${planType}`,
+      description: "Interview Credits",
+      order_id: order.orderId,
+      handler: async function (response: any) {
+        // 3️⃣ Verify payment
+        await fetch("/api/payments/verify", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            ...response,
+            credits,
+            planType,
+          }),
+        });
+
+        // 4️⃣ Refresh credits + history
+        router.refresh();
+      },
+      theme: { color: "#39b7fb" },
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
   };
 
   const customPrice = useMemo(() => {
@@ -103,37 +184,42 @@ export default function RecruiterCreditsPage() {
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-12">
       {/* HEADER */}
-      <div>
-        <h1 className="text-xl font-semibold text-gray-900">
-          Manage Credits
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Credits are used for AI interview attempts across all your jobs.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">
+            Credits & Billing
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Manage interview credits and view payment history
+          </p>
+        </div>
       </div>
 
-      {/* CREDIT STATUS */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="mt-1 text-3xl font-semibold text-[#39b7fb]">
-              {creditsBalance} credits
-            </p>
-            <p className="mt-1 text-sm text-gray-500">
-              Available for AI interview attempts
-            </p>
-          </div>
-
-          <div className="text-right">
-            <p className="text-xs text-gray-500">Lifetime purchased</p>
-            <p className="text-sm font-medium text-gray-700">
-              {totalCreditsAdded} credits
-            </p>
-          </div>
+      {/* CREDIT OVERVIEW */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+          <p className="text-sm text-gray-500">Available Credits</p>
+          <p className="mt-2 text-4xl font-bold text-[#39b7fb]">
+            {creditsBalance}
+          </p>
+          <p className="mt-1 text-xs text-gray-400">Can be used immediately</p>
         </div>
 
-        <div className="mt-5 border-t border-gray-100 pt-4 text-sm text-gray-500">
-          1 interview attempt consumes 1 credit. Credits never expire.
+        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+          <p className="text-sm text-gray-500">Lifetime Purchased</p>
+          <p className="mt-2 text-3xl font-semibold text-gray-900">
+            {totalCreditsAdded}
+          </p>
+          <p className="mt-1 text-xs text-gray-400">
+            Total credits bought so far
+          </p>
+        </div>
+
+        <div className="bg-gradient-to-br from-[#39b7fb]/10 to-white border border-[#39b7fb]/30 rounded-2xl p-6">
+          <p className="text-sm text-gray-600 font-medium">How credits work</p>
+          <p className="mt-2 text-sm text-gray-500 leading-relaxed">
+            1 interview attempt = 1 credit. Credits never expire.
+          </p>
         </div>
       </div>
 
@@ -186,9 +272,7 @@ export default function RecruiterCreditsPage() {
             <div>
               {customPrice ? (
                 <>
-                  <p className="text-sm text-gray-500 mb-1">
-                    Total payable
-                  </p>
+                  <p className="text-sm text-gray-500 mb-1">Total payable</p>
                   <p className="text-4xl font-bold text-[#39b7fb]">
                     ₹{customPrice}
                   </p>
@@ -203,9 +287,8 @@ export default function RecruiterCreditsPage() {
 
           <Button
             disabled={!customCredits || customCredits < MIN_CUSTOM_CREDITS}
-            onClick={() =>
-              buyCredits(customCredits as number, "custom")
-            }
+            // onClick={() => buyCredits(customCredits as number, "custom")}
+            onClick={() => handleBuyCredits(customCredits as number, "custom")}
             className="mt-8 w-full md:w-auto px-10 py-3 bg-[#39b7fb] text-white hover:bg-[#2aaae9] disabled:opacity-50"
           >
             Purchase Custom Credits
@@ -223,9 +306,7 @@ export default function RecruiterCreditsPage() {
                 {plan.title}
               </h3>
 
-              <p className="mt-1 text-sm text-gray-500">
-                {plan.description}
-              </p>
+              <p className="mt-1 text-sm text-gray-500">{plan.description}</p>
 
               <div className="mt-4 text-2xl font-bold text-gray-900">
                 {plan.price}
@@ -248,7 +329,7 @@ export default function RecruiterCreditsPage() {
 
               <Button
                 onClick={() =>
-                  buyCredits(
+                  handleBuyCredits(
                     plan.credits,
                     plan.title.toLowerCase() as "starter" | "pro",
                   )
@@ -261,7 +342,6 @@ export default function RecruiterCreditsPage() {
           ))}
         </div>
       </div>
-
       {/* REASSURANCE */}
       <div className="bg-gray-50 rounded-xl p-5 text-sm text-gray-600">
         <p className="font-medium text-gray-700 mb-1">
@@ -272,6 +352,62 @@ export default function RecruiterCreditsPage() {
           <li>You can start interviews immediately</li>
           <li>Unused credits remain available indefinitely</li>
         </ul>
+      </div>
+
+      {/* PAYMENT HISTORY */}
+      <div className="space-y-4">
+        <h2 className="text-base font-semibold text-gray-900">
+          Payment History
+        </h2>
+
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+          {payments.length === 0 ? (
+            <div className="p-6 text-sm text-gray-500">
+              No payments yet. Your purchases will appear here.
+            </div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-gray-600">
+                <tr>
+                  <th className="text-left px-6 py-3 font-medium">Date</th>
+                  <th className="text-left px-6 py-3 font-medium">Credits</th>
+                  <th className="text-left px-6 py-3 font-medium">Amount</th>
+                  <th className="text-left px-6 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {payments.map((payment) => (
+                  <tr key={payment.id}>
+                    <td className="px-6 py-4 text-gray-700">
+                      {new Date(payment.created_at).toLocaleDateString()}
+                    </td>
+
+                    <td className="px-6 py-4 text-gray-700">
+                      {payment.credits}
+                    </td>
+
+                    <td className="px-6 py-4 text-gray-700">
+                      ₹{payment.amount}
+                    </td>
+
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
+                          payment.status === "paid"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        }`}
+                      >
+                        {payment.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
     </div>
   );

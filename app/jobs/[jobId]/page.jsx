@@ -44,7 +44,7 @@ export default function JobDetailPage() {
             location,
             description
           )
-        `
+        `,
         )
         .eq("id", jobId)
         .single();
@@ -140,6 +140,17 @@ export default function JobDetailPage() {
     setApplying(false);
   };
 
+  const formatSalaryLPA = (min, max, period, currency = "INR") => {
+    if (!min || !max || currency !== "INR") return null;
+
+    const annualMin = period === "monthly" ? min * 12 : min;
+    const annualMax = period === "monthly" ? max * 12 : max;
+
+    return `${(annualMin / 100000).toFixed(1)} – ${(annualMax / 100000).toFixed(
+      1,
+    )} LPA`;
+  };
+
   /* ---------------- STATES ---------------- */
   if (loading) {
     return <Loader fullScreen text="Loading job..." />;
@@ -158,11 +169,15 @@ export default function JobDetailPage() {
     <div className="min-h-screen bg-white">
       <div className="max-w-6xl mx-auto px-4 md:px-4 py-4">
         {/* BACK */}
-        <Button onClick={() => router.back()} variant="secondary">← Back</Button>
+        <Button onClick={() => router.back()} variant="secondary">
+          ← Back
+        </Button>
 
         {/* HEADER */}
         <div className="mb-10">
-          <h1 className="text-3xl font-semibold text-gray-900 capitalize mt-4">{job.title}</h1>
+          <h1 className="text-3xl font-semibold text-gray-900 capitalize mt-4">
+            {job.title}
+          </h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-500">
             <span className="font-medium text-gray-700">
@@ -182,7 +197,9 @@ export default function JobDetailPage() {
           {/* LEFT */}
           <div className="lg:col-span-2 space-y-10">
             <section>
-              <h2 className="text-lg font-semibold mb-2 text-gray-700">About this role</h2>
+              <h2 className="text-lg font-semibold mb-2 text-gray-700">
+                About this role
+              </h2>
               <p className="text-sm text-gray-700 whitespace-pre-line">
                 {job.description}
               </p>
@@ -197,7 +214,7 @@ export default function JobDetailPage() {
                 className="w-full"
                 onClick={() =>
                   router.push(
-                    `/auth/login?role=candidate&redirect=/jobs/${job.id}`
+                    `/auth/login?role=candidate&redirect=/jobs/${job.id}`,
                   )
                 }
               >
@@ -212,10 +229,7 @@ export default function JobDetailPage() {
                     Applied
                   </div>
                 ) : (
-                  <Button
-                    className="w-full"
-                    onClick={() => setShowApply(true)}
-                  >
+                  <Button className="w-full" onClick={() => setShowApply(true)}>
                     Apply for this job
                   </Button>
                 )}
@@ -246,14 +260,29 @@ export default function JobDetailPage() {
             {/* META */}
             <div className="pt-4 border-t border-gray-200 text-sm text-gray-600 space-y-2">
               <div>
-                <strong>Experience:</strong>{" "}
-                {job.experience_min} – {job.experience_max} yrs
+                <strong>Experience:</strong> {job.experience_min} –{" "}
+                {job.experience_max} yrs
               </div>
               <div>
                 <strong>Salary:</strong>{" "}
-                {job.salary_min && job.salary_max
-                  ? `${job.salary_min} – ${job.salary_max} / ${job.salary_period}`
-                  : "—"}
+                {job.salary_min && job.salary_max ? (
+                  <>
+                    {(
+                      (job.salary_period === "monthly"
+                        ? job.salary_min * 12
+                        : job.salary_min) / 100000
+                    ).toFixed(1)}
+                    {" – "}
+                    {(
+                      (job.salary_period === "monthly"
+                        ? job.salary_max * 12
+                        : job.salary_max) / 100000
+                    ).toFixed(1)}{" "}
+                    LPA
+                  </>
+                ) : (
+                  "—"
+                )}
               </div>
               <div className="text-xs text-gray-400">
                 Posted {dayjs(job.created_at).fromNow()}

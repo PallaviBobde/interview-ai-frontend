@@ -333,7 +333,7 @@ const InterviewJobCard = ({ job }) => {
           </>
         ) : (
           <Button href={`/dashboard/recruiter/jobs/${job.id}/interview`}>
-            + Add Interview
+            + Add AI Interview
           </Button>
         )}
       </div>
@@ -457,7 +457,7 @@ const InterviewTableRow = ({ job }) => {
           </div>
         ) : (
           <Button href={`/dashboard/recruiter/jobs/${job.id}/interview`}>
-            + Add Interview
+            + Add AI Interview
           </Button>
         )}
       </td>

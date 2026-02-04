@@ -37,7 +37,7 @@ export default function JobDetailsModal({
   const isScreeningComplete =
     !hasScreening ||
     job.screening_questions.every(
-      (_: any, i: number) => answers[i]?.trim().length > 0
+      (_: any, i: number) => answers[i]?.trim().length > 0,
     );
 
   const handleApply = () => {
@@ -45,34 +45,27 @@ export default function JobDetailsModal({
     onApply?.(hasScreening ? answers : undefined);
   };
 
-   /* -------- SALARY HELPERS (LPA) -------- */
+  /* -------- SALARY HELPERS (LPA) -------- */
 
   const toLPA = (value: number) => (value / 100000).toFixed(1);
 
   const minAnnual =
-    job.salary_period === "monthly"
-      ? job.salary_min * 12
-      : job.salary_min;
+    job.salary_period === "monthly" ? job.salary_min * 12 : job.salary_min;
 
   const maxAnnual =
-    job.salary_period === "monthly"
-      ? job.salary_max * 12
-      : job.salary_max;
+    job.salary_period === "monthly" ? job.salary_max * 12 : job.salary_max;
 
   const salaryLPA =
     job.salary_min && job.salary_max
       ? `${toLPA(minAnnual)} – ${toLPA(maxAnnual)} LPA`
       : null;
 
-
   return (
     <Modal open={open} onClose={onClose} title="">
       <div className="max-h-[90vh] overflow-y-auto px-2">
         {/* HERO */}
         <div className="bg-white rounded-2xl p-4 border mb-6">
-          <h1 className="text-3xl font-semibold text-gray-900">
-            {job.title}
-          </h1>
+          <h1 className="text-3xl font-semibold text-gray-900">{job.title}</h1>
 
           <div className="mt-2 text-sm text-gray-500">
             {company?.name} • {job.location || "Remote"} • Posted{" "}
@@ -80,12 +73,7 @@ export default function JobDetailsModal({
           </div>
 
           <div className="mt-4 flex flex-wrap gap-3">
-
-             {salaryLPA && (
-              <Pill>
-                ₹ {" "}{salaryLPA}
-              </Pill>
-            )}
+            {salaryLPA && <Pill>₹ {salaryLPA}</Pill>}
 
             {job.experience_min !== null && (
               <Pill>
@@ -96,9 +84,7 @@ export default function JobDetailsModal({
             )}
 
             {job.employment_type && (
-              <Pill>
-                {job.employment_type.replace("_", " ")}
-              </Pill>
+              <Pill>{job.employment_type.replace("_", " ")}</Pill>
             )}
           </div>
 
@@ -112,9 +98,11 @@ export default function JobDetailsModal({
                 {applying ? "Applying…" : "Apply for this role"}
               </Button>
 
-              <p className="text-xs text-gray-500">
-                Next step: If shortlisted, you’ll be invited for an AI interview.
-              </p>
+              {!isScreeningComplete && (
+                <p className="text-xs text-yellow-500 text-center">
+                  Answer screening questions below, to apply for this role.
+                </p>
+              )}
             </div>
           )}
 
@@ -179,7 +167,7 @@ export default function JobDetailsModal({
                             })
                           }
                           placeholder="Write a short, clear answer…"
-                          className="mt-2 w-full rounded-xl border border-gray-200 p-3 focus:ring-2 focus:ring-[#39b7fb]"
+                          className="mt-2 w-full rounded-xl border border-gray-200 p-3 focus:ring-2 focus:ring-[#39b7fb] text-gray-500"
                         />
                       )}
                     </div>
@@ -202,13 +190,16 @@ export default function JobDetailsModal({
                 )}
 
                 <div>
-                  <p className="font-medium text-gray-900">
-                    {company?.name}
-                  </p>
+                  <p className="font-medium text-gray-900">{company?.name}</p>
                   <p className="text-xs text-gray-500">
                     {company?.description}
                   </p>
-                  <Link href={company?.website || ""} className="text-[#39b7fb] text-xs underline">{company?.website}</Link>
+                  <Link
+                    href={company?.website || ""}
+                    className="text-[#39b7fb] text-xs underline"
+                  >
+                    {company?.website}
+                  </Link>
                 </div>
               </div>
             </Section>
@@ -223,9 +214,7 @@ export default function JobDetailsModal({
 
 const Section = ({ title, children }: any) => (
   <section>
-    <h3 className="text-sm font-semibold mb-2 text-gray-900">
-      {title}
-    </h3>
+    <h3 className="text-sm font-semibold mb-2 text-gray-900">{title}</h3>
     {children}
   </section>
 );
@@ -247,7 +236,7 @@ const Skills = ({ job }: any) => (
           >
             {skill}
           </span>
-        )
+        ),
       )}
     </div>
   </Section>
