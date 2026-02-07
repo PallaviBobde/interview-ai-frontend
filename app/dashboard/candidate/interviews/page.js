@@ -61,6 +61,7 @@ export default function CandidateInterviewsPage() {
         .select(
           `
           id,
+          application_status,
           job_posting (
             id,
             title,
@@ -82,6 +83,7 @@ export default function CandidateInterviewsPage() {
         `,
         )
         .eq("candidate_id", user.id)
+        .eq("application_status", "shortlisted") // 👈 IMPORTANT
         .order("applied_at", { ascending: false });
 
       if (error) console.error(error);

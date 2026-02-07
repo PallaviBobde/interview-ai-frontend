@@ -180,6 +180,10 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   const [interviewSecondsLeft, setInterviewSecondsLeft] = useState<number>(0);
 
+  const [accessBlocked, setAccessBlocked] = useState<
+    "not_shortlisted" | "invalid" | null
+  >(null);
+
   // Refs for cleanup and state management
   const interviewTimerRef = useRef<NodeJS.Timeout | null>(null);
   const answerTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -264,15 +268,60 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         return;
       }
 
-      // ❌ Missing applicationId
+      // ❌ Missing params
       if (!jobApplicationId || !jobInterviewId) {
-        alert(
-          "Invalid interview link. Apply to the job then attempt interview.",
-        );
+        alert("Invalid interview link.");
         router.replace("/dashboard/candidate/interviews");
         return;
       }
 
+      // 🔍 Fetch job application
+      const { data, error } = await supabase
+        .from("job_application")
+        .select(
+          `
+      id,
+      application_status,
+      candidate_id,
+      job_posting (
+        job_interview ( id )
+      )
+      `,
+        )
+        .eq("id", jobApplicationId)
+        .single();
+
+      if (error || !data) {
+        alert("Application not found.");
+        router.replace("/dashboard/candidate/interviews");
+        return;
+      }
+
+      // ❌ Not owner
+      if (data.candidate_id !== user.id) {
+        alert("Unauthorized access.");
+        router.replace("/dashboard/candidate/interviews");
+        return;
+      }
+
+      // ❌ Interview mismatch
+      if (
+        !data.job_posting?.job_interview ||
+        String(data.job_posting.job_interview.id) !== jobInterviewId
+      ) {
+        alert("Invalid interview for this application.");
+        router.replace("/dashboard/candidate/interviews");
+        return;
+      }
+
+      // ❌ NOT SHORTLISTED
+      if (data.application_status !== "shortlisted") {
+        setAccessBlocked("not_shortlisted");
+        setCheckingAccess(false);
+        return;
+      }
+
+      // ✅ All good
       setCheckingAccess(false);
     };
 
@@ -974,6 +1023,11 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     );
   }
 
+  if (accessBlocked === "not_shortlisted") {
+  return <InterviewLockedScreen />;
+}
+
+
   if (!isDesktopDevice()) {
     return <DesktopOnlyGate />;
   }
@@ -1359,6 +1413,51 @@ const FinalizingStage = (): JSX.Element => {
           Wrapping things up and redirecting you to your interviews
         </p>
         <p className="text-xs text-gray-400">Please don’t close this tab</p>
+      </div>
+    </div>
+  );
+};
+
+const InterviewLockedScreen = (): JSX.Element => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-sm p-6 text-center space-y-6">
+        <div className="mx-auto h-14 w-14 rounded-full bg-yellow-50 flex items-center justify-center">
+          <ShieldCheckIcon className="h-7 w-7 text-yellow-600" />
+        </div>
+
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Interview Locked
+          </h2>
+          <p className="text-sm text-gray-600">
+            Your application hasn’t been shortlisted yet.
+          </p>
+        </div>
+
+        <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 text-sm text-gray-600 leading-relaxed">
+          Once the recruiter shortlists your application, this interview will
+          unlock automatically and you’ll be able to start immediately.
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-gray-500 justify-center">
+          <ClockIcon className="h-4 w-4" />
+          Waiting for recruiter approval
+        </div>
+
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() =>
+            (window.location.href = "/dashboard/candidate/interviews")
+          }
+        >
+          Back to Interviews
+        </Button>
+
+        <p className="text-[11px] text-gray-400">
+          You’ll be notified once you’re shortlisted
+        </p>
       </div>
     </div>
   );

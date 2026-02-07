@@ -15,10 +15,12 @@ import {
   BuildingOfficeIcon,
   CodeBracketIcon,
   IdentificationIcon,
+  ArrowUpTrayIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 import { ResumeView } from "../../../components/dashboard/candidate/ResumeView";
 import Button from "../../../components/ui/Button";
+import ResumeUpload from "@/app/components/dashboard/candidate/ResumeUpload";
 
 const REQUIRED_FIELDS = [
   { key: "about", label: "About" },
@@ -60,6 +62,57 @@ export default function CandidateProfilePage() {
     is_public: false,
     public_slug: "",
   });
+
+  const [showResumeUpload, setShowResumeUpload] = useState(false);
+
+  const handleResumeParsed = (parsedData) => {
+    setForm((prev) => ({
+      ...prev,
+      first_name: parsedData.first_name || prev.first_name,
+      last_name: parsedData.last_name || prev.last_name,
+      about: parsedData.about || prev.about,
+      phone_no: parsedData.phone_no || prev.phone_no,
+      current_role: parsedData.current_role || prev.current_role,
+      current_company: parsedData.current_company || prev.current_company,
+      current_location: parsedData.current_location || prev.current_location,
+
+      skills:
+        parsedData.skills && parsedData.skills.length > 0
+          ? [
+              ...prev.skills,
+              ...parsedData.skills.filter(
+                (newSkill) =>
+                  !prev.skills.some(
+                    (s) => s.name.toLowerCase() === newSkill.name.toLowerCase(),
+                  ),
+              ),
+            ]
+          : prev.skills,
+
+      experience_years: parsedData.experience_years || prev.experience_years,
+      linkedin_url: parsedData.linkedin_url || prev.linkedin_url,
+      github_url: parsedData.github_url || prev.github_url,
+      portfolio_url: parsedData.portfolio_url || prev.portfolio_url,
+
+      work_experience:
+        parsedData.work_experience && parsedData.work_experience.length > 0
+          ? [...prev.work_experience, ...parsedData.work_experience]
+          : prev.work_experience,
+
+      projects:
+        parsedData.projects && parsedData.projects.length > 0
+          ? [...prev.projects, ...parsedData.projects]
+          : prev.projects,
+
+      education:
+        parsedData.education && parsedData.education.length > 0
+          ? [...prev.education, ...parsedData.education]
+          : prev.education,
+    }));
+
+    setEditMode(true);
+    alert("Resume parsed successfully! Please review and save your profile.");
+  };
 
   const generateSlug = (first, last) =>
     `${first}-${last}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -296,11 +349,24 @@ export default function CandidateProfilePage() {
   return (
     <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
       {/* HEADER */}
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Candidate Profile</h1>
-        <p className="text-sm text-gray-500">
-          This is what recruiters & AI interviews see
-        </p>
+
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Candidate Profile</h1>
+          <p className="text-sm text-gray-500">
+            This is what recruiters & AI interviews see
+          </p>
+        </div>
+
+        {!editMode && (
+          <Button
+            onClick={() => setShowResumeUpload(true)}
+            variant="secondary"
+            leftIcon={<ArrowUpTrayIcon className="w-4 h-4" />}
+          >
+            Upload Resume
+          </Button>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-4">
@@ -893,74 +959,76 @@ export default function CandidateProfilePage() {
 
               {/* PROFILE STRENGTH */}
 
-              {
-                overallPercentage < 100 &&  <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-4">
-                <h3 className="text-sm font-semibold text-gray-900">
-                  Profile Strength
-                </h3>
+              {overallPercentage < 100 && (
+                <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-4">
+                  <h3 className="text-sm font-semibold text-gray-900">
+                    Profile Strength
+                  </h3>
 
-                <div className="flex justify-center">
-                  <div className="relative w-32 h-32">
-                    <CircularProgress percentage={overallPercentage} />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <div className="text-lg font-semibold text-gray-900">
-                        {overallPercentage}%
-                      </div>
-                      <div className="text-xs text-gray-400">
-                        {overallPercentage === 100 ? "Complete" : "In progress"}
+                  <div className="flex justify-center">
+                    <div className="relative w-32 h-32">
+                      <CircularProgress percentage={overallPercentage} />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <div className="text-lg font-semibold text-gray-900">
+                          {overallPercentage}%
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          {overallPercentage === 100
+                            ? "Complete"
+                            : "In progress"}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="space-y-3 pt-4 border-t border-gray-100">
-                  <CompletionBar
-                    label="Basic Info"
-                    filled={totalFields.basic}
-                    total={5}
-                  />
-                  <CompletionBar
-                    label="Professional"
-                    filled={totalFields.professional}
-                    total={4}
-                  />
-                  <CompletionBar
-                    label="Work Experience"
-                    filled={totalFields.experience}
-                    total={1}
-                  />
-                  <CompletionBar
-                    label="Projects"
-                    filled={totalFields.projects}
-                    total={1}
-                  />
-                  <CompletionBar
-                    label="Education"
-                    filled={totalFields.education}
-                    total={1}
-                  />
-                  <CompletionBar
-                    label="Links"
-                    filled={totalFields.links}
-                    total={2}
-                  />
-                </div>
-
-                {missingFields.length > 0 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                    <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
-                      <ExclamationTriangleIcon className="w-4 h-4" />
-                      Missing required fields
-                    </p>
-                    <ul className="text-sm text-amber-800 space-y-1">
-                      {missingFields.map((f) => (
-                        <li key={f.key}>• {f.label}</li>
-                      ))}
-                    </ul>
+                  <div className="space-y-3 pt-4 border-t border-gray-100">
+                    <CompletionBar
+                      label="Basic Info"
+                      filled={totalFields.basic}
+                      total={5}
+                    />
+                    <CompletionBar
+                      label="Professional"
+                      filled={totalFields.professional}
+                      total={4}
+                    />
+                    <CompletionBar
+                      label="Work Experience"
+                      filled={totalFields.experience}
+                      total={1}
+                    />
+                    <CompletionBar
+                      label="Projects"
+                      filled={totalFields.projects}
+                      total={1}
+                    />
+                    <CompletionBar
+                      label="Education"
+                      filled={totalFields.education}
+                      total={1}
+                    />
+                    <CompletionBar
+                      label="Links"
+                      filled={totalFields.links}
+                      total={2}
+                    />
                   </div>
-                )}
-              </div>
-              }
+
+                  {missingFields.length > 0 && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                      <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
+                        <ExclamationTriangleIcon className="w-4 h-4" />
+                        Missing required fields
+                      </p>
+                      <ul className="text-sm text-amber-800 space-y-1">
+                        {missingFields.map((f) => (
+                          <li key={f.key}>• {f.label}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* WHY THIS MATTERS */}
               <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-5">
@@ -974,32 +1042,16 @@ export default function CandidateProfilePage() {
               </div>
             </div>
           </div>
-
-          {/* STICKY SAVE BAR */}
-          {/* {editMode && (
-            <div className="sticky bottom-0 bg-white/90 backdrop-blur border-t px-4 py-4 flex justify-between items-center z-50">
-              <span className="text-sm text-gray-500">
-                You have unsaved changes
-              </span>
-
-              <div className="sticky bottom-0 bg-white px-4 flex justify-end gap-3 z-50">
-                <Button onClick={() => setEditMode(false)} variant="secondary">
-                  Cancel
-                </Button>
-                <Button
-                  onClick={saveProfile}
-                  disabled={saving}
-                  leftIcon={<CheckIcon className="w-4 h-4" />}
-                >
-                  {saving ? "Saving..." : "Save Changes"}
-                </Button>
-              </div>
-            </div>
-          )} */}
         </>
       )}
 
       {activeTab === "resume" && <ResumeView candidateInformation={form} />}
+      {showResumeUpload && (
+        <ResumeUpload
+          onParsed={handleResumeParsed}
+          onClose={() => setShowResumeUpload(false)}
+        />
+      )}
     </div>
   );
 }
