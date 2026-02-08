@@ -1,54 +1,83 @@
-import Razorpay from "razorpay";
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
+async function getRazorpay() {
+  try {
+    // Avoid static bundler resolution when SDK isn't installed
+    const req = eval("require") as NodeRequire;
+    const mod = req("razorpay");
+    const Razorpay = mod.default ?? mod;
+    return new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID!,
+      key_secret: process.env.RAZORPAY_KEY_SECRET!,
+    });
+  } catch (err) {
+    return null;
+  }
+}
 
 export async function POST(req: Request) {
   try {
-    console.log("STEP 1: handler hit");
+    const bodyResult = await parseBody(
+      req,
+      z
+        .object({
+          planType: z.string(),
+          credits: z.coerce.number().optional(),
+        })
+        .passthrough(),
+    );
 
-    const body = await req.json();
-    console.log("STEP 2: body", body);
+    if (!bodyResult.success) {
+      return jsonError(
+        "Invalid request",
+        400,
+        JSON.stringify(bodyResult.error.flatten()),
+      );
+    }
 
+    const body = bodyResult.data;
     const token = req.headers.get("authorization")?.replace("Bearer ", "");
-    console.log("STEP 3: token exists?", !!token);
 
     const { data: userData, error: userError } =
       await supabaseAdmin.auth.getUser(token);
 
-    console.log("STEP 4: userData", userData);
-    console.log("STEP 4b: userError", userError);
-
     const userId = userData?.user?.id;
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return jsonError("Unauthorized", 401);
     }
 
-    console.log("STEP 5: userId", userId);
-
     const { planType, credits } = body;
+    if (typeof planType !== "string") {
+      return jsonError("Invalid plan", 400);
+    }
+
+    if (
+      planType === "custom" &&
+      (!Number.isInteger(credits) || credits <= 0 || credits > 1000)
+    ) {
+      return jsonError("Invalid custom credits", 400);
+    }
 
     let amount = 0;
     if (planType === "starter") amount = 2000;
     else if (planType === "pro") amount = 5000;
     else if (planType === "custom") amount = credits * 150;
     else {
-      return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+      return jsonError("Invalid plan", 400);
     }
 
-    console.log("STEP 6: amount", amount);
-
+    const razorpay = await getRazorpay();
+    if (!razorpay) {
+      return jsonError("Payments are temporarily unavailable", 503);
+    }
     const order = await razorpay.orders.create({
       amount: amount * 100,
       currency: "INR",
       receipt: `cr_${userId.slice(0, 8)}_${Date.now()}`,
     });
-
-    console.log("STEP 7: order", order.id);
 
     const { error: insertError } = await supabaseAdmin
       .from("payments")
@@ -61,20 +90,15 @@ export async function POST(req: Request) {
         status: "created",
       });
 
-    console.log("STEP 8: insertError", insertError);
-
     if (insertError) throw insertError;
 
-    return NextResponse.json({
+    return jsonOk({
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
     });
   } catch (err) {
     console.error("🔥 CREATE ORDER ERROR:", err);
-    return NextResponse.json(
-      { error: "Internal Server Error", details: String(err) },
-      { status: 500 }
-    );
+    return jsonError("Internal Server Error", 500, String(err));
   }
 }

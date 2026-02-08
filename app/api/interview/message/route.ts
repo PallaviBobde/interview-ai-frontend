@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
 import openai from "../../../../lib/openai";
 import {
@@ -8,15 +10,34 @@ import {
     validateOpenAIResponse
 } from "../../../../lib/interview-helpers";
 
-export async function POST(request) {
+export async function POST(request: Request) {
     try {
         // ENFORCE REAL AUTHENTICATION
         const user = await getAuthenticatedUser(request);
         if (!user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+            return jsonError("Unauthorized", 401);
         }
 
-        const { candidate_id, job_interview_id, message } = await request.json();
+        const body = await parseBody(
+            request,
+            z
+                .object({
+                    candidate_id: z.union([z.string().min(1), z.number()]),
+                    job_interview_id: z.union([z.string().min(1), z.number()]),
+                    message: z.string(),
+                })
+                .passthrough(),
+        );
+
+        if (!body.success) {
+            return jsonError(
+                "Invalid request",
+                400,
+                JSON.stringify(body.error.flatten()),
+            );
+        }
+
+        const { candidate_id, job_interview_id, message } = body.data;
 
         // Enhanced input validation
         const validationError = validateRequestInput(
@@ -24,19 +45,16 @@ export async function POST(request) {
             ["candidate_id", "job_interview_id", "message"]
         );
         if (validationError) {
-            return NextResponse.json({ error: validationError }, { status: 400 });
+            return jsonError(validationError, 400);
         }
 
         if (message.length > 2000) {
-            return NextResponse.json(
-                { error: "Message too long (max 2000 chars)" },
-                { status: 400 }
-            );
+            return jsonError("Message too long (max 2000 chars)", 400);
         }
 
         // VERIFY OWNERSHIP
         if (user.id !== candidate_id) {
-            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            return jsonError("Forbidden", 403);
         }
 
         // CREATE REQUEST-SCOPED CLIENT WITH JWT (for RLS)
@@ -51,23 +69,17 @@ export async function POST(request) {
             .maybeSingle();
 
         if (!attempt) {
-            return NextResponse.json(
-                { error: "Interview not started" },
-                { status: 404 }
-            );
+            return jsonError("Interview not started", 404);
         }
 
         // Verify ownership (defense in depth)
         if (attempt.candidate_id !== candidate_id) {
-            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            return jsonError("Forbidden", 403);
         }
 
         // 🔒 HARD STATE GUARD
         if (attempt.status !== "started") {
-            return NextResponse.json(
-                { error: "Interview not active" },
-                { status: 400 }
-            );
+            return jsonError("Interview not active", 400);
         }
 
         const { data: interview } = await supabase
@@ -76,11 +88,24 @@ export async function POST(request) {
             .eq("id", job_interview_id)
             .single();
 
-        const { data: history } = await supabase
+        if (!interview) {
+            return jsonError("Interview not found", 404);
+        }
+
+        const { data: historyDesc } = await supabase
             .from("interview_message")
-            .select("*")
+            .select("id, role, content, sequence_no")
             .eq("interview_attempt_id", attempt.id)
-            .order("sequence_no");
+            .order("sequence_no", { ascending: false })
+            .limit(12);
+
+        const history = (historyDesc || []).reverse();
+
+        const { count: answeredCount } = await supabase
+            .from("interview_message")
+            .select("id", { count: "exact", head: true })
+            .eq("interview_attempt_id", attempt.id)
+            .eq("role", "candidate");
 
         // MESSAGE IDEMPOTENCY CHECK
         const lastCandidateMessage = history
@@ -94,15 +119,15 @@ export async function POST(request) {
             );
 
             if (existingReply) {
-                return NextResponse.json({ reply: existingReply.content });
+                return jsonOk({ reply: existingReply.content });
             }
         }
 
         // ✅ CRITICAL FIX: count candidate answers, not AI messages
-        const answeredCount = history.filter(m => m.role === "candidate").length;
+        const totalAnswered = answeredCount ?? 0;
 
-        if (answeredCount >= interview.total_questions) {
-            return NextResponse.json({
+        if (totalAnswered >= interview.total_questions) {
+            return jsonOk({
                 reply: "Thank you. This concludes the interview.",
                 completed: true,
             });
@@ -120,7 +145,7 @@ export async function POST(request) {
         // Add current user message
         conversationMessages.push({ role: "user", content: message });
 
-        const systemPrompt = buildSystemPrompt(interview, answeredCount + 1);
+        const systemPrompt = buildSystemPrompt(interview, totalAnswered + 1);
 
         // OpenAI API with proper input format
         let reply;
@@ -136,6 +161,7 @@ export async function POST(request) {
                         { role: "system", content: systemPrompt },
                         ...conversationMessages
                     ],
+                    max_tokens: 350,
                 }, {
                     signal: AbortSignal.timeout(15000),
                 });
@@ -164,7 +190,7 @@ export async function POST(request) {
             if (insertError.code === "23505") {
                 const { data: latestHistory } = await supabase
                     .from("interview_message")
-                    .select("*")
+                    .select("id, role, content, sequence_no")
                     .eq("interview_attempt_id", attempt.id)
                     .order("sequence_no", { ascending: false })
                     .limit(1);
@@ -174,15 +200,15 @@ export async function POST(request) {
                     latestHistory.length > 0 &&
                     latestHistory[0].role === "ai"
                 ) {
-                    return NextResponse.json({ reply: latestHistory[0].content });
+                    return jsonOk({ reply: latestHistory[0].content });
                 }
             }
             throw insertError;
         }
 
-        return NextResponse.json({ reply });
+        return jsonOk({ reply });
     } catch (err) {
         console.error("Message error:", err);
-        return NextResponse.json({ error: err.message }, { status: 500 });
+        return jsonError("Internal server error", 500, err.message);
     }
 }

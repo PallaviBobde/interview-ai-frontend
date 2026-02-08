@@ -16,26 +16,69 @@
  * - 500: { error: "Failed to generate job description" }
  */
 
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import openai from "../../../../lib/openai";
-import { validateOpenAIResponse } from "@/lib/interview-helpers";
+import { getAuthenticatedUser, validateOpenAIResponse } from "@/lib/interview-helpers";
+import { rateLimit } from "@/lib/rate-limit";
 
-export async function POST(request) {
+export async function POST(request: Request) {
     try {
+        const user = await getAuthenticatedUser(request);
+        if (!user) {
+            return jsonError("Unauthorized", 401);
+        }
+
+        const limiter = rateLimit({
+            key: `job-desc:${user.id}`,
+            limit: 20,
+            windowMs: 60_000,
+        });
+        if (!limiter.ok) {
+            return jsonError("Rate limit exceeded. Try again later.", 429);
+        }
+
+        const body = await parseBody(
+            request,
+            z
+                .object({
+                    title: z.string(),
+                    requiredSkills: z.array(z.string()).optional(),
+                    optionalSkills: z.array(z.string()).optional(),
+                    experience_min: z.coerce.number().optional(),
+                    experience_max: z.coerce.number().optional(),
+                })
+                .passthrough(),
+        );
+
+        if (!body.success) {
+            return jsonError(
+                "Invalid request",
+                400,
+                JSON.stringify(body.error.flatten()),
+            );
+        }
+
         const {
             title,
             requiredSkills = [],
             optionalSkills = [],
             experience_min,
             experience_max,
-        } = await request.json();
+        } = body.data;
 
         if (!title) {
-            return NextResponse.json(
-                { error: "Job title is required" },
-                { status: 400 }
-            );
+            return jsonError("Job title is required", 400);
         }
+
+        if (title.length > 120) {
+            return jsonError("Job title too long", 400);
+        }
+
+        const MAX_SKILLS = 30;
+        const trimmedRequired = requiredSkills.slice(0, MAX_SKILLS);
+        const trimmedOptional = optionalSkills.slice(0, MAX_SKILLS);
 
         // NEW OpenAI API with timeout & retry
         let description;
@@ -55,8 +98,8 @@ STRICT OUTPUT RULES:
 - Keep language professional and clear`;
 
         const userPrompt = `Write a job description using the structure below.
-Required Skills: ${requiredSkills.join(", ") || "Not specified"}
-Optional Skills: ${optionalSkills.join(", ") || "Not specified"}
+Required Skills: ${trimmedRequired.join(", ") || "Not specified"}
+Optional Skills: ${trimmedOptional.join(", ") || "Not specified"}
 Experience Range: ${experience_min || 0} to ${experience_max || "any"} years
 
 Use EXACT section titles:
@@ -79,6 +122,7 @@ Rules:
                         { role: "system", content: systemPrompt },
                         { role: "user", content: userPrompt }
                     ],
+                    max_tokens: 900,
                 }, {
                     signal: AbortSignal.timeout(15000), // 15 second timeout
                 });
@@ -95,12 +139,9 @@ Rules:
             }
         }
 
-        return NextResponse.json({ description });
+        return jsonOk({ description });
     } catch (err) {
         console.error("JD generation error:", err);
-        return NextResponse.json(
-            { error: "Failed to generate job description" },
-            { status: 500 }
-        );
+        return jsonError("Failed to generate job description", 500, err.message);
     }
 }

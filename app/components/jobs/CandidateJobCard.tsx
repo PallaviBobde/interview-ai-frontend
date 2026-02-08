@@ -8,6 +8,7 @@ import {
   BuildingOffice2Icon,
   BuildingOfficeIcon,
 } from "@heroicons/react/24/outline";
+import Image from "next/image";
 
 export default function CandidateJobCard({
   job,
@@ -42,9 +43,12 @@ export default function CandidateJobCard({
         >
           {/* LOGO */}
           {company?.logo_url ? (
-            <img
+            <Image
               src={company.logo_url}
               alt={company.name}
+              width={40}
+              height={40}
+              unoptimized
               className="h-10 w-10 rounded-lg object-contain border border-gray-100 bg-white"
             />
           ) : (

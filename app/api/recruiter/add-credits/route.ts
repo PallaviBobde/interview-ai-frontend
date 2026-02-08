@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import { createSupabaseClientWithAuth } from "@/lib/supabase";
 
 const ALLOWED_PLANS = {
@@ -9,60 +11,76 @@ const ALLOWED_PLANS = {
 const MIN_CUSTOM_CREDITS = 35;
 
 export async function POST(req: Request) {
-  const authHeader = req.headers.get("authorization");
+  try {
+    const authHeader = req.headers.get("authorization");
 
-  if (!authHeader) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
+    if (!authHeader) {
+      return jsonError("Unauthorized", 401);
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+
+    const supabase = createSupabaseClientWithAuth(token);
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return jsonError("Unauthorized", 401);
+    }
+
+    const body = await parseBody(
+      req,
+      z
+        .object({
+          credits: z.coerce.number().int().positive(),
+          planType: z.string(),
+        })
+        .passthrough(),
     );
-  }
 
-  const token = authHeader.replace("Bearer ", "");
-
-  const supabase = createSupabaseClientWithAuth(token);
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
-  }
-
-  const { credits, planType } = await req.json();
-
-  // plan validation
-  if (planType === "custom") {
-    if (credits < MIN_CUSTOM_CREDITS) {
-      return NextResponse.json(
-        { error: "Custom plan requires minimum 35 credits" },
-        { status: 400 }
+    if (!body.success) {
+      return jsonError(
+        "Invalid request",
+        400,
+        JSON.stringify(body.error.flatten()),
       );
     }
-  } else {
-    if (ALLOWED_PLANS[planType] !== credits) {
-      return NextResponse.json(
-        { error: "Invalid plan credits" },
-        { status: 400 }
-      );
+
+    const { credits, planType } = body.data;
+
+    if (!Number.isInteger(credits) || credits <= 0 || credits > 1000) {
+      return jsonError("Invalid credits", 400);
     }
+
+    if (typeof planType !== "string") {
+      return jsonError("Invalid plan type", 400);
+    }
+
+    // plan validation
+    if (planType === "custom") {
+      if (credits < MIN_CUSTOM_CREDITS) {
+        return jsonError("Custom plan requires minimum 35 credits", 400);
+      }
+    } else {
+      if (ALLOWED_PLANS[planType] !== credits) {
+        return jsonError("Invalid plan credits", 400);
+      }
+    }
+
+    const { error } = await supabase.rpc("add_recruiter_credits", {
+      p_credits: credits,
+    });
+
+    if (error) {
+      return jsonError(error.message, 500, error.message);
+    }
+
+    return jsonOk({ success: true });
+  } catch (err: any) {
+    console.error("Add credits error:", err);
+    return jsonError("Internal server error", 500, err.message);
   }
-
-  const { error } = await supabase.rpc("add_recruiter_credits", {
-    p_credits: credits,
-  });
-
-  if (error) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
-  }
-
-  return NextResponse.json({ success: true });
 }

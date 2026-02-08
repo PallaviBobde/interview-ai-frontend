@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../../lib/supabaseClient";
 import { useAuth } from "../../../../providers/AuthProvider";
@@ -346,8 +346,8 @@ export default function RecruiterApplicationsPage() {
 
                     <tbody className="divide-y">
                       {visibleApplications.slice(0, 3).map((app) => (
-                        <>
-                          <tr key={app.id} className="hover:bg-gray-50">
+                        <Fragment key={app.id}>
+                          <tr className="hover:bg-gray-50">
                             <td className="px-4 py-4 font-medium">
                               <Link
                                 href={`/candidates/${app.candidate_profile?.public_slug}`}
@@ -767,7 +767,7 @@ export default function RecruiterApplicationsPage() {
                               </td>
                             </tr>
                           )}
-                        </>
+                        </Fragment>
                       ))}
                     </tbody>
                   </table>

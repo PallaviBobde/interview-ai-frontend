@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../../../lib/supabaseClient";
 import { useAuth } from "../../../../../providers/AuthProvider";
 import { SparklesIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import Button from "../../../../components/ui/Button";
+import {
+  DEFAULT_JOB_FORM,
+  MAX_OPTIONAL_SKILLS,
+  MAX_REQUIRED_SKILLS,
+  SUGGESTED_SKILLS,
+} from "./jobFormConstants";
 
 export default function CreateJobPage() {
   const router = useRouter();
@@ -22,27 +28,7 @@ export default function CreateJobPage() {
 
   const [screeningQuestions, setScreeningQuestions] = useState([]);
 
-  const [form, setForm] = useState({
-    title: "",
-    location: "",
-    employment_type: "full_time",
-    description: "",
-    status: "draft",
-    work_mode: "remote",
-    experience_min: null,
-    experience_max: null,
-    openings_count: 1,
-    salary_min: null,
-    salary_max: null,
-    salary_currency: "INR",
-    salary_period: "yearly",
-    skills_required: null,
-    skills_optional: null,
-    ai_interview_enabled: false,
-    auto_reject_enabled: false,
-    is_featured: false,
-    application_deadline: null,
-  });
+  const [form, setForm] = useState(DEFAULT_JOB_FORM);
 
   const [companyId, setCompanyId] = useState(null);
 
@@ -63,7 +49,12 @@ export default function CreateJobPage() {
         max: (form.salary_max / 100000).toString(),
       });
     }
-  }, [form.salary_currency, form.salary_period]);
+  }, [
+    form.salary_currency,
+    form.salary_period,
+    form.salary_min,
+    form.salary_max,
+  ]);
 
   useEffect(() => {
     if (!user) return;
@@ -86,29 +77,13 @@ export default function CreateJobPage() {
     fetchRecruiter();
   }, [user]);
 
-  const MAX_REQUIRED_SKILLS = 10;
-  const MAX_OPTIONAL_SKILLS = 10;
-
-  const suggestedSkills = [
-    "React",
-    "Next.js",
-    "TypeScript",
-    "JavaScript",
-    "Node.js",
-    "Express",
-    "PostgreSQL",
-    "MongoDB",
-    "AWS",
-    "Docker",
-  ];
-
-  const fetchLocations = async (query) => {
+  const fetchLocations = useCallback(async (query) => {
     if (query.length < 3 || locationSelected) return;
 
     const res = await fetch(`/api/location/search?q=${query}`);
     const data = await res.json();
     setLocationResults(data);
-  };
+  }, [locationSelected]);
 
   const addSkill = (value, type) => {
     const skill = value.trim();
@@ -157,7 +132,7 @@ export default function CreateJobPage() {
     }, 300);
 
     return () => clearTimeout(t);
-  }, [locationQuery, locationSelected]);
+  }, [locationQuery, locationSelected, fetchLocations]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -267,9 +242,20 @@ export default function CreateJobPage() {
     setError(null);
 
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) {
+        throw new Error("Please log in to generate descriptions");
+      }
+
       const res = await fetch("/api/job-description/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           title: form.title,
           requiredSkills,
@@ -619,7 +605,7 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
               {/* Suggested Skills */}
               {requiredSkills.length < MAX_REQUIRED_SKILLS && (
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {suggestedSkills
+                  {SUGGESTED_SKILLS
                     .filter((s) => !requiredSkills.includes(s))
                     .slice(0, 8)
                     .map((skill) => (

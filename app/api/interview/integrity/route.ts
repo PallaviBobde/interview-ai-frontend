@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
 import {
   getAuthenticatedUser,
@@ -29,10 +31,32 @@ export async function POST(request: Request) {
     /* ---------------- AUTH ---------------- */
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return jsonError("Unauthorized", 401);
     }
 
     /* ---------------- INPUT ---------------- */
+    const body = await parseBody(
+      request,
+      z
+        .object({
+          candidate_id: z.union([z.string().min(1), z.number()]),
+          job_interview_id: z.union([z.string().min(1), z.number()]),
+          fullscreen_exits: z.coerce.number().int().min(0),
+          tab_switches: z.coerce.number().int().min(0),
+          mic_disabled_count: z.coerce.number().int().min(0),
+          cam_disabled_count: z.coerce.number().int().min(0),
+        })
+        .passthrough(),
+    );
+
+    if (!body.success) {
+      return jsonError(
+        "Invalid request",
+        400,
+        JSON.stringify(body.error.flatten()),
+      );
+    }
+
     const {
       candidate_id,
       job_interview_id,
@@ -40,7 +64,7 @@ export async function POST(request: Request) {
       tab_switches,
       mic_disabled_count,
       cam_disabled_count,
-    } = await request.json();
+    } = body.data;
 
     const validationError = validateRequestInput(
       {
@@ -62,12 +86,12 @@ export async function POST(request: Request) {
     );
 
     if (validationError) {
-      return NextResponse.json({ error: validationError }, { status: 400 });
+      return jsonError(validationError, 400);
     }
 
     /* ---------------- OWNERSHIP ---------------- */
     if (user.id !== candidate_id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return jsonError("Forbidden", 403);
     }
 
     /* ---------------- SUPABASE (RLS) ---------------- */
@@ -86,10 +110,7 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (!attempt) {
-      return NextResponse.json(
-        { error: "Interview attempt not found" },
-        { status: 404 },
-      );
+      return jsonError("Interview attempt not found", 404);
     }
 
     /* ---------------- CALCULATE SCORE ---------------- */
@@ -117,15 +138,12 @@ export async function POST(request: Request) {
       throw updateError;
     }
 
-    return NextResponse.json({
+    return jsonOk({
       success: true,
       integrity_score,
     });
   } catch (err: any) {
     console.error("Integrity update error:", err);
-    return NextResponse.json(
-      { error: err.message || "Internal server error" },
-      { status: 500 },
-    );
+    return jsonError("Internal server error", 500, err.message);
   }
 }

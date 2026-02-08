@@ -22,10 +22,13 @@ export default function JobDetailPage() {
 
   const [role, setRole] = useState("public"); // public | candidate | recruiter
   const [isOwner, setIsOwner] = useState(false);
+  const effectiveRole = !user || !job ? "public" : role;
+  const effectiveIsOwner = !user || !job ? false : isOwner;
 
   const [applied, setApplied] = useState(false);
   const [showApply, setShowApply] = useState(false);
   const [applying, setApplying] = useState(false);
+  const effectiveApplied = effectiveRole === "candidate" ? applied : false;
 
   /* ---------------- LOAD JOB ---------------- */
   useEffect(() => {
@@ -58,10 +61,7 @@ export default function JobDetailPage() {
 
   /* ---------------- DETECT ROLE ---------------- */
   useEffect(() => {
-    if (!user || !job) {
-      setRole("public");
-      return;
-    }
+    if (!user || !job) return;
 
     const detectRole = async () => {
       const { data: recruiter } = await supabase
@@ -92,7 +92,7 @@ export default function JobDetailPage() {
 
   /* ---------------- CHECK APPLIED ---------------- */
   useEffect(() => {
-    if (role !== "candidate" || !job) return;
+    if (effectiveRole !== "candidate" || !job) return;
 
     const check = async () => {
       const { data } = await supabase
@@ -106,7 +106,7 @@ export default function JobDetailPage() {
     };
 
     check();
-  }, [role, job, user]);
+  }, [effectiveRole, job, user]);
 
   /* ---------------- APPLY ---------------- */
   const handleApply = async (answers = {}) => {
@@ -209,7 +209,7 @@ export default function JobDetailPage() {
           {/* RIGHT – CTA SIDEBAR */}
           <aside className="lg:sticky lg:top-24 h-fit border rounded-sm p-6 space-y-4">
             {/* CTA LOGIC */}
-            {role === "public" && (
+            {effectiveRole === "public" && (
               <Button
                 className="w-full"
                 onClick={() =>
@@ -222,9 +222,9 @@ export default function JobDetailPage() {
               </Button>
             )}
 
-            {role === "candidate" && (
+            {effectiveRole === "candidate" && (
               <>
-                {applied ? (
+                {effectiveApplied ? (
                   <div className="text-center py-2 text-green-700 bg-green-100 rounded-sm">
                     Applied
                   </div>
@@ -236,7 +236,7 @@ export default function JobDetailPage() {
               </>
             )}
 
-            {role === "recruiter" && isOwner && (
+            {effectiveRole === "recruiter" && effectiveIsOwner && (
               <>
                 <Button
                   className="w-full"

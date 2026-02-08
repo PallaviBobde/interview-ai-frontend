@@ -34,6 +34,11 @@ const STATUS = {
     color: "bg-green-100 text-green-700",
     icon: CheckCircleIcon,
   },
+  expired: {
+    label: "Expired",
+    color: "bg-gray-100 text-gray-700",
+    icon: ClockIcon,
+  },
 };
 
 const STATUS_PRIORITY = {
@@ -41,6 +46,7 @@ const STATUS_PRIORITY = {
   started: 1,
   in_progress: 1,
   completed: 2,
+  expired: 2,
 };
 
 export default function CandidateInterviewsPage() {
@@ -58,8 +64,8 @@ export default function CandidateInterviewsPage() {
 
       const { data, error } = await supabase
         .from("job_application")
-        .select(
-          `
+            .select(
+              `
           id,
           application_status,
           job_posting (
@@ -78,10 +84,11 @@ export default function CandidateInterviewsPage() {
           interview_attempt!left (
   id,
   status,
-  job_interview_id
+  job_interview_id,
+  start_time
 )
         `,
-        )
+            )
         .eq("candidate_id", user.id)
         .eq("application_status", "shortlisted") // 👈 IMPORTANT
         .order("applied_at", { ascending: false });
@@ -108,14 +115,25 @@ export default function CandidateInterviewsPage() {
     load();
   }, [user]);
 
+  const isAttemptExpired = (row) => {
+    const attempt = row.interview_attempt?.[0];
+    if (!attempt || attempt.status === "completed") return false;
+    if (!attempt.start_time) return false;
+    const limit = row.job_posting?.job_interview?.time_limit_min;
+    if (!limit) return false;
+    const startedAt = new Date(attempt.start_time).getTime();
+    if (Number.isNaN(startedAt)) return false;
+    return Date.now() - startedAt > limit * 60 * 1000;
+  };
+
   const pendingRows = rows.filter((row) => {
     const status = row.interview_attempt?.[0]?.status;
-    return status !== "completed";
+    return status !== "completed" && !isAttemptExpired(row);
   });
 
   const completedRows = rows.filter((row) => {
     const status = row.interview_attempt?.[0]?.status;
-    return status === "completed";
+    return status === "completed" || isAttemptExpired(row);
   });
 
   if (loading) {
@@ -201,13 +219,23 @@ const Toggle = ({ active, children, onClick }) => (
 const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
   const interview = row.job_posting.job_interview;
   const attempt = row.interview_attempt?.[0];
-  const statusKey = attempt?.status || "not_started";
+  const isExpired = (() => {
+    if (!attempt || attempt.status === "completed") return false;
+    if (!attempt.start_time) return false;
+    if (!interview?.time_limit_min) return false;
+    const startedAt = new Date(attempt.start_time).getTime();
+    if (Number.isNaN(startedAt)) return false;
+    return Date.now() - startedAt > interview.time_limit_min * 60 * 1000;
+  })();
+  const statusKey = isExpired ? "expired" : attempt?.status || "not_started";
   const status = STATUS[statusKey];
 
   let action;
 
-  if (attempt?.status === "completed") {
+  if (statusKey === "completed") {
     action = <span className="text-xs text-gray-500">Interview completed</span>;
+  } else if (statusKey === "expired") {
+    action = <span className="text-xs text-gray-500">Interview expired</span>;
   } else {
     action = (
       <Button
@@ -241,7 +269,7 @@ const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
         </div>
       </div>
       {/* Pre-interview instructions */}
-      {statusKey !== "completed" && (
+      {statusKey !== "completed" && statusKey !== "expired" && (
         <div className="mt-4 text-xs text-gray-600 bg-[#b9e5ff]/30 border border-[#b9e5ff] rounded-lg p-3">
           <p className="font-medium text-gray-700 mb-1">Before you start:</p>
           <ul className="list-disc pl-4 space-y-0.5">
@@ -291,12 +319,28 @@ const InterviewTable = ({ rows, showActionColumn = true }) => {
           {rows.map((row) => {
             const interview = row.job_posting.job_interview;
             const attempt = row.interview_attempt?.[0];
-            const statusKey = attempt?.status || "not_started";
+            const isExpired = (() => {
+              if (!attempt || attempt.status === "completed") return false;
+              if (!attempt.start_time) return false;
+              if (!interview?.time_limit_min) return false;
+              const startedAt = new Date(attempt.start_time).getTime();
+              if (Number.isNaN(startedAt)) return false;
+              return Date.now() - startedAt > interview.time_limit_min * 60 * 1000;
+            })();
+            const statusKey = isExpired
+              ? "expired"
+              : attempt?.status || "not_started";
             const status = STATUS[statusKey];
 
             let action = null;
 
-            if (showActionColumn && attempt?.status !== "completed") {
+            if (showActionColumn && statusKey === "expired") {
+              action = (
+                <span className="text-xs text-gray-500">
+                  Interview expired
+                </span>
+              );
+            } else if (showActionColumn && statusKey !== "completed") {
               action = (
                 <Button
                   href={`/interviews/${interview.id}?applicationId=${row.id}`}

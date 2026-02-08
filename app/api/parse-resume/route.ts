@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
 import OpenAI from "openai";
+import { getAuthenticatedUser } from "@/lib/interview-helpers";
+import { rateLimit } from "@/lib/rate-limit";
 import { extractText } from "unpdf";
 import mammoth from "mammoth";
 
@@ -7,16 +9,32 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-export async function POST(request) {
+export async function POST(request: Request) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return jsonError("Unauthorized", 401);
+    }
+
+    const limiter = rateLimit({
+      key: `parse-resume:${user.id}`,
+      limit: 8,
+      windowMs: 60_000,
+    });
+    if (!limiter.ok) {
+      return jsonError("Rate limit exceeded. Try again later.", 429);
+    }
+
     const formData = await request.formData();
     const file = formData.get("resume");
 
     if (!file) {
-      return NextResponse.json(
-        { error: "No file uploaded" },
-        { status: 400 }
-      );
+      return jsonError("No file uploaded", 400);
+    }
+
+    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5MB
+    if (file.size && file.size > MAX_FILE_BYTES) {
+      return jsonError("File too large (max 5MB)", 413);
     }
 
     const bytes = await file.arrayBuffer();
@@ -29,8 +47,6 @@ export async function POST(request) {
         const uint8Array = new Uint8Array(bytes);
         const result = await extractText(uint8Array);
         
-        console.log('unpdf result:', result);
-        
         // unpdf returns { totalPages, text: string[] } - text is an ARRAY
         if (Array.isArray(result.text)) {
           resumeText = result.text.join('\n');
@@ -40,7 +56,6 @@ export async function POST(request) {
           resumeText = result;
         }
         
-        console.log('PDF text extracted, length:', resumeText?.length);
       } else if (
         file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
         file.name.endsWith('.docx')
@@ -49,39 +64,29 @@ export async function POST(request) {
         const buffer = Buffer.from(bytes);
         const result = await mammoth.extractRawText({ buffer });
         resumeText = result.value;
-        console.log('DOCX parsed successfully');
       } else {
-        return NextResponse.json(
-          { error: "Please upload a PDF or DOCX file" },
-          { status: 400 }
-        );
+        return jsonError("Please upload a PDF or DOCX file", 400);
       }
     } catch (extractError) {
       console.error("Text extraction error:", extractError);
-      return NextResponse.json(
-        { error: "Failed to read file", details: extractError.message },
-        { status: 500 }
-      );
+      return jsonError("Failed to read file", 500, extractError.message);
     }
 
     // Ensure resumeText is a string and has content
     if (typeof resumeText !== 'string') {
       console.error("Resume text is not a string, type:", typeof resumeText);
-      return NextResponse.json(
-        { error: "Failed to extract text properly" },
-        { status: 400 }
-      );
+      return jsonError("Failed to extract text properly", 400);
     }
 
     if (!resumeText.trim()) {
       console.error("Resume text is empty");
-      return NextResponse.json(
-        { error: "No text found in the document" },
-        { status: 400 }
-      );
+      return jsonError("No text found in the document", 400);
     }
 
-    console.log(`Extracted ${resumeText.length} characters, parsing with AI...`);
+    const MAX_RESUME_CHARS = 20000;
+    if (resumeText.length > MAX_RESUME_CHARS) {
+      resumeText = resumeText.slice(0, MAX_RESUME_CHARS);
+    }
 
     // Use OpenAI to parse the resume
     const completion = await openai.chat.completions.create({
@@ -147,22 +152,16 @@ Required JSON format:
       ],
       response_format: { type: "json_object" },
       temperature: 0.1,
-      max_tokens: 4000,
+      max_tokens: 2000,
+    }, {
+      signal: AbortSignal.timeout(20000),
     });
 
     const parsedData = JSON.parse(completion.choices[0].message.content);
-    
-    console.log("Successfully parsed resume");
-    return NextResponse.json(parsedData);
+    return jsonOk(parsedData);
 
   } catch (error) {
     console.error("Resume parsing error:", error);
-    return NextResponse.json(
-      { 
-        error: "Failed to parse resume", 
-        details: error.message 
-      },
-      { status: 500 }
-    );
+    return jsonError("Failed to parse resume", 500, error.message);
   }
 }

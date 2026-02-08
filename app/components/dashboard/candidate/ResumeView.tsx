@@ -1,6 +1,7 @@
 import { ArrowDownIcon } from "@heroicons/react/24/outline";
 import html2pdf from "html2pdf.js";
 import Button from "../../ui/Button";
+import Image from "next/image";
 
 export const ResumeView = ({ candidateInformation }) => {
   const downloadResumePDF = () => {
@@ -147,13 +148,13 @@ export const ResumeView = ({ candidateInformation }) => {
           </div>
 
           {/* RIGHT – LOGO */}
-          <img
+          <Image
             src="/talenhirelogo.png"
             alt="Platform logo"
-            style={{
-              height: "20px",
-              opacity: 0.85,
-            }}
+            width={120}
+            height={20}
+            className="h-5 w-auto"
+            style={{ opacity: 0.85 }}
           />
         </div>
 

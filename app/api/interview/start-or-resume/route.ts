@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
 import openai from "../../../../lib/openai";
 import {
@@ -8,16 +10,34 @@ import {
   validateOpenAIResponse,
 } from "../../../../lib/interview-helpers";
 
-export async function POST(request) {
+export async function POST(request: Request) {
   try {
     // ENFORCE REAL AUTHENTICATION
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return jsonError("Unauthorized", 401);
     }
 
-    const { candidate_id, job_interview_id, job_application_id } =
-      await request.json();
+    const body = await parseBody(
+      request,
+      z
+        .object({
+          candidate_id: z.union([z.string().min(1), z.number()]),
+          job_interview_id: z.union([z.string().min(1), z.number()]),
+          job_application_id: z.union([z.string().min(1), z.number()]),
+        })
+        .passthrough(),
+    );
+
+    if (!body.success) {
+      return jsonError(
+        "Invalid request",
+        400,
+        JSON.stringify(body.error.flatten()),
+      );
+    }
+
+    const { candidate_id, job_interview_id, job_application_id } = body.data;
 
     // Input validation
     const validationError = validateRequestInput(
@@ -25,12 +45,12 @@ export async function POST(request) {
       ["candidate_id", "job_interview_id", "job_application_id"],
     );
     if (validationError) {
-      return NextResponse.json({ error: validationError }, { status: 400 });
+      return jsonError(validationError, 400);
     }
 
     // VERIFY OWNERSHIP
     if (user.id !== candidate_id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return jsonError("Forbidden", 403);
     }
 
     // CREATE REQUEST-SCOPED CLIENT WITH JWT (for RLS)
@@ -54,18 +74,12 @@ export async function POST(request) {
       .single();
 
     if (applicationError || !application) {
-      return NextResponse.json(
-        { error: "Job application not found" },
-        { status: 404 },
-      );
+      return jsonError("Job application not found", 404);
     }
 
     // ❌ Ownership check (extra safety)
     if (application.candidate_id !== candidate_id) {
-      return NextResponse.json(
-        { error: "Unauthorized application access" },
-        { status: 403 },
-      );
+      return jsonError("Unauthorized application access", 403);
     }
 
     // ❌ Interview mismatch
@@ -73,20 +87,14 @@ export async function POST(request) {
       !application.job_posting?.job_interview ||
       application.job_posting.job_interview.id !== job_interview_id
     ) {
-      return NextResponse.json(
-        { error: "Interview does not belong to this application" },
-        { status: 403 },
-      );
+      return jsonError("Interview does not belong to this application", 403);
     }
 
     // ❌ NOT SHORTLISTED → HARD STOP
     if (application.application_status !== "shortlisted") {
-      return NextResponse.json(
-        {
-          error:
-            "Interview is locked. Application must be shortlisted before attempting.",
-        },
-        { status: 403 },
+      return jsonError(
+        "Interview is locked. Application must be shortlisted before attempting.",
+        403,
       );
     }
 
@@ -97,18 +105,12 @@ export async function POST(request) {
       .single();
 
     if (!interview) {
-      return NextResponse.json(
-        { error: "Interview not found" },
-        { status: 404 },
-      );
+      return jsonError("Interview not found", 404);
     }
 
     // 🔒 HARD CONFIG GUARD (prevents instant completion)
     if (!interview.total_questions || interview.total_questions < 1) {
-      return NextResponse.json(
-        { error: "Invalid total_questions configuration" },
-        { status: 500 },
-      );
+      return jsonError("Invalid total_questions configuration", 500);
     }
 
     // Check if attempt already exists
@@ -150,11 +152,11 @@ export async function POST(request) {
     if (existingFirstMessage) {
       const { data: history } = await supabase
         .from("interview_message")
-        .select("*")
+        .select("id, role, content, sequence_no, created_at")
         .eq("interview_attempt_id", attempt.id)
         .order("sequence_no");
 
-      return NextResponse.json({
+      return jsonOk({
         resumed: true,
         messages: history,
         start_time: attempt.start_time,
@@ -185,6 +187,7 @@ export async function POST(request) {
                 content: "Start the interview by asking the first question.",
               },
             ],
+            max_tokens: 250,
           },
           {
             signal: AbortSignal.timeout(15000),
@@ -228,20 +231,20 @@ export async function POST(request) {
         .eq("interview_attempt_id", attempt.id)
         .order("sequence_no");
 
-      return NextResponse.json({
+      return jsonOk({
         resumed: true,
         messages: history,
         start_time: attempt.start_time,
       });
     }
 
-    return NextResponse.json({
+    return jsonOk({
       resumed: false,
       question,
       start_time: attempt.start_time,
     });
   } catch (err) {
     console.error("Start/resume error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return jsonError("Internal server error", 500, err.message);
   }
 }

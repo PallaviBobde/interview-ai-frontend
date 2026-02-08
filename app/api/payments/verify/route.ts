@@ -1,16 +1,47 @@
 import { supabaseAdmin } from "@/lib/supabase";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import crypto from "crypto";
-import { NextResponse } from "next/server";
+
+async function getRazorpay() {
+  try {
+    // Avoid static bundler resolution when SDK isn't installed
+    const req = eval("require") as NodeRequire;
+    const mod = req("razorpay");
+    const Razorpay = mod.default ?? mod;
+    return new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID!,
+      key_secret: process.env.RAZORPAY_KEY_SECRET!,
+    });
+  } catch (err) {
+    return null;
+  }
+}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const bodyResult = await parseBody(
+      req,
+      z
+        .object({
+          razorpay_order_id: z.string(),
+          razorpay_payment_id: z.string(),
+          razorpay_signature: z.string(),
+        })
+        .passthrough(),
+    );
 
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-    } = body;
+    if (!bodyResult.success) {
+      return jsonError(
+        "Invalid request",
+        400,
+        JSON.stringify(bodyResult.error.flatten()),
+      );
+    }
+
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      bodyResult.data;
 
     // 1️⃣ Verify Razorpay signature
     const expected = crypto
@@ -19,7 +50,7 @@ export async function POST(req: Request) {
       .digest("hex");
 
     if (expected !== razorpay_signature) {
-      return NextResponse.json({ error: "Invalid payment" }, { status: 400 });
+      return jsonError("Invalid payment", 400);
     }
 
     // 2️⃣ Fetch payment record
@@ -30,15 +61,51 @@ export async function POST(req: Request) {
       .single();
 
     if (paymentError || !payment) {
-      return NextResponse.json(
-        { error: "Payment record not found" },
-        { status: 404 }
-      );
+      return jsonError("Payment record not found", 404);
+    }
+
+    // 2b️⃣ Validate payment metadata consistency (defense-in-depth)
+    const expectedAmount =
+      payment.plan_type === "starter"
+        ? 2000
+        : payment.plan_type === "pro"
+        ? 5000
+        : payment.plan_type === "custom"
+        ? (payment.credits || 0) * 150
+        : null;
+
+    if (
+      expectedAmount === null ||
+      payment.amount !== expectedAmount ||
+      !payment.credits ||
+      payment.credits <= 0
+    ) {
+      return jsonError("Payment metadata invalid", 400);
+    }
+
+    // 2c️⃣ Verify with Razorpay API
+    const razorpay = await getRazorpay();
+    if (!razorpay) {
+      return jsonError("Payments are temporarily unavailable", 503);
+    }
+    const order = await razorpay.orders.fetch(razorpay_order_id);
+    if (order.amount !== payment.amount * 100 || order.currency !== "INR") {
+      return jsonError("Payment metadata invalid", 400);
+    }
+
+    const paymentInfo = await razorpay.payments.fetch(razorpay_payment_id);
+    if (
+      paymentInfo.order_id !== razorpay_order_id ||
+      paymentInfo.amount !== order.amount ||
+      paymentInfo.currency !== order.currency ||
+      paymentInfo.status !== "captured"
+    ) {
+      return jsonError("Payment verification failed", 400);
     }
 
     // Prevent double credit
     if (payment.status === "paid") {
-      return NextResponse.json({ success: true });
+      return jsonOk({ success: true });
     }
 
     // 3️⃣ Mark payment as paid
@@ -60,10 +127,7 @@ export async function POST(req: Request) {
       .single();
 
     if (recruiterError || !recruiter) {
-      return NextResponse.json(
-        { error: "Recruiter profile not found" },
-        { status: 404 }
-      );
+      return jsonError("Recruiter profile not found", 404);
     }
 
     // 5️⃣ Increment credits correctly
@@ -80,18 +144,12 @@ export async function POST(req: Request) {
 
     if (creditUpdateError) {
       console.error("Credit update failed:", creditUpdateError);
-      return NextResponse.json(
-        { error: "Failed to update credits" },
-        { status: 500 }
-      );
+      return jsonError("Failed to update credits", 500);
     }
 
-    return NextResponse.json({ success: true });
+    return jsonOk({ success: true });
   } catch (err) {
     console.error("VERIFY ERROR:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return jsonError("Internal server error", 500, String(err));
   }
 }

@@ -9,6 +9,7 @@ import Loader from "../../components/common/Loader";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
 import Button from "../../components/ui/Button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import Image from "next/image";
 
 dayjs.extend(relativeTime);
 
@@ -92,9 +93,12 @@ export default function CompanyDetailsPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-center gap-5">
               {company.logo_url ? (
-                <img
+                <Image
                   src={company.logo_url}
                   alt={company.name}
+                  width={80}
+                  height={80}
+                  unoptimized
                   className="h-20 w-20 rounded-2xl object-contain border bg-white"
                 />
               ) : (

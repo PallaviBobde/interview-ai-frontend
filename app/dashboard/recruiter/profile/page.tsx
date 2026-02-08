@@ -6,6 +6,7 @@ import { useAuth } from "../../../../providers/AuthProvider";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
+import Image from "next/image";
 
 /* ---------------- CONSTANTS ---------------- */
 
@@ -71,6 +72,8 @@ export default function RecruiterProfilePage() {
   /* -------- Company -------- */
   const [companySearch, setCompanySearch] = useState("");
   const [companyResults, setCompanyResults] = useState([]);
+  const effectiveCompanyResults =
+    companySearch.length < 2 ? [] : companyResults;
   const [selectedCompany, setSelectedCompany] = useState(null);
 
   const [creatingCompany, setCreatingCompany] = useState(false);
@@ -119,10 +122,7 @@ export default function RecruiterProfilePage() {
   /* ---------------- SEARCH COMPANIES ---------------- */
 
   useEffect(() => {
-    if (!companySearch || companySearch.length < 2) {
-      setCompanyResults([]);
-      return;
-    }
+    if (!companySearch || companySearch.length < 2) return;
 
     const searchCompanies = async () => {
       const { data } = await supabase
@@ -246,7 +246,7 @@ export default function RecruiterProfilePage() {
               className="w-full border border-gray-100 px-3 py-2 rounded-lg"
             />
 
-            {companyResults.map((c) => (
+            {effectiveCompanyResults.map((c) => (
               <button
                 key={c.id}
                 onClick={() => setSelectedCompany(c)}
@@ -275,9 +275,12 @@ export default function RecruiterProfilePage() {
             {/* LOGO */}
             <div className="flex-shrink-0">
               {selectedCompany.logo_url ? (
-                <img
+                <Image
                   src={selectedCompany.logo_url}
                   alt={selectedCompany.name}
+                  width={48}
+                  height={48}
+                  unoptimized
                   className="h-12 w-12 rounded-md border border-gray-200 object-contain bg-white"
                 />
               ) : (
