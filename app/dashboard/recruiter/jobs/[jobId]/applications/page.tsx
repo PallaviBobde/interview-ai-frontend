@@ -91,64 +91,6 @@ const calculateMatch = (job, app) => {
   );
 };
 
-const getMatchBreakdown = (job, app) => {
-  const required = normalizeSkillNames(job.skills_required || []);
-  const optional = normalizeSkillNames(job.skills_optional || []);
-  const candidate = normalizeSkillNames(app.candidate_profile?.skills || []);
-
-  const requiredMatched = required.filter((s) => candidate.includes(s));
-  const optionalMatched = optional.filter((s) => candidate.includes(s));
-
-  const requiredRatio = required.length
-    ? requiredMatched.length / required.length
-    : 1;
-
-  const optionalRatio = optional.length
-    ? optionalMatched.length / optional.length
-    : 0;
-
-  const experienceRatio = job.experience_min
-    ? Math.min(
-        (app.candidate_profile?.experience_years || 0) / job.experience_min,
-        1,
-      )
-    : 1;
-
-  const screeningAnswered =
-    job.screening_questions?.filter((q) =>
-      app.screening_answers?.some(
-        (a) => a.question === q.question && a.answer?.trim(),
-      ),
-    ).length || 0;
-
-  const screeningRatio = job.screening_questions?.length
-    ? screeningAnswered / job.screening_questions.length
-    : 1;
-
-  return [
-    {
-      label: "Required skills",
-      weight: 45,
-      ratio: requiredRatio,
-    },
-    {
-      label: "Optional skills",
-      weight: 15,
-      ratio: optionalRatio,
-    },
-    {
-      label: "Experience",
-      weight: 20,
-      ratio: experienceRatio,
-    },
-    {
-      label: "Screening answers",
-      weight: 20,
-      ratio: screeningRatio,
-    },
-  ];
-};
-
 const getMatchDetails = (job, app) => {
   if (!job) {
     return {
@@ -314,8 +256,6 @@ export default function JobApplicationsPage() {
     return () => window.removeEventListener("click", close);
   }, []);
 
-  const questions = job?.screening_questions || [];
-
   if (loading) {
     return (
       <Loader fullScreen role="recruiter" text="Loading job applications..." />
@@ -328,7 +268,7 @@ export default function JobApplicationsPage() {
         {/* HEADER */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h1 className="text-xl font-semibold text-gray-900 capitalize">
               {job?.title}
             </h1>
             <p className="text-sm text-gray-500">
@@ -376,11 +316,6 @@ export default function JobApplicationsPage() {
                   </th>
                   <th className="px-4 py-3 border-l border-gray-200">Status</th>
                   <th className="px-4 py-3 border-l border-gray-200">Match</th>
-                  {/* {questions.map((_, i) => (
-                    <th key={i} className="px-4 py-3 border-l border-gray-200">
-                      Q{i + 1}
-                    </th>
-                  ))} */}
 
                   <th className="px-4 py-3 border-l border-gray-200">
                     Screening

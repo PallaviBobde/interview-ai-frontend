@@ -27,16 +27,16 @@ const NAV = {
         href: "/dashboard/recruiter/jobs",
         icon: BriefcaseIcon,
       },
-      {
-        name: "Applications",
-        href: "/dashboard/recruiter/applications",
-        icon: DocumentTextIcon,
-      },
-      {
-        name: "Interviews",
-        href: "/dashboard/recruiter/interviews",
-        icon: MicrophoneIcon,
-      },
+      // {
+      //   name: "Applications",
+      //   href: "/dashboard/recruiter/applications",
+      //   icon: DocumentTextIcon,
+      // },
+      // {
+      //   name: "Interviews",
+      //   href: "/dashboard/recruiter/interviews",
+      //   icon: MicrophoneIcon,
+      // },
       {
         name: "Credits",
         href: "/dashboard/recruiter/credits",
@@ -131,6 +131,28 @@ export default function DashboardSidebar() {
 
     loadPendingCount();
   }, [role]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("credits-updates")
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "recruiter_profile",
+          filter: `user_id=eq.${user?.id}`,
+        },
+        (payload) => {
+          setCreditsBalance(payload.new.credits_balance);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
 
   if (!role) return null;
 

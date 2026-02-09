@@ -7,7 +7,6 @@ import { useAuth } from "../../../../providers/AuthProvider";
 import {
   Squares2X2Icon,
   Bars3BottomLeftIcon,
-  UserGroupIcon,
   ShareIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
@@ -415,25 +414,6 @@ const InterviewTableRow = ({ job }) => {
       <td className="px-4 py-3 text-right space-x-2">
         {job.interviewId ? (
           <div className="flex items-center justify-center">
-            {/* {job.interviewCount > 0 ? (
-              <Button
-                href={`/dashboard/recruiter/jobs/${job.id}/interviews`}
-                variant="secondary"
-                className="mb-1 w-full mr-2"
-              >
-                Results →
-              </Button>
-            ) : (
-              <span className="text-sm text-gray-400 w-full mr-2 text-center">No interviews yet</span>
-            )}
-            <Button
-              onClick={() => copy(job.interviewId, setCopied)}
-              leftIcon={<ShareIcon className="w-4 h-4" />}
-              variant="outline"
-              className="w-full"
-            >
-              {copied ? "Copied!" : "Share"}
-            </Button> */}
 
             <Button
               onClick={() => copy(job.interviewId, setCopied)}

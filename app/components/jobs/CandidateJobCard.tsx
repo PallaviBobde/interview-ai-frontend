@@ -1,12 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import Button from "../ui/Button";
 import {
   ArrowRightIcon,
   BuildingOffice2Icon,
-  BuildingOfficeIcon,
+  ClockIcon,
+  CurrencyRupeeIcon,
+  MapPinIcon,
+  BriefcaseIcon,
+  UserIcon,
+  SparklesIcon,
+  CheckCircleIcon,
+  CalendarDaysIcon,
+  EyeIcon,
 } from "@heroicons/react/24/outline";
 import Image from "next/image";
 
@@ -18,151 +27,276 @@ export default function CandidateJobCard({
   viewOnly = false,
 }) {
   const router = useRouter();
+  const [isHovered, setIsHovered] = useState(false);
   const company = job.company;
 
   const isClosingSoon =
     job.application_deadline &&
     dayjs(job.application_deadline).diff(dayjs(), "day") <= 7;
 
-  const goToJob = () => {
+  const daysUntilDeadline =
+    job.application_deadline &&
+    dayjs(job.application_deadline).diff(dayjs(), "day");
+
+  const goToJob = (e) => {
+    e?.stopPropagation();
     router.push(`/jobs/${job.id}`);
   };
 
-  console.log("cpmpany", company);
+  const goToCompany = (e) => {
+    e.stopPropagation();
+    router.push(`/companies/${company?.id}`);
+  };
+
+  const formatSalary = () => {
+    if (!job.salary_min || !job.salary_max) return null;
+    
+    const yearlyMin = job.salary_period === "monthly" ? job.salary_min * 12 : job.salary_min;
+    const yearlyMax = job.salary_period === "monthly" ? job.salary_max * 12 : job.salary_max;
+    
+    return `₹${(yearlyMin / 100000).toFixed(1)} - ${(yearlyMax / 100000).toFixed(1)} LPA`;
+  };
 
   return (
-    <div className="bg-white border border-gray-100 rounded-xl p-4 flex flex-col justify-between transition hover:border-gray-200">
-      {/* COMPANY ROW */}
-      <div className="flex justify-between items-start mb-2">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            router.push(`/companies/${company?.id}`);
-          }}
-          className="flex items-center gap-2 text-left"
-        >
-          {/* LOGO */}
-          {company?.logo_url ? (
-            <Image
-              src={company.logo_url}
-              alt={company.name}
-              width={40}
-              height={40}
-              unoptimized
-              className="h-10 w-10 rounded-lg object-contain border border-gray-100 bg-white"
-            />
-          ) : (
-            <div className="h-10 w-10 rounded-lg bg-gray-50 flex items-center justify-center">
-              <BuildingOfficeIcon className="h-6 w-6 text-gray-300" />
-            </div>
-          )}
-
-          {/* COMPANY INFO */}
-          <div className="leading-tight w-[70%]">
-            <p className="text-sm font-medium text-gray-900 hover:underline">
-              {company?.name || "Company"}
-            </p>
-            <p className="text-xs text-gray-500 line-clamp-1">
-              {company?.description}
-            </p>
-          </div>
-        </button>
-
+    <>
+      <article
+        className={`
+          group relative overflow-hidden bg-white rounded-xl border border-gray-200
+          transition-all duration-200
+          hover:border-gray-300 hover:shadow-lg hover:-translate-y-0.5
+        `}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onClick={goToJob}
+      >
+        {/* Featured Badge */}
         {job.is_featured && (
-          <span className="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700">
-            Featured
-          </span>
+          <div className="absolute top-0 right-0 z-10">
+            <div className="px-2 py-1 bg-gradient-to-r from-amber-50 to-yellow-50 rounded-bl-lg">
+              <div className="flex items-center gap-1.5">
+                <SparklesIcon className="w-3 h-3 text-amber-600 flex-shrink-0" />
+                <span className="text-xs text-amber-700 font-medium tracking-wide whitespace-nowrap">
+                  Featured
+                </span>
+              </div>
+            </div>
+          </div>
         )}
-      </div>
 
-      <div className="border border-gray-100 p-4 rounded-lg flex-1 flex flex-col justify-between">
-        <div>
-          {/* JOB TITLE */}
-          <button onClick={goToJob} className="text-left">
-            <h3 className="text-lg font-semibold text-gray-900 leading-snug hover:underline capitalize">
-              {job.title}
-            </h3>
-          </button>
+        {/* Closing Soon Badge */}
+        {isClosingSoon && (
+          <div className="absolute top-0 left-0 z-10">
+            <div className="px-2 py-1 bg-gradient-to-r from-rose-50 to-pink-50 rounded-br-lg">
+              <div className="flex items-center gap-1.5">
+                <ClockIcon className="w-3 h-3 text-rose-600 flex-shrink-0" />
+                <span className="text-xs text-rose-700 font-medium tracking-wide whitespace-nowrap">
+                  {daysUntilDeadline <= 0 ? "Closes Today" : `Closes in ${daysUntilDeadline}d`}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
-          {/* META */}
-          <div className=" text-xs text-gray-500 flex flex-wrap gap-2">
-            {job.work_mode && (
-              <span className="capitalize">{job.work_mode}</span>
+        <div className="p-5">
+          {/* Header */}
+          <div className="flex items-start justify-between gap-4 mb-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-3">
+                {/* Company Logo */}
+                <button
+                  onClick={goToCompany}
+                  className="flex-shrink-0 relative group/logo"
+                >
+                  {company?.logo_url ? (
+                    <img
+                      src={company.logo_url}
+                      alt={company.name}
+                      className="h-12 w-12 rounded-xl object-cover border border-gray-200 bg-white group-hover/logo:scale-105 transition-transform duration-200"
+                    />
+                  ) : (
+                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 flex items-center justify-center group-hover/logo:scale-105 transition-transform duration-200">
+                      <BuildingOffice2Icon className="h-6 w-6 text-gray-400" />
+                    </div>
+                  )}
+                </button>
+
+                {/* Company Info */}
+                <div className="min-w-0 flex justify-content-center flex-col">
+                  <button
+                    onClick={goToCompany}
+                    className="text-left group/company"
+                  >
+                    <h3 className="text-sm font-semibold text-gray-700 line-clamp-1 break-words group-hover/company:underline transition-colors">
+                      {company?.name || "Company"}
+                    </h3>
+                  </button>
+                  {company?.description && (
+                    <p className="text-xs text-gray-500 line-clamp-1">
+                      {company.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Job Title */}
+              <div className="group/title ">
+                <h2 className="text-lg font-semibold text-gray-900 line-clamp-2 break-words group-hover/title:text-blue-600 transition-colors mb-2">
+                  {job.title}
+                </h2>
+              </div>
+            </div>
+          </div>
+
+          {/* Meta Info - Updated with better icons */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600 mb-4">
+            {job.experience_min !== null && (
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                {/* <UserIcon className="w-4 h-4 text-gray-400" /> */}
+                <span className="font-medium text-gray-700">{job.experience_min}</span>
+                {job.experience_max ? `– ${job.experience_max}` : "+"} yrs
+              </span>
             )}
+
+            {job.salary_min && job.salary_max && (
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                {/* <CurrencyRupeeIcon className="w-4 h-4 text-gray-400" /> */}
+                <span className="font-medium text-gray-700">{formatSalary()}</span>
+              </span>
+            )}
+
+            {job.work_mode && (
+              <span className="flex items-center gap-1.5 whitespace-nowrap capitalize">
+                {/* <BriefcaseIcon className="w-4 h-4 text-gray-400" /> */}
+                {job.work_mode}
+              </span>
+            )}
+
             {job.employment_type && (
-              <span className="capitalize">
+              <span className="flex items-center gap-1.5 whitespace-nowrap capitalize">
                 {job.employment_type.replace("_", " ")}
               </span>
             )}
           </div>
 
-          {/* TAGS */}
-          <div className="flex flex-wrap gap-2 mt-3 text-xs">
-            {job.experience_min !== null && (
-              <span className="px-3 py-1 rounded-full bg-gray-50 text-gray-600">
-                {job.experience_min}
-                {job.experience_max ? ` – ${job.experience_max}` : "+"} yrs
-              </span>
-            )}
+          {/* Description */}
+          {job.description && (
+            <p className="text-sm text-gray-600 line-clamp-2 break-words mb-4">
+              {job.description}
+            </p>
+          )}
 
-            {job.salary_min && job.salary_max && (
-              <span className="px-3 py-1 rounded-full bg-gray-50 text-gray-600 font-medium">
-                ₹
-                {(
-                  (job.salary_period === "monthly"
-                    ? job.salary_min * 12
-                    : job.salary_min) / 100000
-                ).toFixed(1)}
-                {" - "}
-                {(
-                  (job.salary_period === "monthly"
-                    ? job.salary_max * 12
-                    : job.salary_max) / 100000
-                ).toFixed(1)}{" "}
-                LPA
-              </span>
-            )}
+          {/* Timeline & Stats - NEW SECTION: Separated from CTA */}
+          <div className="flex items-center justify-between mb-2 pt-2 border-t border-gray-100">
+            {/* Posted Date */}
+            <div className="flex items-center text-sm text-gray-500">
+              {/* <CalendarDaysIcon className="w-4 h-4" /> */}
+              <span>Posted {dayjs(job.created_at).fromNow()}</span>
+            </div>
 
-            {isClosingSoon && (
-              <span className="px-3 py-1 rounded-full bg-red-50 text-red-500">
-                Closes soon
-              </span>
+            {/* View Count / Stats - Optional */}
+            {job.view_count && (
+              <div className="flex items-center gap-1.5 text-sm text-gray-500">
+                <EyeIcon className="w-4 h-4" />
+                <span>{job.view_count} views</span>
+              </div>
             )}
           </div>
 
-          {/* DESCRIPTION */}
-          <p className="mt-4 text-sm text-gray-600 line-clamp-2">
-            {job.description}
-          </p>
-        </div>
-        <div className="flex justify-between items-center pt-2 mt-2 border-t border-gray-100">
-          <span className="text-xs text-gray-400">
-            Posted {dayjs(job.created_at).fromNow()}
-          </span>
+          {/* Divider */}
+          <div className=" mb-4" />
 
-          {viewOnly ? (
-            <Button
-              onClick={goToJob}
-              variant="secondary"
-              rightIcon={<ArrowRightIcon className="w-4 h-4" />}
-            >
-              View details
-            </Button>
-          ) : isApplied ? (
-            <span className="px-4 py-2 text-sm rounded-lg bg-green-100 text-green-700">
-              Applied
-            </span>
-          ) : (
-            <Button
-              onClick={onApply}
-              disabled={applying}
-              rightIcon={<ArrowRightIcon className="w-4 h-4" />}
-            >
-              {applying ? "Applying…" : "Apply"}
-            </Button>
-          )}
+          {/* Bottom Section: Deadline & CTA - Restructured */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Deadline Info - Now has its own section */}
+            {job.application_deadline && (
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200">
+                  {/* <ClockIcon className="w-4 h-4 text-gray-500" /> */}
+                  <div className="flex flex-col">
+                    <span className="text-xs text-gray-500">Apply before</span>
+                    <span className="font-medium text-gray-900">
+                      {dayjs(job.application_deadline).format("MMM D, YYYY")}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* CTA Buttons - Clean and prominent */}
+            <div className="flex items-center justify-end gap-3" onClick={(e) => e.stopPropagation()}>
+              {viewOnly ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={goToJob}
+                    variant="secondary"
+                    className="group/btn flex items-center gap-2"
+                  >
+                    <span>View details</span>
+                    <ArrowRightIcon className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
+                  </Button>
+                </div>
+              ) : isApplied ? (
+                <div className="flex flex-col items-end gap-1">
+                  <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <CheckCircleIcon className="w-5 h-5" />
+                    <span className="font-medium">Applied</span>
+                  </div>
+                  <button
+                    onClick={goToJob}
+                    className="text-xs text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                  >
+                    View application status →
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col items-end gap-2">
+                  <Button
+                    onClick={onApply}
+                    disabled={applying}
+                    className="group/btn min-w-[140px]"
+                    loading={applying}
+                  >
+                    {applying ? (
+                      <span className="flex items-center gap-2">
+                        <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                        Applying...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        Apply Now
+                        <ArrowRightIcon className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                      </span>
+                    )}
+                  </Button>
+                  {job.application_deadline && (
+                    <span className="text-xs text-gray-500 hidden sm:block">
+                      {isClosingSoon && daysUntilDeadline > 0 && (
+                        <span className="text-rose-600 font-medium">
+                          ⚠️ Only {daysUntilDeadline} day{daysUntilDeadline !== 1 ? 's' : ''} left
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+
+        {/* Applied Status Overlay */}
+        {isApplied && !viewOnly && (
+          <div className="absolute bottom-0 right-0">
+            <div className="px-2 py-1 bg-gradient-to-r from-emerald-50 to-green-50 rounded-tl-lg">
+              <div className="flex items-center gap-1.5">
+                <CheckCircleIcon className="w-3 h-3 text-emerald-600 flex-shrink-0" />
+                <span className="text-xs text-emerald-700 font-medium tracking-wide whitespace-nowrap">
+                  Applied
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+      </article>
+    </>
   );
 }

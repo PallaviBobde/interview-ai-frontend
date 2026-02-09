@@ -175,6 +175,32 @@ export default function RecruiterApplicationsPage() {
 
   /* ---------------- UPDATE STATUS ---------------- */
   const updateApplicationStatus = async (applicationId, newStatus) => {
+    if (newStatus === "shortlisted") {
+      const res = await fetch("/api/recruiter/shortlist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
+        },
+        body: JSON.stringify({ application_id: applicationId }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || "Failed to shortlist");
+        return;
+      }
+    } else {
+      await supabase
+        .from("job_application")
+        .update({
+          application_status: newStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", applicationId);
+    }
+
+    // Optimistic UI update
     setJobs((prev) =>
       prev.map((job) => ({
         ...job,
@@ -185,18 +211,6 @@ export default function RecruiterApplicationsPage() {
         ),
       })),
     );
-
-    const { error } = await supabase
-      .from("job_application")
-      .update({
-        application_status: newStatus,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", applicationId);
-
-    if (error) {
-      console.error("Failed to update status:", error);
-    }
   };
 
   const totalApplications = useMemo(

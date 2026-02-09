@@ -9,10 +9,8 @@ import {
   Squares2X2Icon,
   Bars3BottomLeftIcon,
   PencilSquareIcon,
-  EyeIcon,
 } from "@heroicons/react/24/outline";
 import EditJobModal from "../../../components/dashboard/EditJobModal";
-import JobDetailsModal from "../../../components/jobs/JobDetailsModal";
 import RecruiterJobCard from "../../../components/jobs/RecruiterJobCard";
 import Button from "../../../components/ui/Button";
 import dayjs from "dayjs";
@@ -37,34 +35,45 @@ export default function RecruiterJobsPage() {
   const [view, setView] = useState("grid");
   const [filter, setFilter] = useState("all");
   const [editingJob, setEditingJob] = useState(null);
-  const [viewJob, setViewJob] = useState(null);
-  const [interviewsByJob, setInterviewsByJob] = useState({});
 
   /* ---------- Load Jobs ---------- */
   useEffect(() => {
     if (!user) return;
 
     const load = async () => {
-      const { data: jobsData } = await supabase
+      const { data, error } = await supabase
         .from("job_posting")
-        .select("*")
+        .select(
+          `
+    *,
+    job_interview (
+      id,
+      interview_attempt ( id )
+    )
+  `,
+        )
         .eq("created_by_recruiter_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false }); // 👈 newest first
 
-      setJobs(jobsData || []);
+      console.log("Raw data from Supabase:", data);
 
-      const jobIds = jobsData?.map((j) => j.id) || [];
-
-      if (jobIds.length) {
-        const { data: interviews } = await supabase
-          .from("job_interview")
-          .select("id, job_posting_id")
-          .in("job_posting_id", jobIds);
-
-        const map = {};
-        interviews?.forEach((i) => (map[i.job_posting_id] = i.id));
-        setInterviewsByJob(map);
+      if (error) {
+        console.error(error);
+        return;
       }
+
+      // 🔑 Normalize once
+      const normalizedJobs = (data || []).map((job) => {
+        const interview = job.job_interview?.[0];
+
+        return {
+          ...job,
+          interviewId: interview?.id ?? null,
+          interviewCount: interview?.interview_attempt?.[0]?.count ?? 0,
+        };
+      });
+
+      setJobs(normalizedJobs);
     };
 
     load();
@@ -95,24 +104,19 @@ export default function RecruiterJobsPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Job Postings</h1>
-          <p className="text-sm text-gray-500">{filteredJobs.length} roles</p>
+          <h1 className="text-2xl font-semibold text-gray-900">Job Postings</h1>
+          <p className="text-sm text-gray-500">
+            Manage all your openings in one place · {filteredJobs.length} roles
+          </p>
         </div>
 
         <Button
           href="/dashboard/recruiter/jobs/new"
           leftIcon={<PlusIcon className="w-5 h-5" />}
+          className="shadow-sm"
         >
-          New Job
+          Create Job
         </Button>
-      </div>
-
-      {/* STATS */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Stat label="Total" value={stats.total} />
-        <Stat label="Open" value={stats.open} />
-        <Stat label="Drafts" value={stats.draft} />
-        <Stat label="Closed" value={stats.closed} />
       </div>
 
       {/* FILTERS + VIEW */}
@@ -129,7 +133,7 @@ export default function RecruiterJobsPage() {
                   : "text-gray-500 hover:bg-gray-100"
               }`}
             >
-              {s}
+              {s} ({s === "all" ? stats.total : stats[s]})
             </button>
           ))}
         </div>
@@ -154,8 +158,6 @@ export default function RecruiterJobsPage() {
             <RecruiterJobCard
               key={job.id}
               job={job}
-              interviewId={interviewsByJob[job.id]}
-              onView={() => setViewJob(job)}
               onEdit={() => setEditingJob(job)}
             />
           ))}
@@ -237,14 +239,6 @@ export default function RecruiterJobsPage() {
                   >
                     <div className="inline-flex items-center gap-3">
                       <button
-                        onClick={() => setViewJob(job)}
-                        className="p-2 rounded-lg hover:bg-gray-100 hover:text-[#39b7fb]"
-                        title="View"
-                      >
-                        <EyeIcon className="w-5 h-5" />
-                      </button>
-
-                      <button
                         onClick={() => setEditingJob(job)}
                         className="p-2 rounded-lg hover:bg-gray-100 hover:text-[#39b7fb]"
                         title="Edit"
@@ -267,21 +261,6 @@ export default function RecruiterJobsPage() {
           onSave={saveJob}
         />
       )}
-
-      <JobDetailsModal
-        open={!!viewJob}
-        job={viewJob}
-        onClose={() => setViewJob(null)}
-        viewOnly
-      />
     </div>
   );
 }
-
-/* ---------- STAT CARD ---------- */
-const Stat = ({ label, value }) => (
-  <div className="bg-white border border-gray-100 rounded-xl p-4">
-    <p className="text-sm text-gray-500">{label}</p>
-    <p className="text-2xl font-bold text-gray-900">{value}</p>
-  </div>
-);
