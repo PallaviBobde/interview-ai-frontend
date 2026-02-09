@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   useMemo,
-  JSX,
   Dispatch,
   SetStateAction,
 } from "react";
@@ -28,6 +27,8 @@ import {
   UserIcon,
 } from "@heroicons/react/24/outline";
 import InterviewShell from "../../components/interview/InterviewShell";
+import { AIAvatar, DesktopOnlyGate, StageWrapper } from "./InterviewUI";
+import { getSpeechRecognition, isDesktopDevice } from "./interviewUtils";
 
 type Stage = "permission" | "instructions" | "interview" | "finalizing";
 
@@ -48,90 +49,6 @@ interface SpeechRecognitionErrorEvent extends Event {
   error: string;
 }
 
-const StageWrapper = ({
-  active,
-  children,
-}: {
-  active: boolean;
-  children: React.ReactNode;
-}) => (
-  <div
-    className={`absolute inset-0 transition-all duration-500 ease-out ${
-      active
-        ? "opacity-100 translate-y-0"
-        : "opacity-0 translate-y-6 pointer-events-none"
-    }`}
-  >
-    {children}
-  </div>
-);
-
-const DesktopOnlyGate = () => {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <div className="w-full max-w-md bg-white border border-gray-100 rounded-xl shadow-sm p-6 text-center space-y-4">
-        <div className="mx-auto h-12 w-12 rounded-full bg-red-50 flex items-center justify-center">
-          <ExclamationTriangleIcon className="h-6 w-6 text-red-600" />
-        </div>
-
-        <h2 className="text-lg font-semibold text-gray-900">
-          Desktop Required
-        </h2>
-
-        <p className="text-sm text-gray-600 leading-relaxed">
-          This interview must be taken on a desktop or laptop computer to ensure
-          fairness and proper monitoring.
-        </p>
-
-        <div className="bg-gray-50 border border-gray-100 rounded-lg p-3 text-xs text-gray-500">
-          Please open this interview link on a desktop browser (Chrome or Edge
-          recommended).
-        </div>
-
-        <Button
-          variant="secondary"
-          className="w-full"
-          onClick={() => window.history.back()}
-        >
-          Go Back
-        </Button>
-
-        <p className="text-[10px] text-gray-400">
-          Mobile and tablet devices are not supported
-        </p>
-      </div>
-    </div>
-  );
-};
-
-const getSpeechRecognition = (): typeof SpeechRecognition | null =>
-  typeof window !== "undefined"
-    ? window.SpeechRecognition || (window as any).webkitSpeechRecognition
-    : null;
-
-interface AIAvatarProps {
-  speaking: boolean;
-}
-
-const AIAvatar = ({ speaking }: AIAvatarProps): JSX.Element => (
-  <div className="relative flex items-center justify-center">
-    {speaking && (
-      <>
-        <span className="absolute inline-flex h-full w-full rounded-full bg-[#39b7fb]/30 animate-ping" />
-        <span className="absolute inline-flex h-[120%] w-[120%] rounded-full border border-[#39b7fb]/40 animate-pulse" />
-      </>
-    )}
-    <div
-      className={`relative z-10 w-24 h-24 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
-        speaking
-          ? "bg-[#39b7fb] text-white shadow-lg ring-4 ring-[#39b7fb]/40"
-          : "bg-[#39b7fb]/80 text-white"
-      }`}
-    >
-      <span className="text-sm">AI</span>
-    </div>
-  </div>
-);
 
 type Message = {
   role: "ai" | "candidate";
@@ -152,16 +69,6 @@ type Status =
 interface InterviewAttemptPageProps {}
 
 type Voice = "male" | "female";
-
-const isDesktopDevice = () => {
-  if (typeof window === "undefined") return true;
-
-  const isSmallScreen = window.innerWidth < 1024; // tablets + mobiles
-  const isTouchDevice =
-    "ontouchstart" in window || navigator.maxTouchPoints > 0;
-
-  return !isSmallScreen && !isTouchDevice;
-};
 
 export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
@@ -201,6 +108,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const isSpeakingRef = useRef(false);
   const warningShownRef = useRef(false);
   const interviewStartedRef = useRef(false);
+  const interviewEndedRef = useRef(false);
 
   const [voice, setVoice] = useState<Voice>("male");
   const [interviewStartTime, setInterviewStartTime] = useState<Date | null>(
@@ -216,7 +124,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const integritySaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const fullscreenExitLockRef = useRef(false);
 
-  const playAI = async (text: string, onEnd?: () => void) => {
+  const playAI = useCallback(async (text: string, onEnd?: () => void) => {
     if (!text) return;
 
     const audioKey = `${voice}::${text}`;
@@ -230,9 +138,18 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     lastSpokenRef.current = audioKey;
     isSpeakingRef.current = true;
 
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token) return;
+
     const res = await fetch("/api/tts", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ text, voice }),
     });
 
@@ -255,7 +172,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     };
 
     await audio.play();
-  };
+  }, [voice]);
 
   useEffect(() => {
     if (!user) return;
@@ -326,7 +243,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     };
 
     runAccessCheck();
-  }, [user, jobInterviewId, jobApplicationId, router]);
+  }, [user, role, jobInterviewId, jobApplicationId, router]);
 
   const stage: Stage =
     status === "PERMISSION"
@@ -354,7 +271,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   }, []);
 
   const persistIntegrity = useCallback(() => {
-    if (!interviewStartedRef.current) return;
+    if (!interviewStartedRef.current || interviewEndedRef.current) return;
     if (integritySaveTimeoutRef.current) {
       clearTimeout(integritySaveTimeoutRef.current);
     }
@@ -395,6 +312,33 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     }, 800); // ⏱ debounce window
   }, [jobInterviewId, user?.id]);
 
+  const attachMediaTrackListeners = useCallback(
+    (stream: MediaStream) => {
+      stream.getAudioTracks().forEach((track) => {
+        track.onmute = () => {
+          integrityRef.current.mic_disabled_count += 1;
+          persistIntegrity();
+        };
+        track.onended = () => {
+          integrityRef.current.mic_disabled_count += 1;
+          persistIntegrity();
+        };
+      });
+
+      stream.getVideoTracks().forEach((track) => {
+        track.onmute = () => {
+          integrityRef.current.cam_disabled_count += 1;
+          persistIntegrity();
+        };
+        track.onended = () => {
+          integrityRef.current.cam_disabled_count += 1;
+          persistIntegrity();
+        };
+      });
+    },
+    [persistIntegrity],
+  );
+
   // Request media permissions
   const requestPermissions = useCallback(async (): Promise<void> => {
     try {
@@ -415,7 +359,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         "Camera and microphone access required for interview. Please check your browser settings.",
       );
     }
-  }, [enterFullscreen, persistIntegrity]);
+  }, [attachMediaTrackListeners, enterFullscreen]);
 
   // Video stream setup
   useEffect(() => {
@@ -429,8 +373,213 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     };
   }, [status]);
 
+  // Cleanup resources
+  const cleanup = useCallback(async (): Promise<void> => {
+    if (interviewTimerRef.current) {
+      clearInterval(interviewTimerRef.current);
+      interviewTimerRef.current = null;
+    }
+    if (answerTimerRef.current) {
+      clearInterval(answerTimerRef.current);
+      answerTimerRef.current = null;
+    }
+
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    }
+
+    if (aiAudioRef.current) {
+      aiAudioRef.current.pause();
+      aiAudioRef.current = null;
+    }
+
+    lastSpokenRef.current = null;
+    isSpeakingRef.current = false;
+  }, []);
+
+
+  const flushIntegrityImmediately = useCallback(async () => {
+    if (!interviewStartedRef.current || interviewEndedRef.current) return;
+    if (integritySaveTimeoutRef.current) {
+      clearTimeout(integritySaveTimeoutRef.current);
+      integritySaveTimeoutRef.current = null;
+    }
+
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const token = session?.access_token;
+      if (!token || !jobInterviewId || !user?.id) return;
+
+      await fetch("/api/interview/integrity", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          job_interview_id: Number(jobInterviewId),
+          candidate_id: user.id,
+          ...integrityRef.current,
+        }),
+      });
+    } catch (err) {
+      console.error("Final integrity flush failed", err);
+    }
+  }, [jobInterviewId, user?.id]);
+
+  // End interview flow
+  const endInterviewFlow = useCallback(async (): Promise<void> => {
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
+      if (token && user?.id && jobInterviewId) {
+        // await persistIntegrity();
+        await flushIntegrityImmediately();
+
+        await fetch("/api/interview/end", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            candidate_id: user.id,
+            job_interview_id: Number(jobInterviewId),
+          }),
+        });
+      }
+      interviewEndedRef.current = true;
+      interviewStartedRef.current = false;
+    } catch (error) {
+      console.error("End interview error:", error);
+    }
+  }, [user?.id, jobInterviewId, flushIntegrityImmediately]);
+
+  // End interview confirmation
+  const endInterview = useCallback(async (): Promise<void> => {
+    if (endingRef.current) return;
+
+    if (
+      !confirm(
+        "Are you sure you want to end the interview early? This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+
+    endingRef.current = true;
+    setStatus("FINALIZING");
+    await endInterviewFlow();
+    await cleanup();
+    setStatus("COMPLETED");
+    router.replace("/dashboard/candidate/interviews");
+  }, [endInterviewFlow, cleanup, router]);
+
+  const endInterviewDueToTimeout = useCallback(async () => {
+    if (endingRef.current) return;
+
+    endingRef.current = true;
+    setStatus("FINALIZING");
+    await endInterviewFlow();
+    await cleanup();
+    router.replace("/dashboard/candidate/interviews");
+  }, [endInterviewFlow, cleanup, router]);
+
+  // Send candidate answer to backend
+  const sendAnswer = useCallback(
+    async (answer: string): Promise<void> => {
+      if (interviewEndedRef.current) return;
+      if (!interviewStartedRef.current) return;
+      if (status === "FINALIZING" || status === "COMPLETED") return;
+
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+
+      setMessages((prev) => [...prev, { role: "candidate", content: answer }]);
+      setStatus("AI_THINKING");
+
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        const candidateId = session?.user?.id;
+
+        if (!token) throw new Error("No auth token");
+
+        const response = await fetch("/api/interview/message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            candidate_id: candidateId,
+            job_interview_id: Number(jobInterviewId),
+            message: answer,
+          }),
+        });
+
+        if (!response.ok) {
+          let detail = "Failed to send answer";
+          try {
+            const err = await response.json();
+            detail = err?.error || detail;
+          } catch {}
+          throw new Error(detail);
+        }
+
+        const data = await response.json();
+
+        setMessages((prev) => [...prev, { role: "ai", content: data.reply }]);
+        lastSpokenRef.current = null;
+
+        if (data.completed) {
+          setStatus("FINALIZING");
+          await endInterviewFlow();
+          router.replace("/dashboard/candidate/interviews");
+          return;
+        }
+
+        activeQuestionRef.current = data.reply;
+        setStatus("AI_SPEAKING");
+
+        if (!isSpeakingRef.current) {
+          playAI(data.reply, () => {
+            sendingAnswerRef.current = false;
+            setTimeout(() => {
+              setStatus("READY_TO_LISTEN");
+            }, 500);
+          });
+        }
+      } catch (error) {
+        sendingAnswerRef.current = false;
+        console.error("Send answer error:", error);
+        setStatus("AI_THINKING");
+      }
+    },
+    [jobInterviewId, router, endInterviewFlow, playAI, status],
+  );
+
   // Speech recognition setup
   const startListening = useCallback((): void => {
+    if (interviewEndedRef.current) return;
     if (recognitionRef.current) return;
     if (listeningLock.current) return;
 
@@ -508,221 +657,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     };
 
     setTimeout(() => recognition.start(), 300);
-  }, []);
-
-  // Send candidate answer to backend
-  const sendAnswer = useCallback(
-    async (answer: string): Promise<void> => {
-      recognitionRef.current?.abort();
-      recognitionRef.current = null;
-
-      setMessages((prev) => [...prev, { role: "candidate", content: answer }]);
-      setStatus("AI_THINKING");
-
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const token = session?.access_token;
-        const candidateId = session?.user?.id;
-
-        if (!token) throw new Error("No auth token");
-
-        const response = await fetch("/api/interview/message", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            candidate_id: candidateId,
-            job_interview_id: Number(jobInterviewId),
-            message: answer,
-          }),
-        });
-
-        if (!response.ok) throw new Error("Failed to send answer");
-
-        const data = await response.json();
-
-        setMessages((prev) => [...prev, { role: "ai", content: data.reply }]);
-        lastSpokenRef.current = null;
-
-        if (data.completed) {
-          setStatus("FINALIZING");
-          await endInterviewFlow();
-          router.replace("/dashboard/candidate/interviews");
-          return;
-        }
-
-        activeQuestionRef.current = data.reply;
-        setStatus("AI_SPEAKING");
-
-        if (!isSpeakingRef.current) {
-          playAI(data.reply, () => {
-            sendingAnswerRef.current = false;
-            setTimeout(() => {
-              setStatus("READY_TO_LISTEN");
-            }, 500);
-          });
-        }
-      } catch (error) {
-        sendingAnswerRef.current = false;
-        console.error("Send answer error:", error);
-        setStatus("AI_THINKING");
-      }
-    },
-    [jobInterviewId, user?.id, router],
-  );
-
-  // Cleanup resources
-  const cleanup = useCallback(async (): Promise<void> => {
-    if (interviewTimerRef.current) {
-      clearInterval(interviewTimerRef.current);
-      interviewTimerRef.current = null;
-    }
-    if (answerTimerRef.current) {
-      clearInterval(answerTimerRef.current);
-      answerTimerRef.current = null;
-    }
-
-    recognitionRef.current?.abort();
-    recognitionRef.current = null;
-
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    }
-
-    if (aiAudioRef.current) {
-      aiAudioRef.current.pause();
-      aiAudioRef.current = null;
-    }
-
-    lastSpokenRef.current = null;
-    isSpeakingRef.current = false;
-  }, []);
-
-  const attachMediaTrackListeners = (stream: MediaStream) => {
-    stream.getAudioTracks().forEach((track) => {
-      track.onmute = () => {
-        integrityRef.current.mic_disabled_count += 1;
-        persistIntegrity();
-      };
-      track.onended = () => {
-        integrityRef.current.mic_disabled_count += 1;
-        persistIntegrity();
-      };
-    });
-
-    stream.getVideoTracks().forEach((track) => {
-      track.onmute = () => {
-        integrityRef.current.cam_disabled_count += 1;
-        persistIntegrity();
-      };
-      track.onended = () => {
-        integrityRef.current.cam_disabled_count += 1;
-        persistIntegrity();
-      };
-    });
-  };
-
-  const flushIntegrityImmediately = useCallback(async () => {
-    if (!interviewStartedRef.current) return;
-    if (integritySaveTimeoutRef.current) {
-      clearTimeout(integritySaveTimeoutRef.current);
-      integritySaveTimeoutRef.current = null;
-    }
-
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const token = session?.access_token;
-      if (!token || !jobInterviewId || !user?.id) return;
-
-      await fetch("/api/interview/integrity", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          job_interview_id: Number(jobInterviewId),
-          candidate_id: user.id,
-          ...integrityRef.current,
-        }),
-      });
-    } catch (err) {
-      console.error("Final integrity flush failed", err);
-    }
-  }, [jobInterviewId, user?.id]);
-
-  // End interview flow
-  const endInterviewFlow = useCallback(async (): Promise<void> => {
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
-
-      if (token && user?.id && jobInterviewId) {
-        // await persistIntegrity();
-        await flushIntegrityImmediately();
-
-        await fetch("/api/interview/end", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            candidate_id: user.id,
-            job_interview_id: Number(jobInterviewId),
-          }),
-        });
-      }
-    } catch (error) {
-      console.error("End interview error:", error);
-    }
-  }, [user?.id, jobInterviewId]);
-
-  // End interview confirmation
-  const endInterview = useCallback(async (): Promise<void> => {
-    if (endingRef.current) return;
-
-    if (
-      !confirm(
-        "Are you sure you want to end the interview early? This cannot be undone.",
-      )
-    ) {
-      return;
-    }
-
-    endingRef.current = true;
-    setStatus("FINALIZING");
-    await endInterviewFlow();
-    await cleanup();
-    setStatus("COMPLETED");
-    router.replace("/dashboard/candidate/interviews");
-  }, [endInterviewFlow, cleanup, jobInterviewId, router]);
-
-  const endInterviewDueToTimeout = useCallback(async () => {
-    if (endingRef.current) return;
-
-    endingRef.current = true;
-    setStatus("FINALIZING");
-    await endInterviewFlow();
-    await cleanup();
-    router.replace("/dashboard/candidate/interviews");
-  }, [endInterviewFlow, cleanup, router]);
+  }, [endInterview, sendAnswer]);
 
   const startAuthoritativeTimer = useCallback(
     (startTimeISO: string) => {
@@ -755,13 +690,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
       interviewTimerRef.current = setInterval(update, 1000);
     },
-    [
-      interviewMeta?.durationMin,
-      cleanup,
-      endInterviewFlow,
-      endInterviewDueToTimeout,
-      router,
-    ],
+    [interviewMeta?.durationMin, endInterviewDueToTimeout],
   );
 
   // Start/resume interview
@@ -844,7 +773,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       console.error("Start interview error:", error);
       setStatus("IDLE");
     }
-  }, [jobInterviewId, jobApplicationId, user?.id, startListening]);
+  }, [jobInterviewId, jobApplicationId, user?.id, startListening, playAI]);
 
   useEffect(() => {
     if (status === "FINALIZING") {
@@ -956,7 +885,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [status, persistIntegrity]);
+  }, [status, persistIntegrity, endInterview]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -982,7 +911,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [status, persistIntegrity]);
+  }, [status, persistIntegrity, endInterview]);
 
   // Cleanup on unmount
   useEffect(() => {

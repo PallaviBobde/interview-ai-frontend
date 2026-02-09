@@ -16,6 +16,7 @@ import Loader from "../../components/common/Loader";
 import JobDetailsModal from "../../components/jobs/JobDetailsModal";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
 import Button from "../ui/Button";
+import Image from "next/image";
 
 dayjs.extend(relativeTime);
 
@@ -350,9 +351,12 @@ export default function OpenJobsPage() {
                       }}
                     >
                       {job.company?.logo_url ? (
-                        <img
+                        <Image
                           src={job.company.logo_url}
                           alt={job.company?.name}
+                          width={40}
+                          height={40}
+                          unoptimized
                           className="h-10 w-10 rounded-lg object-contain border border-gray-100 bg-white"
                         />
                       ) : (

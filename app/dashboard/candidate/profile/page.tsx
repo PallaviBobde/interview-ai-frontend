@@ -159,18 +159,25 @@ export default function CandidateProfilePage() {
     load();
   }, [user]);
 
-  useEffect(() => {
-    if (!form.public_slug && form.first_name && form.last_name) {
-      setForm((prev) => ({
-        ...prev,
-        public_slug: generateSlug(prev.first_name, prev.last_name),
-      }));
-    }
-  }, [form.first_name, form.last_name]);
-
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
+    setForm((prev) => {
+      const next = {
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      };
+
+      if (
+        !next.public_slug &&
+        (name === "first_name" || name === "last_name") &&
+        next.first_name &&
+        next.last_name
+      ) {
+        next.public_slug = generateSlug(next.first_name, next.last_name);
+      }
+
+      return next;
+    });
   };
 
   // Array handlers

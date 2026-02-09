@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { jsonError, jsonOk } from "@/lib/http";
+import { parseBody } from "@/lib/validation";
+import { z } from "zod";
 import { createSupabaseClientWithAuth } from "../../../../lib/supabase";
 import openai from "../../../../lib/openai";
 import {
@@ -9,15 +11,33 @@ import {
     validateEvaluationSchema
 } from "../../../../lib/interview-helpers";
 
-export async function POST(request) {
+export async function POST(request: Request) {
     try {
         // ENFORCE REAL AUTHENTICATION
         const user = await getAuthenticatedUser(request);
         if (!user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+            return jsonError("Unauthorized", 401);
         }
 
-        const { candidate_id, job_interview_id } = await request.json();
+        const body = await parseBody(
+            request,
+            z
+                .object({
+                    candidate_id: z.union([z.string().min(1), z.number()]),
+                    job_interview_id: z.union([z.string().min(1), z.number()]),
+                })
+                .passthrough(),
+        );
+
+        if (!body.success) {
+            return jsonError(
+                "Invalid request",
+                400,
+                JSON.stringify(body.error.flatten()),
+            );
+        }
+
+        const { candidate_id, job_interview_id } = body.data;
 
         // Input validation
         const validationError = validateRequestInput(
@@ -25,12 +45,12 @@ export async function POST(request) {
             ["candidate_id", "job_interview_id"]
         );
         if (validationError) {
-            return NextResponse.json({ error: validationError }, { status: 400 });
+            return jsonError(validationError, 400);
         }
 
         // VERIFY OWNERSHIP
         if (user.id !== candidate_id) {
-            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            return jsonError("Forbidden", 403);
         }
 
         // CREATE REQUEST-SCOPED CLIENT WITH JWT (for RLS)
@@ -45,23 +65,17 @@ export async function POST(request) {
             .maybeSingle();
 
         if (error || !attempt) {
-            return NextResponse.json(
-                { error: "Interview attempt not found" },
-                { status: 404 }
-            );
+            return jsonError("Interview attempt not found", 404);
         }
 
         // Verify ownership (defense in depth)
         if (attempt.candidate_id !== candidate_id) {
-            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            return jsonError("Forbidden", 403);
         }
 
         // 🔒 HARD STATE GUARD (prevents premature ending)
         if (attempt.status !== "started") {
-            return NextResponse.json(
-                { error: "Interview not in a valid state to end" },
-                { status: 400 }
-            );
+            return jsonError("Interview not in a valid state to end", 400);
         }
 
         // 🔒 BLOCK ZERO-ANSWER INTERVIEWS
@@ -72,10 +86,7 @@ export async function POST(request) {
             .eq("role", "candidate");
 
         if (!answers || answers.length === 0) {
-            return NextResponse.json(
-                { error: "Interview has no answers" },
-                { status: 400 }
-            );
+            return jsonError("Interview has no answers", 400);
         }
 
         // EVALUATION IDEMPOTENCY
@@ -86,7 +97,7 @@ export async function POST(request) {
             .maybeSingle();
 
         if (existingEval) {
-            return NextResponse.json({
+            return jsonOk({
                 success: true,
                 evaluation: existingEval
             });
@@ -99,12 +110,9 @@ export async function POST(request) {
             .order("sequence_no");
 
         if (!transcript || transcript.length === 0) {
-            return NextResponse.json(
-                {
-                    error:
-                        "Transcript is empty. Cannot evaluate interview without transcript",
-                },
-                { status: 400 }
+            return jsonError(
+                "Transcript is empty. Cannot evaluate interview without transcript",
+                400,
             );
         }
 
@@ -131,9 +139,18 @@ JSON schema:
   "ai_decision": string ("hire" | "hold" | "reject")
 }`;
 
-        const transcriptText = transcript
-            .map(m => `${m.role}: ${m.content}`)
-            .join("\n\n");
+        const MAX_TRANSCRIPT_CHARS = 12000;
+        let transcriptText = "";
+        let currentChars = 0;
+        for (let i = transcript.length - 1; i >= 0; i -= 1) {
+            const line = `${transcript[i].role}: ${transcript[i].content}`;
+            const nextLen = line.length + (transcriptText ? 2 : 0);
+            if (currentChars + nextLen > MAX_TRANSCRIPT_CHARS) {
+                break;
+            }
+            transcriptText = transcriptText ? `${line}\n\n${transcriptText}` : line;
+            currentChars += nextLen;
+        }
 
         while (retryCount <= maxRetries) {
             try {
@@ -149,6 +166,7 @@ JSON schema:
                             content: `Evaluate this interview transcript:\n\n${transcriptText}`
                         }
                     ],
+                    max_tokens: 1200,
                 }, {
                     signal: AbortSignal.timeout(20000),
                 });
@@ -187,6 +205,7 @@ JSON schema:
                             content: retryPrompt
                         }
                     ],
+                    max_tokens: 1200,
                 }, {
                     signal: AbortSignal.timeout(20000),
                 });
@@ -236,9 +255,9 @@ JSON schema:
             console.error("Evaluation insert error:", evalError);
         }
 
-        return NextResponse.json({ success: true, evaluation: normalized });
+        return jsonOk({ success: true, evaluation: normalized });
     } catch (err) {
         console.error("End interview error:", err);
-        return NextResponse.json({ error: err.message }, { status: 500 });
+        return jsonError("Internal server error", 500, err.message);
     }
 }

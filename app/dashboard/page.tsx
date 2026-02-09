@@ -22,7 +22,7 @@ export default function Dashboard() {
     }
 
     init();
-  }, []);
+  }, [router]);
 
   return <p className="p-6">Redirecting...</p>;
 }

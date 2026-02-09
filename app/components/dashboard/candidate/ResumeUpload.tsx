@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowUpTrayIcon, DocumentTextIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Button from "../../../components/ui/Button";
+import { supabase } from "../../../../lib/supabaseClient";
 
 export default function ResumeUpload({ onParsed, onClose }) {
   const [file, setFile] = useState(null);
@@ -41,11 +42,22 @@ export default function ResumeUpload({ onParsed, onClose }) {
     setError("");
 
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) {
+        throw new Error("Please log in to parse resumes");
+      }
+
       const formData = new FormData();
       formData.append("resume", file);
 
       const response = await fetch("/api/parse-resume", {
         method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
         body: formData,
       });
 

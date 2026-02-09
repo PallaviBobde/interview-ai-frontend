@@ -12,6 +12,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import Modal from "../common/Modal";
 import Button from "../ui/Button";
 import Link from "next/link";
+import Image from "next/image";
 
 dayjs.extend(relativeTime);
 
@@ -182,9 +183,12 @@ export default function JobDetailsModal({
             <Section title="About the company">
               <div className="flex gap-3">
                 {company?.logo_url && (
-                  <img
+                  <Image
                     src={company.logo_url}
                     alt={company.name}
+                    width={48}
+                    height={48}
+                    unoptimized
                     className="h-12 w-12 rounded-xl object-contain border bg-white"
                   />
                 )}

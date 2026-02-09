@@ -1,47 +1,41 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   BoltIcon,
   ShieldCheckIcon,
-  ChartBarIcon,
-  UserGroupIcon,
-  CalendarIcon,
-  LightBulbIcon,
-  ScaleIcon,
-  ClockIcon,
   PlayCircleIcon,
   CurrencyDollarIcon,
-  DevicePhoneMobileIcon,
-  DocumentTextIcon,
-  AcademicCapIcon,
-  TrophyIcon,
   ArrowUpRightIcon,
-  BriefcaseIcon,
-  LockOpenIcon,
-  EyeSlashIcon,
-  ServerIcon,
-  ChevronDownIcon,
 } from "@heroicons/react/24/outline";
-import Image from "next/image";
-import Link from "next/link";
+import {
+  FEATURE_ITEMS,
+  FAQ_ITEMS,
+  SECURITY_CARD_ITEMS,
+  STAT_CARD_ITEMS,
+  STEP_CARD_ITEMS,
+  USE_CASE_ITEMS,
+} from "./landing/landingData";
+import {
+  FeatureCard,
+  FAQItem,
+  SecurityCard,
+  StatCard,
+  StepCard,
+  UseCaseCard,
+} from "./landing/LandingCards";
 
 export default function LandingClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const roleParam = searchParams.get("role");
-  const [activeRole, setActiveRole] = useState(roleParam || "recruiter");
-
-  useEffect(() => {
-    if (roleParam) {
-      setActiveRole(roleParam);
-    }
-  }, [roleParam]);
+  const [localRole, setLocalRole] = useState(roleParam || "recruiter");
+  const activeRole = roleParam || localRole;
 
   const handleRoleSwitch = (role) => {
-    setActiveRole(role);
+    setLocalRole(role);
     router.push(`/?role=${role}`, { scroll: false });
   };
 
@@ -56,279 +50,6 @@ export default function LandingClient() {
       router.push("/try-interview");
     }
   };
-
-  const FeatureItems = [
-    {
-      recruiter: [
-        {
-          icon: BoltIcon,
-          title: "10x Screening Speed",
-          description:
-            "Screen more candidates in less time with automated, on-demand interviews",
-          color: "blue",
-        },
-        {
-          icon: ChartBarIcon,
-          title: "Data-Driven Insights",
-          description:
-            "Get AI-powered analysis and structured feedback for objective comparisons",
-          color: "blue",
-        },
-        {
-          icon: ScaleIcon,
-          title: "Bias-Free Evaluation",
-          description:
-            "Standardized questions and scoring eliminate unconscious bias",
-          color: "blue",
-        },
-        {
-          icon: UserGroupIcon,
-          title: "Team Collaboration",
-          description:
-            "Share candidate profiles and insights with your entire hiring team",
-          color: "blue",
-        },
-        {
-          icon: CurrencyDollarIcon,
-          title: "Pay Per Interview",
-          description:
-            "Only pay when you actually interview a candidate. No monthly commitments.",
-          color: "blue",
-        },
-        {
-          icon: DevicePhoneMobileIcon,
-          title: "Mobile-First Experience",
-          description:
-            "Candidates can complete interviews on any device, anywhere",
-          color: "blue",
-        },
-      ],
-      candidate: [
-        {
-          icon: CalendarIcon,
-          title: "Interview Anytime",
-          description:
-            "Complete interviews at your convenience—no scheduling required",
-          color: "green",
-        },
-        {
-          icon: LightBulbIcon,
-          title: "Clear Expectations",
-          description:
-            "Know exactly what skills will be assessed before you begin",
-          color: "green",
-        },
-        {
-          icon: ShieldCheckIcon,
-          title: "Fair Evaluation",
-          description:
-            "Standardized questions ensure equal opportunity for all candidates",
-          color: "green",
-        },
-        {
-          icon: ClockIcon,
-          title: "Take Your Time",
-          description: "No rush—think through your answers without pressure",
-          color: "green",
-        },
-        {
-          icon: AcademicCapIcon,
-          title: "Learn & Improve",
-          description:
-            "Get feedback to enhance your interview skills for next time",
-          color: "green",
-        },
-        {
-          icon: TrophyIcon,
-          title: "Showcase Skills",
-          description:
-            "Present your true abilities in a structured, professional format",
-          color: "green",
-        },
-      ],
-    },
-  ];
-
-  const UseCaseItems = {
-    recruiter: [
-      {
-        title: "Startups",
-        desc: "Hire fast without a dedicated HR team",
-      },
-      {
-        title: "Enterprises",
-        desc: "Standardize interviews across departments",
-      },
-      {
-        title: "Staffing Agencies",
-        desc: "Screen thousands without burnout",
-      },
-      {
-        title: "Remote Teams",
-        desc: "Hire globally without timezone friction",
-      },
-    ],
-    candidate: [
-      {
-        title: "Freshers",
-        desc: "Fair evaluation without bias",
-      },
-      {
-        title: "Professionals",
-        desc: "Showcase real-world skills",
-      },
-      {
-        title: "Career Switchers",
-        desc: "Prove capability, not just resume",
-      },
-      {
-        title: "Remote Job Seekers",
-        desc: "Interview globally, stress-free",
-      },
-    ],
-  };
-
-  const StepCardItems = {
-    recruiter: [
-      {
-        number: "1",
-        title: "Create Interview",
-        description:
-          "Set up structured interviews with role-specific questions in minutes",
-        icon: DocumentTextIcon,
-      },
-      {
-        number: "2",
-        title: "Invite Candidates",
-        description:
-          "Share interview links and let candidates complete them on their schedule",
-        icon: UserGroupIcon,
-      },
-      {
-        number: "3",
-        title: "Review & Hire",
-        description:
-          "Get AI-powered insights and make data-driven hiring decisions",
-        icon: ChartBarIcon,
-      },
-    ],
-    candidate: [
-      {
-        number: "1",
-        title: "Apply for Roles",
-        description:
-          "Browse opportunities and submit your application with one click",
-        icon: BriefcaseIcon,
-      },
-      {
-        number: "2",
-        title: "Complete Interview",
-        description:
-          "Take the AI interview at your convenience—anytime,   anywhere",
-        icon: PlayCircleIcon,
-      },
-      {
-        number: "3",
-        title: "Receive Feedback",
-        description:
-          "Get fair evaluation and timely updates on your application",
-        icon: AcademicCapIcon,
-      },
-    ],
-  };
-
-  const StatCardItems = {
-    recruiter: [
-      {
-        value: "60%",
-        label: "Faster Time-to-Hire",
-        description: "Companies reduce hiring timelines significantly",
-        color: "blue",
-      },
-      {
-        value: "40%",
-        label: "Cost Reduction",
-        description: "Lower screening costs with automated processes",
-        color: "blue",
-      },
-      {
-        value: "90%",
-        label: "Candidate Satisfaction",
-        description: "Higher satisfaction with transparent process",
-        color: "blue",
-      },
-      {
-        value: "10x",
-        label: "More Candidates Screened",
-        description: "Screen more applicants without extra hours",
-        color: "blue",
-      },
-    ],
-    candidate: [
-      {
-        value: "0",
-        label: "Scheduling Conflicts",
-        description: "Interview anytime that works for you",
-        color: "green",
-      },
-      {
-        value: "100%",
-        label: "Equal Opportunity",
-        description: "Structured evaluation for all candidates",
-        color: "green",
-      },
-      {
-        value: "85%",
-        label: "Less Interview Stress",
-        description: "Reduced pressure in structured format",
-        color: "green",
-      },
-      {
-        value: "24/7",
-        label: "Availability",
-        description: "Complete interviews on your schedule",
-        color: "green",
-      },
-    ],
-  };
-
-  const SecurityCardItems = [
-    {
-      icon: ShieldCheckIcon,
-      title: "GDPR Compliant",
-    },
-    {
-      icon: LockOpenIcon,
-      title: "Encrypted Data",
-    },
-    {
-      icon: EyeSlashIcon,
-      title: "No Candidate Data Selling",
-    },
-    {
-      icon: ServerIcon,
-      title: "Secure Cloud Infrastructure",
-    },
-  ];
-
-  const FaqItems = [
-    {
-      q: "How does pricing work?",
-      a: "You pay only for completed interviews. No subscriptions or recurring charges.",
-    },
-    {
-      q: "Do interview credits expire?",
-      a: "No. Purchased interview credits never expire.",
-    },
-    {
-      q: "Can candidates retake interviews?",
-      a: "No retakes to ensure fairness and integrity.",
-    },
-    {
-      q: "Is my interview data private?",
-      a: "Yes. All data is encrypted and never shared with third parties.",
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -443,8 +164,8 @@ export default function LandingClient() {
           {/* Features Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {(activeRole === "recruiter"
-              ? FeatureItems[0].recruiter
-              : FeatureItems[0].candidate
+              ? FEATURE_ITEMS.recruiter
+              : FEATURE_ITEMS.candidate
             ).map((item, index) => (
               <FeatureCard
                 key={index}
@@ -475,8 +196,8 @@ export default function LandingClient() {
           {/* Use Cases Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {(activeRole === "recruiter"
-              ? UseCaseItems.recruiter
-              : UseCaseItems.candidate
+              ? USE_CASE_ITEMS.recruiter
+              : USE_CASE_ITEMS.candidate
             ).map((item, index) => (
               <UseCaseCard
                 key={index}
@@ -513,8 +234,8 @@ export default function LandingClient() {
 
             <div className="grid lg:grid-cols-3 gap-12 lg:gap-8 relative">
               {(activeRole === "recruiter"
-                ? StepCardItems.recruiter
-                : StepCardItems.candidate
+                ? STEP_CARD_ITEMS.recruiter
+                : STEP_CARD_ITEMS.candidate
               ).map((item, index) => (
                 <StepCard
                   key={index}
@@ -551,8 +272,8 @@ export default function LandingClient() {
           {/* Stats Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {(activeRole === "recruiter"
-              ? StatCardItems.recruiter
-              : StatCardItems.candidate
+              ? STAT_CARD_ITEMS.recruiter
+              : STAT_CARD_ITEMS.candidate
             ).map((item, index) => (
               <StatCard
                 key={index}
@@ -580,7 +301,7 @@ export default function LandingClient() {
 
           {/* Security Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {SecurityCardItems.map((item, index) => (
+            {SECURITY_CARD_ITEMS.map((item, index) => (
               <SecurityCard key={index} icon={item.icon} title={item.title} />
             ))}
           </div>
@@ -605,7 +326,7 @@ export default function LandingClient() {
 
           {/* FAQ List */}
           <div className="space-y-6">
-            {FaqItems.map((item, index) => (
+            {FAQ_ITEMS.map((item, index) => (
               <FAQItem key={index} q={item.q} a={item.a} />
             ))}
           </div>
@@ -685,156 +406,6 @@ export default function LandingClient() {
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-// Reusable Components
-function FeatureCard({ icon: Icon, title, description, highlighted = false }) {
-  return (
-    <div
-      className={`group relative p-8 rounded-2xl bg-white transition-all duration-300
-      ${
-        highlighted
-          ? "shadow-xl border border-[#39b7fb]/40 scale-[1.02]"
-          : "shadow-sm hover:shadow-lg"
-      }`}
-    >
-      {/* Icon */}
-      <div
-        className={`inline-flex h-14 w-14 items-center justify-center rounded-xl mb-6
-        ${
-          highlighted
-            ? "bg-[#39b7fb] text-white"
-            : "bg-[#b9e5ff]/60 text-[#39b7fb]"
-        }`}
-      >
-        <Icon className="h-7 w-7" />
-      </div>
-
-      {/* Content */}
-      <h3 className="text-xl font-semibold mb-3 text-gray-900">{title}</h3>
-      <p className="text-gray-600 leading-relaxed">{description}</p>
-
-      {/* Subtle Hover Indicator */}
-      <div className="absolute inset-x-0 bottom-0 h-1 bg-[#39b7fb]/80 scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-b-2xl" />
-    </div>
-  );
-}
-
-function StepCard({
-  number,
-  title,
-  description,
-  icon: Icon,
-  isActive = false,
-  isCompleted = false,
-}) {
-  return (
-    <div className="relative flex flex-col items-center text-center">
-      {/* Step Circle */}
-      <div
-        className={`relative z-10 flex items-center justify-center h-14 w-14 rounded-full mb-6
-        ${
-          isCompleted
-            ? "bg-[#39b7fb] text-white"
-            : isActive
-              ? "bg-white border-2 border-[#39b7fb] text-[#39b7fb]"
-              : "bg-white border border-gray-300 text-gray-400"
-        }`}
-      >
-        <span className="font-bold">{number}</span>
-      </div>
-
-      {/* Card */}
-      <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300">
-        {/* Icon */}
-        <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-[#b9e5ff]/60 text-[#39b7fb] mx-auto mb-6">
-          <Icon className="h-6 w-6" />
-        </div>
-
-        {/* Content */}
-        <h3 className="text-xl font-semibold mb-3 text-gray-900">{title}</h3>
-        <p className="text-gray-600 leading-relaxed">{description}</p>
-      </div>
-    </div>
-  );
-}
-
-function StatCard({ value, label, description }) {
-  return (
-    <div className="relative bg-white p-8 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 text-center">
-      {/* Accent Glow */}
-      <div className="absolute inset-x-0 top-0 h-1 bg-[#39b7fb] rounded-t-2xl" />
-
-      {/* Value */}
-      <div className="text-5xl font-bold text-[#39b7fb] mb-4">{value}</div>
-
-      {/* Label */}
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">{label}</h3>
-
-      {/* Description */}
-      <p className="text-sm text-gray-600 leading-relaxed">{description}</p>
-    </div>
-  );
-}
-
-function UseCaseCard({ title, desc, index }) {
-  return (
-    <div className="group relative bg-white p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300">
-      {/* Accent Line */}
-      <div className="absolute inset-x-0 top-0 h-1 bg-[#39b7fb] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-t-2xl" />
-
-      {/* Badge */}
-      <div className="inline-flex items-center justify-center mb-4 h-10 w-10 rounded-xl bg-[#b9e5ff]/60 text-[#39b7fb] font-semibold">
-        {index + 1}
-      </div>
-
-      {/* Content */}
-      <h3 className="text-xl font-semibold mb-2 text-gray-900">{title}</h3>
-      <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
-    </div>
-  );
-}
-
-function SecurityCard({ icon: Icon, title }) {
-  return (
-    <div className="group relative bg-white p-8 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300">
-      {/* Accent Icon Container */}
-      <div className="flex items-center justify-center h-14 w-14 rounded-xl bg-[#b9e5ff]/60 text-[#39b7fb] mb-6">
-        <Icon className="h-7 w-7" />
-      </div>
-
-      {/* Content */}
-      <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-
-      {/* Subtle Hover Indicator */}
-      <div className="absolute inset-x-0 bottom-0 h-1 bg-[#39b7fb]/80 scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-b-2xl" />
-    </div>
-  );
-}
-
-function FAQItem({ q, a }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between p-6 text-left"
-      >
-        <h4 className="font-semibold text-lg text-gray-900">{q}</h4>
-
-        <ChevronDownIcon
-          className={`h-5 w-5 text-[#39b7fb] transition-transform ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div className="px-6 pb-6 text-gray-600 leading-relaxed">{a}</div>
-      )}
     </div>
   );
 }

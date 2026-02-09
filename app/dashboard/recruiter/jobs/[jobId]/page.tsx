@@ -6,6 +6,7 @@ import { supabase } from "../../../../../lib/supabaseClient";
 import Loader from "../../../../components/common/Loader";
 import Button from "../../../../components/ui/Button";
 import { BuildingOffice2Icon } from "@heroicons/react/24/outline";
+import Image from "next/image";
 
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
@@ -123,9 +124,12 @@ export default function JobDetailPage() {
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-500">
             {job.company?.logo_url ? (
-              <img
+              <Image
                 src={job.company.logo_url}
                 alt={job.company.name}
+                width={32}
+                height={32}
+                unoptimized
                 className="h-8 w-8 rounded-md object-contain border border-gray-200 bg-white"
               />
             ) : (
