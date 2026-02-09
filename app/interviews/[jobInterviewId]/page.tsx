@@ -9,6 +9,7 @@ import {
   useMemo,
   Dispatch,
   SetStateAction,
+  JSX,
 } from "react";
 import {
   PhoneXMarkIcon,
@@ -48,7 +49,6 @@ interface SpeechRecognitionEvent extends Event {
 interface SpeechRecognitionErrorEvent extends Event {
   error: string;
 }
-
 
 type Message = {
   role: "ai" | "candidate";
@@ -124,55 +124,58 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const integritySaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const fullscreenExitLockRef = useRef(false);
 
-  const playAI = useCallback(async (text: string, onEnd?: () => void) => {
-    if (!text) return;
+  const playAI = useCallback(
+    async (text: string, onEnd?: () => void) => {
+      if (!text) return;
 
-    const audioKey = `${voice}::${text}`;
+      const audioKey = `${voice}::${text}`;
 
-    // 🚫 Do not replay same audio (text + voice)
-    if (lastSpokenRef.current === audioKey) return;
+      // 🚫 Do not replay same audio (text + voice)
+      if (lastSpokenRef.current === audioKey) return;
 
-    // 🚫 Do not interrupt ongoing speech
-    if (isSpeakingRef.current) return;
+      // 🚫 Do not interrupt ongoing speech
+      if (isSpeakingRef.current) return;
 
-    lastSpokenRef.current = audioKey;
-    isSpeakingRef.current = true;
+      lastSpokenRef.current = audioKey;
+      isSpeakingRef.current = true;
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const token = session?.access_token;
-    if (!token) return;
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) return;
 
-    const res = await fetch("/api/tts", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ text, voice }),
-    });
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ text, voice }),
+      });
 
-    const blob = await res.blob();
-    const audioUrl = URL.createObjectURL(blob);
+      const blob = await res.blob();
+      const audioUrl = URL.createObjectURL(blob);
 
-    const audio = new Audio(audioUrl);
-    aiAudioRef.current = audio;
+      const audio = new Audio(audioUrl);
+      aiAudioRef.current = audio;
 
-    audio.onended = () => {
-      URL.revokeObjectURL(audioUrl);
-      aiAudioRef.current = null;
-      isSpeakingRef.current = false;
-      onEnd?.();
-    };
+      audio.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        aiAudioRef.current = null;
+        isSpeakingRef.current = false;
+        onEnd?.();
+      };
 
-    audio.onerror = () => {
-      aiAudioRef.current = null;
-      isSpeakingRef.current = false;
-    };
+      audio.onerror = () => {
+        aiAudioRef.current = null;
+        isSpeakingRef.current = false;
+      };
 
-    await audio.play();
-  }, [voice]);
+      await audio.play();
+    },
+    [voice],
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -222,10 +225,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       }
 
       // ❌ Interview mismatch
-      if (
-        !data.job_posting?.job_interview ||
-        String(data.job_posting.job_interview.id) !== jobInterviewId
-      ) {
+      const interview = data.job_posting?.[0]?.job_interview?.[0];
+
+      if (!interview || String(interview.id) !== jobInterviewId) {
         alert("Invalid interview for this application.");
         router.replace("/dashboard/candidate/interviews");
         return;
@@ -406,7 +408,6 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     lastSpokenRef.current = null;
     isSpeakingRef.current = false;
   }, []);
-
 
   const flushIntegrityImmediately = useCallback(async () => {
     if (!interviewStartedRef.current || interviewEndedRef.current) return;
@@ -953,9 +954,8 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   }
 
   if (accessBlocked === "not_shortlisted") {
-  return <InterviewLockedScreen />;
-}
-
+    return <InterviewLockedScreen />;
+  }
 
   if (!isDesktopDevice()) {
     return <DesktopOnlyGate />;

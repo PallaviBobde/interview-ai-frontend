@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircleIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import Button from "../components/ui/Button";
 import { supabase } from "../../lib/supabaseClient";
-import { supabaseAdmin } from "@/lib/supabase";
 
 /* ---------------- CONFIG ---------------- */
 

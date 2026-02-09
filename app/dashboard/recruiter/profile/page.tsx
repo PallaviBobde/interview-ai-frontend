@@ -187,7 +187,7 @@ export default function RecruiterProfilePage() {
   };
 
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading profile..." />;
+    return <Loader fullScreen text="Loading profile..." />;
   }
 
   return (

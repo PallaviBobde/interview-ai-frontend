@@ -29,7 +29,7 @@ export async function POST(request: Request) {
         .passthrough(),
     );
 
-    if (!body.success) {
+    if (body.success === false) {
       return jsonError(
         "Invalid request",
         400,
@@ -83,10 +83,10 @@ export async function POST(request: Request) {
     }
 
     // ❌ Interview mismatch
-    if (
-      !application.job_posting?.job_interview ||
-      application.job_posting.job_interview.id !== job_interview_id
-    ) {
+    const jobPosting = application.job_posting?.[0];
+    const interviewIdFromApplication = jobPosting?.job_interview?.[0]?.id;
+
+    if (interviewIdFromApplication !== job_interview_id) {
       return jsonError("Interview does not belong to this application", 403);
     }
 

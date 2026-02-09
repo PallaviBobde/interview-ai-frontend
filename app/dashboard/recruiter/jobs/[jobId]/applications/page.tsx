@@ -258,7 +258,7 @@ export default function JobApplicationsPage() {
 
   if (loading) {
     return (
-      <Loader fullScreen role="recruiter" text="Loading job applications..." />
+      <Loader fullScreen text="Loading job applications..." />
     );
   }
 

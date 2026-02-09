@@ -149,7 +149,7 @@ export default function RecruiterDashboard() {
 
   if (loading) {
     return (
-      <Loader fullScreen role="recruiter" text="Loading your dashboard..." />
+      <Loader fullScreen text="Loading your dashboard..." />
     );
   }
 

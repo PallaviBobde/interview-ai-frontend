@@ -126,7 +126,7 @@ export default function RecruiterInterviewsPage() {
   const otherJobs = filteredJobs.filter((job) => job.interviewId);
 
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading interviews..." />;
+    return <Loader fullScreen text="Loading interviews..." />;
   }
 
   return (
@@ -369,7 +369,7 @@ const InterviewTable = ({ title, jobs }) => {
               jobs.map((job) => <InterviewTableRow key={job.id} job={job} />)
             ) : (
               <tr>
-                <td colSpan="4" className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-gray-500">
                   No jobs found
                 </td>
               </tr>

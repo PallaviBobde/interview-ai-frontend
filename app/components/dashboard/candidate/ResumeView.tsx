@@ -9,9 +9,9 @@ export const ResumeView = ({ candidateInformation }) => {
     if (!element) return;
 
     const options = {
-      margin: [12, 12, 12, 12],
+      margin: [12, 12, 12, 12] as [number, number, number, number],
       filename: `${candidateInformation.first_name}_${candidateInformation.last_name}_Resume.pdf`,
-      image: { type: "jpeg", quality: 0.98 },
+      image: { type: "jpeg" as const, quality: 0.98 },
 
       html2canvas: {
         scale: 2,
@@ -79,7 +79,11 @@ export const ResumeView = ({ candidateInformation }) => {
         },
       },
 
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      jsPDF: {
+        unit: "mm",
+        format: "a4",
+        orientation: "portrait" as const,
+      },
     };
 
     html2pdf().set(options).from(element).save();

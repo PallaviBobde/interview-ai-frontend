@@ -49,7 +49,7 @@ export async function POST(request: Request) {
         .passthrough(),
     );
 
-    if (!body.success) {
+    if (body.success === false) {
       return jsonError(
         "Invalid request",
         400,
@@ -95,9 +95,7 @@ export async function POST(request: Request) {
     }
 
     /* ---------------- SUPABASE (RLS) ---------------- */
-    const token = request.headers
-      .get("authorization")
-      ?.replace("Bearer ", "");
+    const token = request.headers.get("authorization")?.replace("Bearer ", "");
 
     const supabase = createSupabaseClientWithAuth(token);
 

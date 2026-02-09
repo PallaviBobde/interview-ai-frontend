@@ -107,7 +107,7 @@ export default function EditJobPosting() {
   };
 
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading job..." />;
+    return <Loader fullScreen text="Loading job..." />;
   }
 
   return (

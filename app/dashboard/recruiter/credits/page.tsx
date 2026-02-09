@@ -178,7 +178,7 @@ export default function RecruiterCreditsPage() {
   }, [customCredits]);
 
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading credits..." />;
+    return <Loader fullScreen text="Loading credits..." />;
   }
 
   return (

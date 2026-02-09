@@ -45,7 +45,9 @@ export async function POST(req: Request) {
     }
 
     // ❌ Not recruiter’s job
-    if (application.job_posting.created_by_recruiter_id !== user.id) {
+    const jobPosting = application.job_posting?.[0];
+
+    if (!jobPosting || jobPosting.created_by_recruiter_id !== user.id) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -54,7 +56,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, skipped: true });
     }
 
-    const aiEnabled = application.job_posting.ai_interview_enabled;
+    const aiEnabled = jobPosting.ai_interview_enabled;
 
     // 🔵 CASE 1: AI interview ENABLED → deduct credit
     if (aiEnabled) {
@@ -104,7 +106,6 @@ export async function POST(req: Request) {
       ok: true,
       credit_deducted: aiEnabled,
     });
-
   } catch (err: any) {
     console.error("Shortlist error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });

@@ -12,7 +12,6 @@ import {
   ArrowTrendingUpIcon,
   ChevronRightIcon,
   UserIcon,
-  ArrowRightIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
 import Button from "../../components/ui/Button";
@@ -101,11 +100,11 @@ export default function CandidateDashboard() {
         .eq("candidate_id", user.id)
         .order("applied_at", { ascending: false });
 
-      // const activeInterviews = (interviewData || []).filter(
-      //   (row) => row.job_posting?.job_interview?.status === "active"
-      // );
       const activePendingInterviews = (interviewData || [])
-        .filter((row) => row.job_posting?.job_interview?.status === "active")
+        .filter((row) => {
+          const interview = row.job_posting?.[0]?.job_interview?.[0];
+          return interview && interview.status === "active";
+        })
         .filter((row) => {
           const attempt = row.interview_attempt?.[0];
           return !attempt || attempt.status !== "completed";
@@ -113,12 +112,9 @@ export default function CandidateDashboard() {
 
       setInterviews(activePendingInterviews);
 
-      // setInterviews(activeInterviews);
-
       setProfile(profileData);
       setJobs(jobsData || []);
       setAppliedJobs(new Set(applied?.map((a) => a.job_posting_id)));
-      // setInterviews(interviewData || []);
 
       setFetching(false);
     };
@@ -126,14 +122,11 @@ export default function CandidateDashboard() {
     fetchData();
   }, [user]);
 
-  // const activeInterviews = useMemo(
-  //   () => interviews.filter((i) => i.job_interview),
-  //   [interviews]
-  // );
-
   const stats = useMemo(() => {
     const recommended = jobs.filter((j) => !appliedJobs.has(j.id));
-    const assigned = interviews.filter((i) => i.job_interview);
+    const assigned = interviews.filter(
+      (i) => i.job_posting?.[0]?.job_interview?.[0],
+    );
     const completed = assigned.filter(
       (i) => i.interview_attempt?.[0]?.status === "completed",
     );
@@ -151,9 +144,7 @@ export default function CandidateDashboard() {
     .slice(0, 5);
 
   if (loading || fetching) {
-    return (
-      <Loader fullScreen text="Loading your dashboard..." />
-    );
+    return <Loader fullScreen text="Loading your dashboard..." />;
   }
 
   return (
@@ -230,7 +221,7 @@ export default function CandidateDashboard() {
               </p>
             </div>
           ) : (
-           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
                 <div>
                   <h2 className="text-sm font-semibold text-gray-900">
@@ -253,7 +244,7 @@ export default function CandidateDashboard() {
 
               <div className="divide-y">
                 {interviews.slice(0, 3).map((row) => {
-                  const interview = row.job_posting.job_interview;
+                  const interview = row.job_posting?.[0]?.job_interview?.[0];
                   const attempt = row.interview_attempt?.[0];
                   const statusKey = attempt?.status || "not_started";
 
@@ -406,16 +397,16 @@ export default function CandidateDashboard() {
 }
 
 const MetricCard = ({ title, value, icon, subtitle }) => (
- <div className="
+  <div
+    className="
   bg-white border border-gray-100 rounded-xl
   p-5 flex items-center gap-4
   hover:shadow-sm transition
-">
-
+"
+  >
     {/* Icon */}
     <div className="shrink-0">
-     <div className="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
-
+      <div className="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
         {icon}
       </div>
     </div>

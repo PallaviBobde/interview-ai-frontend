@@ -41,7 +41,7 @@ export async function POST(req: Request) {
         .passthrough(),
     );
 
-    if (!body.success) {
+    if (body.success === false) {
       return jsonError(
         "Invalid request",
         400,

@@ -30,7 +30,7 @@ export async function POST(req: Request) {
         .passthrough(),
     );
 
-    if (!bodyResult.success) {
+    if (bodyResult.success === false) {
       return jsonError(
         "Invalid request",
         400,
@@ -79,16 +79,14 @@ export async function POST(req: Request) {
       receipt: `cr_${userId.slice(0, 8)}_${Date.now()}`,
     });
 
-    const { error: insertError } = await supabaseAdmin
-      .from("payments")
-      .insert({
-        user_id: userId,
-        plan_type: planType,
-        credits,
-        amount,
-        razorpay_order_id: order.id,
-        status: "created",
-      });
+    const { error: insertError } = await supabaseAdmin.from("payments").insert({
+      user_id: userId,
+      plan_type: planType,
+      credits,
+      amount,
+      razorpay_order_id: order.id,
+      status: "created",
+    });
 
     if (insertError) throw insertError;
 

@@ -74,7 +74,7 @@ export default function ApplicationDetailPage() {
   };
 
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading application..." />;
+    return <Loader fullScreen text="Loading application..." />;
   }
 
   if (!application) {

@@ -1072,7 +1072,7 @@ const Card = ({ title, children }) => (
   </div>
 );
 
-const Field = ({ icon, label, children, highlight }) => (
+const Field = ({ icon, label, children, highlight=false }) => (
   <div className="grid grid-cols-[36px_1fr] gap-4 items-start">
     <div
       className={`p-2 rounded-lg ${
@@ -1403,7 +1403,7 @@ const FieldSimple = ({
   value,
   onChange,
   type = "text",
-  placeholder,
+  placeholder=""
 }) => (
   <div>
     <label className="text-sm text-gray-500 mb-1 block">{label}</label>

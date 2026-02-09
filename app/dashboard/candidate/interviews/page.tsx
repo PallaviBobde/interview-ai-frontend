@@ -64,8 +64,8 @@ export default function CandidateInterviewsPage() {
 
       const { data, error } = await supabase
         .from("job_application")
-            .select(
-              `
+        .select(
+          `
           id,
           application_status,
           job_posting (
@@ -88,7 +88,7 @@ export default function CandidateInterviewsPage() {
   start_time
 )
         `,
-            )
+        )
         .eq("candidate_id", user.id)
         .eq("application_status", "shortlisted") // 👈 IMPORTANT
         .order("applied_at", { ascending: false });
@@ -96,7 +96,7 @@ export default function CandidateInterviewsPage() {
       if (error) console.error(error);
 
       const withInterviews = (data || []).filter((row) => {
-        const interview = row.job_posting?.job_interview;
+        const interview = row.job_posting?.[0]?.job_interview?.[0];
         return interview && interview.status === "active";
       });
 
@@ -216,8 +216,8 @@ const Toggle = ({ active, children, onClick }) => (
   </button>
 );
 
-const InterviewCard = ({ row, setSelectedInterview, setFeedbackOpen }) => {
-  const interview = row.job_posting.job_interview;
+const InterviewCard = ({ row }) => {
+  const interview = row.job_posting?.[0]?.job_interview?.[0];
   const attempt = row.interview_attempt?.[0];
   const isExpired = (() => {
     if (!attempt || attempt.status === "completed") return false;
@@ -317,7 +317,7 @@ const InterviewTable = ({ rows, showActionColumn = true }) => {
 
         <tbody className="divide-y divide-gray-200">
           {rows.map((row) => {
-            const interview = row.job_posting.job_interview;
+            const interview = row.job_posting?.[0]?.job_interview?.[0];
             const attempt = row.interview_attempt?.[0];
             const isExpired = (() => {
               if (!attempt || attempt.status === "completed") return false;
@@ -325,7 +325,9 @@ const InterviewTable = ({ rows, showActionColumn = true }) => {
               if (!interview?.time_limit_min) return false;
               const startedAt = new Date(attempt.start_time).getTime();
               if (Number.isNaN(startedAt)) return false;
-              return Date.now() - startedAt > interview.time_limit_min * 60 * 1000;
+              return (
+                Date.now() - startedAt > interview.time_limit_min * 60 * 1000
+              );
             })();
             const statusKey = isExpired
               ? "expired"
@@ -336,9 +338,7 @@ const InterviewTable = ({ rows, showActionColumn = true }) => {
 
             if (showActionColumn && statusKey === "expired") {
               action = (
-                <span className="text-xs text-gray-500">
-                  Interview expired
-                </span>
+                <span className="text-xs text-gray-500">Interview expired</span>
               );
             } else if (showActionColumn && statusKey !== "completed") {
               action = (
@@ -391,7 +391,10 @@ const Section = ({ title, count, children }) => (
   <div className="space-y-3">
     <div className="flex items-center justify-between">
       <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-      <span className="text-xs  rounded-lg flex justify-center items-center shadow-2xl border border-gray-100 bg-white p-2 text-[#39b7fb]"><span className="font-semibold mr-1 text-[#39b7fb]">{count}</span>interviews</span>
+      <span className="text-xs  rounded-lg flex justify-center items-center shadow-2xl border border-gray-100 bg-white p-2 text-[#39b7fb]">
+        <span className="font-semibold mr-1 text-[#39b7fb]">{count}</span>
+        interviews
+      </span>
     </div>
     {children}
   </div>

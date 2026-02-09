@@ -14,6 +14,7 @@ import EditJobModal from "../../../components/dashboard/EditJobModal";
 import RecruiterJobCard from "../../../components/jobs/RecruiterJobCard";
 import Button from "../../../components/ui/Button";
 import dayjs from "dayjs";
+import { useRouter } from "next/navigation";
 
 /* ---------- View Toggle ---------- */
 const Toggle = ({ active, children, onClick }) => (
@@ -35,6 +36,7 @@ export default function RecruiterJobsPage() {
   const [view, setView] = useState("grid");
   const [filter, setFilter] = useState("all");
   const [editingJob, setEditingJob] = useState(null);
+  const router = useRouter();
 
   /* ---------- Load Jobs ---------- */
   useEffect(() => {

@@ -8,7 +8,6 @@ import { supabase } from "../../../lib/supabaseClient";
 import Loader from "../../components/common/Loader";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
 import Button from "../../components/ui/Button";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 
 dayjs.extend(relativeTime);
@@ -168,7 +167,6 @@ export default function CompanyDetailsPage() {
                 <CandidateJobCard
                   key={job.id}
                   job={job}
-                  company={company}
                   viewOnly
                 />
               ))}

@@ -229,7 +229,7 @@ function Metric({ title, value }) {
   );
 }
 
-function Card({ title, subtitle, children }) {
+function Card({ title=null, subtitle=null, children }) {
   return (
     <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
       {(title || subtitle) && (

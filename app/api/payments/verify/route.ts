@@ -32,7 +32,7 @@ export async function POST(req: Request) {
         .passthrough(),
     );
 
-    if (!bodyResult.success) {
+    if (bodyResult.success === false) {
       return jsonError(
         "Invalid request",
         400,
@@ -69,10 +69,10 @@ export async function POST(req: Request) {
       payment.plan_type === "starter"
         ? 2000
         : payment.plan_type === "pro"
-        ? 5000
-        : payment.plan_type === "custom"
-        ? (payment.credits || 0) * 150
-        : null;
+          ? 5000
+          : payment.plan_type === "custom"
+            ? (payment.credits || 0) * 150
+            : null;
 
     if (
       expectedAmount === null ||
@@ -134,8 +134,7 @@ export async function POST(req: Request) {
     const { error: creditUpdateError } = await supabaseAdmin
       .from("recruiter_profile")
       .update({
-        credits_balance:
-          (recruiter.credits_balance || 0) + payment.credits,
+        credits_balance: (recruiter.credits_balance || 0) + payment.credits,
         total_credits_added:
           (recruiter.total_credits_added || 0) + payment.credits,
         updated_at: new Date(),

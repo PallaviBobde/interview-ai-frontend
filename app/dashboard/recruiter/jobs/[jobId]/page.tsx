@@ -84,7 +84,7 @@ export default function JobDetailPage() {
 
   /* ---------------- STATES ---------------- */
   if (loading) {
-    return <Loader fullScreen role="recruiter" text="Loading job..." />;
+    return <Loader fullScreen text="Loading job..." />;
   }
 
   if (!job) {

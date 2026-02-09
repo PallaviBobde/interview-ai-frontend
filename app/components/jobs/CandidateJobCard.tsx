@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import Button from "../ui/Button";
@@ -8,26 +7,19 @@ import {
   ArrowRightIcon,
   BuildingOffice2Icon,
   ClockIcon,
-  CurrencyRupeeIcon,
-  MapPinIcon,
-  BriefcaseIcon,
-  UserIcon,
   SparklesIcon,
   CheckCircleIcon,
-  CalendarDaysIcon,
   EyeIcon,
 } from "@heroicons/react/24/outline";
-import Image from "next/image";
 
 export default function CandidateJobCard({
   job,
   isApplied = false,
   applying = false,
-  onApply,
+  onApply=() => {},
   viewOnly = false,
 }) {
   const router = useRouter();
-  const [isHovered, setIsHovered] = useState(false);
   const company = job.company;
 
   const isClosingSoon =
@@ -65,8 +57,6 @@ export default function CandidateJobCard({
           transition-all duration-200
           hover:border-gray-300 hover:shadow-lg hover:-translate-y-0.5
         `}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
         onClick={goToJob}
       >
         {/* Featured Badge */}
@@ -254,7 +244,7 @@ export default function CandidateJobCard({
                     onClick={onApply}
                     disabled={applying}
                     className="group/btn min-w-[140px]"
-                    loading={applying}
+                    isLoading={applying}
                   >
                     {applying ? (
                       <span className="flex items-center gap-2">

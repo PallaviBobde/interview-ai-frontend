@@ -306,11 +306,9 @@ export default function OpenJobsPage() {
             <CandidateJobCard
               key={job.id}
               job={job}
-              company={job.company}
               isApplied={appliedJobs.has(job.id)}
               applying={applyingId === job.id}
               onApply={() => setSelectedJob(job)}
-              onView={() => router.push(`/jobs/${job.id}`)}
             />
           ))}
         </div>

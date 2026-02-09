@@ -26,39 +26,41 @@ export async function POST(request: Request) {
     }
 
     const formData = await request.formData();
-    const file = formData.get("resume");
+    const fileEntry = formData.get("resume");
 
-    if (!file) {
+    if (!(fileEntry instanceof File)) {
       return jsonError("No file uploaded", 400);
     }
 
+    const file = fileEntry;
+
     const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5MB
-    if (file.size && file.size > MAX_FILE_BYTES) {
+    if (file.size > MAX_FILE_BYTES) {
       return jsonError("File too large (max 5MB)", 413);
     }
 
     const bytes = await file.arrayBuffer();
-    
+
     let resumeText = "";
 
     try {
-      if (file.type === "application/pdf" || file.name.endsWith('.pdf')) {
+      if (file.type === "application/pdf" || file.name.endsWith(".pdf")) {
         // Use Uint8Array for unpdf
         const uint8Array = new Uint8Array(bytes);
         const result = await extractText(uint8Array);
-        
+
         // unpdf returns { totalPages, text: string[] } - text is an ARRAY
         if (Array.isArray(result.text)) {
-          resumeText = result.text.join('\n');
-        } else if (typeof result.text === 'string') {
+          resumeText = result.text.join("\n");
+        } else if (typeof result.text === "string") {
           resumeText = result.text;
-        } else if (typeof result === 'string') {
+        } else if (typeof result === "string") {
           resumeText = result;
         }
-        
       } else if (
-        file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-        file.name.endsWith('.docx')
+        file.type ===
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        file.name.endsWith(".docx")
       ) {
         // Use Buffer for mammoth
         const buffer = Buffer.from(bytes);
@@ -73,7 +75,7 @@ export async function POST(request: Request) {
     }
 
     // Ensure resumeText is a string and has content
-    if (typeof resumeText !== 'string') {
+    if (typeof resumeText !== "string") {
       console.error("Resume text is not a string, type:", typeof resumeText);
       return jsonError("Failed to extract text properly", 400);
     }
@@ -89,16 +91,18 @@ export async function POST(request: Request) {
     }
 
     // Use OpenAI to parse the resume
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content: "You are a resume parser. Extract structured information from resumes and return valid JSON only."
-        },
-        {
-          role: "user",
-          content: `Parse this resume and extract structured data. Return ONLY a JSON object (no markdown, no explanations).
+    const completion = await openai.chat.completions.create(
+      {
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a resume parser. Extract structured information from resumes and return valid JSON only.",
+          },
+          {
+            role: "user",
+            content: `Parse this resume and extract structured data. Return ONLY a JSON object (no markdown, no explanations).
 
 Resume Text:
 ${resumeText}
@@ -147,19 +151,20 @@ Required JSON format:
       "end_year": "YYYY"
     }
   ]
-}`
-        }
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.1,
-      max_tokens: 2000,
-    }, {
-      signal: AbortSignal.timeout(20000),
-    });
+}`,
+          },
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.1,
+        max_tokens: 2000,
+      },
+      {
+        signal: AbortSignal.timeout(20000),
+      },
+    );
 
     const parsedData = JSON.parse(completion.choices[0].message.content);
     return jsonOk(parsedData);
-
   } catch (error) {
     console.error("Resume parsing error:", error);
     return jsonError("Failed to parse resume", 500, error.message);

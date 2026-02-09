@@ -84,7 +84,7 @@ export default function InterviewPerformancePage() {
 
   if (loading) {
     return (
-      <Loader fullScreen role="recruiter" text="Loading interview results..." />
+      <Loader fullScreen text="Loading interview results..." />
     );
   }
 

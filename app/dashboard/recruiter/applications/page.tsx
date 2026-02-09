@@ -231,7 +231,7 @@ export default function RecruiterApplicationsPage() {
 
   if (loading) {
     return (
-      <Loader fullScreen role="recruiter" text="Loading applications..." />
+      <Loader fullScreen text="Loading applications..." />
     );
   }
 
@@ -291,7 +291,7 @@ export default function RecruiterApplicationsPage() {
                 className="bg-white border border-gray-100 rounded-xl overflow-hidden"
               >
                 {/* JOB HEADER */}
-                <div
+                <a
                   href={`/dashboard/recruiter/jobs/${job.id}`}
                   className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex items-center justify-between"
                 >
@@ -310,7 +310,7 @@ export default function RecruiterApplicationsPage() {
                       View all →
                     </Button>
                   </div>
-                </div>
+                </a>
 
                 {/* TABLE */}
                 <div className="overflow-x-auto">
