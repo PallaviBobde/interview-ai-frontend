@@ -26,6 +26,7 @@ import {
   UseCaseCard,
 } from "./landing/LandingCards";
 
+
 export default function LandingClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
