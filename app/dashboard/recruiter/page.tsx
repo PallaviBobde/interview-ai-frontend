@@ -18,6 +18,9 @@ import {
   SparklesIcon,
   ArrowTrendingUpIcon,
   DocumentCheckIcon,
+  FireIcon,
+  CalendarIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
 import Button from "@/app/components/ui/Button";
@@ -148,319 +151,361 @@ export default function RecruiterDashboard() {
   }, [jobs, applications, jobInterviews, interviewAttempts]);
 
   if (loading) {
-    return (
-      <Loader fullScreen text="Loading your dashboard..." />
-    );
+    return <Loader fullScreen text="Loading your dashboard..." />;
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
-      {/* HEADER */}
-      <div className="mb-8 space-y-4">
-        {/* TOP ROW */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-semibold text-gray-900">Dashboard</h1>
-            <p className="text-sm text-gray-500">
-              Overview of your hiring activities
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 px-4 py-3 bg-white border border-gray-100 rounded-2xl">
-            {/* LEFT: CREDIT STATUS */}
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold
-        ${
-          creditsBalance > 10
-            ? "bg-gray-100 text-gray-900"
-            : creditsBalance > 0
-              ? " text-gray-700 bg-gray-100 border border-gray-200"
-              : "bg-red-100 text-red-700"
-        }`}
-              >
-                {creditsBalance}
-              </div>
-
-              <div className="leading-tight">
-                <p className="text-xs font-medium text-gray-900">
-                  Interview credits
-                </p>
-                <p className="text-xs text-gray-400">Available</p>
-              </div>
-            </div>
-
-            {/* RIGHT: ACTION */}
-            <Button
-              href="/dashboard/recruiter/credits"
-              variant="secondary"
-              className="text-sm"
-              
-            >
-              Manage →
-            </Button>
-          </div>
-        </div>
-
-        {creditsBalance > 0 && creditsBalance <= 5 && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm flex items-start gap-3">
-            <SparklesIcon className="w-5 h-5 text-yellow-600 mt-0.5" />
-            <div>
-              <p className="font-medium text-yellow-800">
-                Low interview credits
-              </p>
-              <p className="text-yellow-700 mt-0.5">
-                You may run out soon. Consider topping up to avoid
-                interruptions.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {creditsBalance === 0 && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-            <SparklesIcon className="w-5 h-5 text-red-600 mt-0.5" />
-            <div>
-              <p className="font-medium text-red-800">
-                No interview credits available
-              </p>
-              <p className="text-red-700 mt-0.5">
-                You’ll need credits to start new interviews.
-              </p>
-              <Link
-                href="/pricing"
-                className="inline-block mt-2 text-sm font-medium text-red-800 underline"
-              >
-                Buy credits
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* QUICK ACTIONS */}
-        <div className="bg-gradient-to-r from-[#39b7fb]/10 to-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-5">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100/50">
+      <div className="max-w-7xl mx-auto px-4 py-4 space-y-4">
+        {/* HEADER SECTION */}
+        <div className="space-y-6">
+          {/* Welcome & Credits Row */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="font-medium text-gray-900 mb-1">Ready to hire?</h2>
-              <p className="text-sm text-gray-600">
-                Create a new job posting or manage existing ones
+              <h1 className="text-2xl font-bold text-gray-900">Welcome!</h1>
+              <p className="text-gray-600">
+                Here&apos;s what&apos;s happening with your hiring today
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link
-                href="/dashboard/recruiter/jobs/new"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#39b7fb] text-white rounded-lg hover:opacity-90 transition font-medium shadow-sm"
-              >
-                <PlusIcon className="w-4 h-4" />
-                New Job
-              </Link>
+            {/* Credits Card */}
+            <div className="bg-white border border-gray-200 rounded-xl px-2 py-2 flex items-center gap-4">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold
+                    ${
+                      creditsBalance > 10
+                        ? "bg-emerald-100 text-emerald-700"
+                        : creditsBalance > 0
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-rose-100 text-rose-700"
+                    }`}
+                >
+                  {creditsBalance}
+                </div>
 
-              <Link
-                href="/dashboard/recruiter/jobs"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">
+                    AI Interview Credits
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {creditsBalance > 0 ? "Available to use" : "Out of credits"}
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                href="/dashboard/recruiter/credits"
+                variant="outline"
+                className="whitespace-nowrap"
+                rightIcon={<ChevronRightIcon className="w-4 h-4" />}
               >
-                <BriefcaseIcon className="w-4 h-4" />
-                View Jobs
-              </Link>
+                Manage
+              </Button>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* KEY METRICS */}
-      <div className="mb-10 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-gray-900">Key Metrics</h2>
-          <span className="text-xs text-gray-500">Last 7 days</span>
-        </div>
+          {/* Credit Warnings */}
+          {creditsBalance > 0 && creditsBalance <= 5 && (
+            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-amber-100 rounded-lg">
+                  <FireIcon className="w-5 h-5 text-amber-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-amber-900 mb-1">
+                    Running low on interview credits
+                  </p>
+                  <p className="text-sm text-amber-700">
+                    You have {creditsBalance} credits left. Top up now to keep
+                    your AI interviews running smoothly.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/recruiter/credits"
+                  className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition text-sm font-medium whitespace-nowrap"
+                >
+                  Buy More
+                </Link>
+              </div>
+            </div>
+          )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <MetricCard
-            title="Active Jobs"
-            value={stats.openJobs}
-            description={`of ${stats.totalJobs} total`}
-            icon={<BriefcaseIcon className="w-5 h-5" />}
-            color="blue"
-            trend={stats.openJobs > 0 ? "positive" : "neutral"}
-          />
+          {creditsBalance === 0 && (
+            <div className="bg-gradient-to-r from-rose-50 to-red-50 border border-rose-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-rose-100 rounded-lg">
+                  <XCircleIcon className="w-5 h-5 text-rose-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-rose-900 mb-1">
+                    No interview credits available
+                  </p>
+                  <p className="text-sm text-rose-700">
+                    Purchase credits to enable AI-powered candidate screening
+                    and interviews.
+                  </p>
+                </div>
+                <Link
+                  href="/pricing"
+                  className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition text-sm font-medium whitespace-nowrap"
+                >
+                  Buy Credits
+                </Link>
+              </div>
+            </div>
+          )}
 
-          <MetricCard
-            title="New Applications"
-            value={stats.newApplications}
-            description="this week"
-            icon={<UserGroupIcon className="w-5 h-5" />}
-            color="green"
-            trend={stats.newApplications > 0 ? "positive" : "neutral"}
-          />
-
-          <MetricCard
-            title="AI Interviews"
-            value={stats.completedInterviews}
-            description="completed"
-            icon={<SparklesIcon className="w-5 h-5" />}
-            color="#39b7fb"
-            trend={stats.completedInterviews > 0 ? "positive" : "neutral"}
-          />
-
-          <MetricCard
-            title="Strong Hires"
-            value={stats.strongHires}
-            description="recommended"
-            icon={<DocumentCheckIcon className="w-5 h-5" />}
-            color="#39b7fb"
-            trend={stats.strongHires > 0 ? "positive" : "neutral"}
-          />
-        </div>
-      </div>
-
-      {/* MAIN CONTENT GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 space-y-6">
-          {/* ACTIVE JOBS */}
-          <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-            {/* HEADER */}
-            <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
+          {/* Quick Actions Banner */}
+          <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-xl p-6 text-gray-900">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="font-semibold text-gray-900">
-                  Active Job Postings
+                <h2 className="text-lg font-semibold">
+                  Ready to hire top talent?
                 </h2>
-                <p className="text-sm text-gray-500 mt-0.5">
-                  {stats.openJobs} open positions
+                <p className="text-sm text-gray-700">
+                  Create a new job posting or manage your existing openings
                 </p>
               </div>
 
-              <Link
-                href="/dashboard/recruiter/jobs"
-                className="text-sm font-medium text-[#39b7fb] hover:underline flex items-center gap-1"
-              >
-                View all
-                <ChevronRightIcon className="w-4 h-4" />
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  className=" px-6 py-4 font-semibold"
+                  leftIcon={<PlusIcon className="w-5 h-5" />}
+                  href="/dashboard/recruiter/jobs/new"
+                >
+                  Post New Job
+                </Button>
+                <Button
+                  className="bg-white px-6 py-4 font-semibold"
+                  variant="secondary"
+                  leftIcon={<BriefcaseIcon className="w-5 h-5" />}
+                  href="/dashboard/recruiter/jobs"
+                >
+                  View All Jobs
+                </Button>
+              </div>
             </div>
+          </div>
+        </div>
 
-            {jobs.length === 0 ? (
-              <EmptyState
-                icon={<BriefcaseIcon className="w-8 h-8" />}
-                title="No job postings yet"
-                description="Create your first job posting to start receiving applications"
-                action={
+        {/* KEY METRICS GRID */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-gray-900">Overview</h2>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <CalendarIcon className="w-4 h-4" />
+              <span>Last 30 days</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <MetricCard
+              title="Active Jobs"
+              value={stats.openJobs}
+              subtitle={`${stats.draftJobs} drafts • ${stats.closedJobs} closed`}
+              icon={<BriefcaseIcon className="w-6 h-6" />}
+              bgGradient="from-blue-500 to-blue-600"
+              trend={stats.openJobs > 0 ? "positive" : "neutral"}
+              trendValue="+12%"
+            />
+
+            <MetricCard
+              title="New Applications"
+              value={stats.newApplications}
+              subtitle={`${stats.totalApplications} total applications`}
+              icon={<UserGroupIcon className="w-6 h-6" />}
+              bgGradient="from-emerald-500 to-emerald-600"
+              trend={stats.newApplications > 0 ? "positive" : "neutral"}
+              trendValue="+8%"
+            />
+
+            <MetricCard
+              title="AI Interviews"
+              value={stats.completedInterviews}
+              subtitle={`${stats.aiInterviews} jobs enabled`}
+              icon={<SparklesIcon className="w-6 h-6" />}
+              bgGradient="from-purple-500 to-purple-600"
+              trend={stats.completedInterviews > 0 ? "positive" : "neutral"}
+              trendValue="+24%"
+            />
+
+            <MetricCard
+              title="Top Candidates"
+              value={stats.strongHires}
+              subtitle="AI recommended hires"
+              icon={<DocumentCheckIcon className="w-6 h-6" />}
+              bgGradient="from-orange-500 to-orange-600"
+              trend={stats.strongHires > 0 ? "positive" : "neutral"}
+              trendValue="+5%"
+            />
+          </div>
+        </div>
+
+        {/* MAIN CONTENT GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* LEFT COLUMN - JOBS & APPLICATIONS */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* ACTIVE JOBS TABLE */}
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              {/* HEADER */}
+              <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900 mb-1">
+                      Active Job Postings
+                    </h2>
+                    <p className="text-sm text-gray-600">
+                      {stats.openJobs} positions currently open
+                    </p>
+                  </div>
+
                   <Link
-                    href="/dashboard/recruiter/jobs/new"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#39b7fb] text-white rounded-lg hover:bg-[#39b7fb]/90 transition"
+                    href="/dashboard/recruiter/jobs"
+                    className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-[#39b7fb] hover:bg-[#39b7fb]/5 rounded-lg transition"
                   >
-                    <PlusIcon className="w-4 h-4" />
-                    Create Job
+                    View all
+                    <ChevronRightIcon className="w-4 h-4" />
                   </Link>
-                }
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-500">
-                    <tr className="border-b border-gray-100">
-                      <th className="px-5 py-3 text-left font-medium">Job</th>
-                      <th className="px-5 py-3 text-left font-medium">
-                        Status
-                      </th>
-                      <th className="px-5 py-3 text-left font-medium">
-                        Created
-                      </th>
-                      <th className="px-5 py-3 text-left font-medium">
-                        Applications
-                      </th>
-                      <th className="px-5 py-3 text-right font-medium">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
+                </div>
+              </div>
 
-                  <tbody className="divide-y divide-gray-100">
-                    {jobs
-                      .filter((job) => job.status === "open")
-                      .slice(0, 5)
-                      .map((job) => (
-                        <tr
-                          key={job.id}
-                          className="hover:bg-gray-50 transition"
-                        >
-                          <td className="px-5 py-4">
-                            <Link
-                              href={`/dashboard/recruiter/jobs/${job.id}`}
-                              className="font-medium text-gray-900 hover:text-[#39b7fb] capitalize"
-                            >
-                              <div>{job.title}</div>
-                              <div className="text-xs text-gray-500">
-                                {job.openings_count} openings
+              {jobs.length === 0 ? (
+                <EmptyState
+                  icon={<BriefcaseIcon className="w-10 h-10" />}
+                  title="No job postings yet"
+                  description="Get started by creating your first job posting and start attracting top talent"
+                  action={
+                    <Link
+                      href="/dashboard/recruiter/jobs/new"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#39b7fb] text-white rounded-lg hover:bg-[#2ea8e8] transition font-medium"
+                    >
+                      <PlusIcon className="w-5 h-5" />
+                      Create Your First Job
+                    </Link>
+                  }
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full">
+                    <thead className="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                          Job Title
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                          Status
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                          Posted
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                          Applications
+                        </th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="divide-y divide-gray-100">
+                      {jobs
+                        .filter((job) => job.status === "open")
+                        .slice(0, 5)
+                        .map((job) => (
+                          <tr
+                            key={job.id}
+                            className="hover:bg-gray-50 transition-colors group"
+                          >
+                            <td className="px-6 py-4">
+                              <Link
+                                href={`/dashboard/recruiter/jobs/${job.id}`}
+                                className="block"
+                              >
+                                <div className="font-semibold text-gray-900 group-hover:text-[#39b7fb] transition">
+                                  {job.title}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-0.5">
+                                  {job.openings_count}{" "}
+                                  {job.openings_count === 1
+                                    ? "opening"
+                                    : "openings"}
+                                </div>
+                              </Link>
+                            </td>
+
+                            <td className="px-6 py-4">
+                              <StatusBadge status={job.status} />
+                            </td>
+
+                            <td className="px-6 py-4 text-sm text-gray-600">
+                              {new Date(job.created_at).toLocaleDateString(
+                                "en-US",
+                                {
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )}
+                            </td>
+
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#39b7fb]/10 text-[#39b7fb] text-sm font-bold">
+                                  {job.applicationCount}
+                                </span>
                               </div>
-                            </Link>
-                          </td>
+                            </td>
 
-                          <td className="px-5 py-4">
-                            <StatusBadge status={job.status} size="sm" />
-                          </td>
-
-                          <td className="px-5 py-4 text-gray-500">
-                            {new Date(job.created_at).toLocaleDateString()}
-                          </td>
-
-                          <td className="px-5 py-4 font-medium text-gray-700">
-                            {job.applicationCount}
-                          </td>
-
-                          <td className="px-5 py-4 text-right">
-                            <Link
-                              href={`/dashboard/recruiter/jobs/${job.id}`}
-                              className="inline-flex items-center gap-1 text-sm text-[#39b7fb] hover:underline"
-                            >
-                              <EyeIcon className="w-4 h-4" />
-                              View
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* RECENT APPLICATIONS */}
-          <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-            {/* HEADER */}
-            <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
-              <div>
-                <h2 className="font-semibold text-gray-900">
-                  Recent Applications
-                </h2>
-                <p className="text-sm text-gray-500 mt-0.5">
-                  {stats.newApplications} require attention
-                </p>
-              </div>
-
-              <Link
-                href="/dashboard/recruiter/applications"
-                className="text-sm font-medium text-[#39b7fb] hover:underline flex items-center gap-1"
-              >
-                View all
-                <ChevronRightIcon className="w-4 h-4" />
-              </Link>
+                            <td className="px-6 py-4 text-right">
+                              <Link
+                                href={`/dashboard/recruiter/jobs/${job.id}`}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-[#39b7fb] hover:bg-[#39b7fb]/5 rounded-lg transition font-medium"
+                              >
+                                <EyeIcon className="w-4 h-4" />
+                                View
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500">
-                  <tr className="border-b border-gray-100">
-                    <th className="px-5 py-3 text-left font-medium">
-                      Candidate
-                    </th>
-                    <th className="px-5 py-3 text-left font-medium">Job</th>
-                    <th className="px-5 py-3 text-left font-medium">Applied</th>
-                    <th className="px-5 py-3 text-right font-medium">Status</th>
-                  </tr>
-                </thead>
+            {/* RECENT APPLICATIONS */}
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              {/* HEADER */}
+              <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900 mb-1">
+                      Recent Applications
+                    </h2>
+                    <p className="text-sm text-gray-600">
+                      {stats.newApplications} awaiting review
+                    </p>
+                  </div>
 
-                <tbody className="divide-y divide-gray-100">
+                  <Link
+                    href="/dashboard/recruiter/applications"
+                    className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-[#39b7fb] hover:bg-[#39b7fb]/5 rounded-lg transition"
+                  >
+                    View all
+                    <ChevronRightIcon className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+
+              {applications.length === 0 ? (
+                <EmptyState
+                  icon={<ClipboardDocumentListIcon className="w-10 h-10" />}
+                  title="No applications yet"
+                  description="Applications will appear here once candidates start applying to your jobs"
+                  action={null}
+                />
+              ) : (
+                <div className="divide-y divide-gray-100">
                   {applications.slice(0, 5).map((app) => {
                     const first = app.candidate_profile?.first_name || "";
                     const last = app.candidate_profile?.last_name || "";
@@ -468,152 +513,198 @@ export default function RecruiterDashboard() {
                       `${first[0] || ""}${last[0] || ""}`.toUpperCase();
 
                     return (
-                      <tr
+                      <Link
                         key={app.id}
-                        className="hover:bg-gray-50 transition cursor-pointer"
-                        onClick={() =>
-                          (window.location.href = `/dashboard/recruiter/applications`)
-                        }
+                        href="/dashboard/recruiter/applications"
+                        className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors group"
                       >
-                        {/* CANDIDATE */}
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-full bg-[#b9e5ff] text-[#39b7fb] font-semibold flex items-center justify-center text-sm">
-                              {initials || "?"}
-                            </div>
-                            <div className="font-medium text-gray-900">
-                              <div>
-                                {first} {last}
-                              </div>
-                              {/* <div className="text-xs text-gray-500">{job.openings_count} openings</div> */}
-                            </div>
-                          </div>
-                        </td>
+                        {/* Avatar */}
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#39b7fb] to-[#2ea8e8] text-white font-bold flex items-center justify-center text-sm">
+                          {initials || "?"}
+                        </div>
 
-                        {/* JOB */}
-                        <td className="px-5 py-4 text-gray-600 capitalize">
-                          {app.job_posting?.title}
-                        </td>
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-gray-900 group-hover:text-[#39b7fb] transition">
+                            {first} {last}
+                          </p>
+                          <p className="text-sm text-gray-600 truncate">
+                            Applied for {app.job_posting?.title}
+                          </p>
+                        </div>
 
-                        {/* APPLIED */}
-                        <td className="px-5 py-4 text-gray-500">
-                          {new Date(app.applied_at).toLocaleDateString()} ·{" "}
-                          {new Date(app.applied_at).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </td>
-
-                        {/* STATUS */}
-                        <td className="px-5 py-4 text-right">
+                        {/* Time & Status */}
+                        <div className="text-right flex-shrink-0">
+                          <p className="text-xs text-gray-500 mb-1">
+                            {new Date(app.applied_at).toLocaleDateString(
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                              },
+                            )}
+                          </p>
                           <StatusBadge
                             status={app.application_status}
                             size="sm"
                           />
-                        </td>
-                      </tr>
+                        </div>
+                      </Link>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* SIDEBAR - QUICK LINKS & AI INTERVIEWS */}
-
-        <div className="space-y-4">
-          {/* QUICK LINKS */}
-          <div className="bg-white border border-gray-100 rounded-xl p-5">
-            <h2 className="font-semibold text-gray-900 mb-4">Quick Links</h2>
-
-            <div className="space-y-2">
-              <QuickLink
-                href="/dashboard/recruiter/jobs"
-                icon={<BriefcaseIcon className="w-5 h-5" />}
-                label="All Job Postings"
-                badge={stats.totalJobs}
-              />
-
-              <QuickLink
-                href="/dashboard/recruiter/applications"
-                icon={<ClipboardDocumentListIcon className="w-5 h-5" />}
-                label="Applications"
-                badge={stats.totalApplications}
-              />
-
-              <QuickLink
-                href="/dashboard/recruiter/applications?status=applied"
-                icon={<ClockIcon className="w-5 h-5" />}
-                label="Pending Review"
-                badge={stats.newApplications}
-                badgeColor="blue"
-              />
-
-              <QuickLink
-                href="/dashboard/recruiter/jobs?status=open"
-                icon={<CheckCircleIcon className="w-5 h-5" />}
-                label="Open Positions"
-                badge={stats.openJobs}
-                badgeColor="green"
-              />
-
-              <QuickLink
-                href="/dashboard/recruiter/interviews"
-                icon={<SparklesIcon className="w-5 h-5" />}
-                label="AI Interviews"
-                badge={stats.aiInterviews}
-                badgeColor="#39b7fb"
-              />
+                </div>
+              )}
             </div>
           </div>
 
-          {/* AI INTERVIEW STATUS */}
-          <div className="bg-white border border-gray-100 rounded-xl p-5">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="p-2 rounded-lg bg-[#e8f6fe]">
-                <SparklesIcon className="w-6 h-6 text-[#39b7fb]" />
+          {/* RIGHT SIDEBAR */}
+          <div className="space-y-6">
+            {/* QUICK LINKS */}
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Quick Actions
+                </h3>
               </div>
 
-              <div>
-                <h2 className="font-semibold text-gray-900">
-                  AI Interview Status
-                </h2>
-                <p className="text-sm text-gray-500">
-                  Automated screening insights
-                </p>
+              <div className="p-2">
+                <QuickLink
+                  href="/dashboard/recruiter/jobs"
+                  icon={<BriefcaseIcon className="w-5 h-5" />}
+                  label="All Jobs"
+                  badge={stats.totalJobs}
+                />
+
+                <QuickLink
+                  href="/dashboard/recruiter/applications"
+                  icon={<ClipboardDocumentListIcon className="w-5 h-5" />}
+                  label="All Applications"
+                  badge={stats.totalApplications}
+                />
+
+                <QuickLink
+                  href="/dashboard/recruiter/applications?status=applied"
+                  icon={<ClockIcon className="w-5 h-5" />}
+                  label="Pending Review"
+                  badge={stats.newApplications}
+                  badgeColor="amber"
+                />
+
+                <QuickLink
+                  href="/dashboard/recruiter/jobs?status=open"
+                  icon={<CheckCircleIcon className="w-5 h-5" />}
+                  label="Open Positions"
+                  badge={stats.openJobs}
+                  badgeColor="emerald"
+                />
+
+                <QuickLink
+                  href="/dashboard/recruiter/interviews"
+                  icon={<SparklesIcon className="w-5 h-5" />}
+                  label="AI Interviews"
+                  badge={stats.aiInterviews}
+                  badgeColor="purple"
+                />
               </div>
             </div>
 
-            <div className="space-y-3">
-              <StatusRow
-                label="Configured Jobs"
-                subLabel="AI enabled"
-                value={stats.aiInterviews}
-                valueColor="text-[#39b7fb]"
-              />
+            {/* AI INTERVIEW INSIGHTS */}
+            <div className="bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-200 rounded-xl overflow-hidden">
+              <div className="p-6">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-[#39b7fb] to-[#2ea8e8]">
+                    <SparklesIcon className="w-6 h-6 text-white" />
+                  </div>
 
-              <StatusRow
-                label="Completed Interviews"
-                subLabel="Finished attempts"
-                value={stats.completedInterviews}
-                valueColor="text-green-600"
-              />
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">
+                      AI Insights
+                    </h3>
+                    <p className="text-sm text-gray-600">Automated screening</p>
+                  </div>
+                </div>
 
-              <StatusRow
-                label="Strong Hires"
-                subLabel="AI recommended"
-                value={stats.strongHires}
-                valueColor="text-[#39b7fb]"
-              />
+                <div className="space-y-3">
+                  <InsightRow
+                    icon={<BriefcaseIcon className="w-4 h-4" />}
+                    label="Active AI Interviews"
+                    value={stats.aiInterviews}
+                    bgColor="bg-blue-100"
+                    textColor="text-blue-700"
+                  />
+
+                  <InsightRow
+                    icon={<CheckCircleIcon className="w-4 h-4" />}
+                    label="Completed"
+                    value={stats.completedInterviews}
+                    bgColor="bg-emerald-100"
+                    textColor="text-emerald-700"
+                  />
+
+                  <InsightRow
+                    icon={<DocumentCheckIcon className="w-4 h-4" />}
+                    label="Recommended"
+                    value={stats.strongHires}
+                    bgColor="bg-purple-100"
+                    textColor="text-purple-700"
+                  />
+                </div>
+
+                <Link
+                  href="/dashboard/recruiter/interviews"
+                  className="block mt-6 w-full py-3 rounded-xl text-center text-sm font-bold text-white bg-gradient-to-r from-[#39b7fb] to-[#2ea8e8] transition-all"
+                >
+                  View All Interviews
+                </Link>
+              </div>
             </div>
 
-            <Link
-              href="/dashboard/recruiter/interviews"
-              className="block mt-6 w-full py-3 rounded-lg text-center text-sm font-medium text-white bg-[#39b7fb] hover:bg-[#2ea8e8] transition"
-            >
-              View All Interviews
-            </Link>
+            {/* HELP & RESOURCES */}
+            {/* <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="p-6">
+                <h3 className="text-lg font-bold text-gray-900 mb-4">
+                  Need Help?
+                </h3>
+
+                <div className="space-y-3 text-sm">
+                  <a
+                    href="#"
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                      📚
+                    </div>
+                    <span className="font-medium text-gray-700 group-hover:text-[#39b7fb]">
+                      Documentation
+                    </span>
+                  </a>
+
+                  <a
+                    href="#"
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
+                      💬
+                    </div>
+                    <span className="font-medium text-gray-700 group-hover:text-[#39b7fb]">
+                      Contact Support
+                    </span>
+                  </a>
+
+                  <a
+                    href="#"
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">
+                      🎥
+                    </div>
+                    <span className="font-medium text-gray-700 group-hover:text-[#39b7fb]">
+                      Video Tutorials
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div> */}
           </div>
         </div>
       </div>
@@ -624,63 +715,23 @@ export default function RecruiterDashboard() {
 const MetricCard = ({
   title,
   value,
-  description,
+  subtitle,
   icon,
-  color = "blue",
+  bgGradient,
   trend,
+  trendValue,
 }) => {
-  const colorMap = {
-    blue: {
-      bg: "bg-[#39b7fb]/10",
-      text: "text-[#39b7fb]",
-      border: "border-[#39b7fb]/20",
-    },
-    green: {
-      bg: "bg-green-50",
-      text: "text-green-600",
-      border: "border-green-200",
-    },
-    purple: {
-      bg: "bg-[#39b7fb]",
-      text: "text-[#39b7fb]",
-      border: "border-[#39b7fb20]",
-    },
-    indigo: {
-      bg: "bg-[#39b7fb]/10",
-      text: "text-[#39b7fb]",
-      border: "border-[#39b7fb]/20",
-    },
-  };
-
-  const colors = colorMap[color] || colorMap.blue;
-
   return (
-    <div
-      className={`bg-white border ${colors.border} rounded-xl p-5
-      transition-all duration-200 hover:shadow-md hover:-translate-y-0.5`}
-    >
-      {/* ICON + TREND */}
-      <div className="flex items-start justify-between mb-4">
-        <div
-          className={`p-2.5 rounded-lg ${colors.bg} ${colors.text} flex items-center justify-center`}
-        >
-          {icon}
-        </div>
-        {trend === "positive" && (
-          <div className="flex items-center gap-1 text-xs font-medium text-green-600">
-            <ArrowTrendingUpIcon className="w-4 h-4" />
-            <span>Up</span>
-          </div>
-        )}
+    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1">
+      {/* Gradient Header */}
+      <div className={` p-4 text-gray-700`}>
+        <div className="text-3xl font-bold">{value}</div>
+        <div className="text-sm font-medium">{title}</div>
       </div>
 
-      {/* CONTENT */}
-      <div className="space-y-1">
-        <p className="text-2xl font-semibold text-gray-900 leading-tight">
-          {value}{" "}
-          <span className="text-sm font-medium text-gray-500">{title}</span>
-        </p>
-        {description && <p className="text-xs text-gray-400">{description}</p>}
+      {/* White Footer */}
+      <div className="px-4 py-3 bg-white">
+        <p className="text-xs text-gray-600">{subtitle}</p>
       </div>
     </div>
   );
@@ -689,21 +740,20 @@ const MetricCard = ({
 const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
   const badgeColors = {
     gray: "bg-gray-100 text-gray-700",
-    blue: "bg-blue-100 text-blue-700",
-    green: "bg-green-100 text-green-700",
-    purple: "bg-purple-100 text-[#39b7fb]",
+    amber: "bg-amber-100 text-amber-700",
+    emerald: "bg-emerald-100 text-emerald-700",
+    purple: "bg-purple-100 text-purple-700",
   };
 
   return (
     <Link
       href={href}
-      className="flex items-center justify-between px-4 py-3 rounded-lg hover:bg-gray-50 transition group"
+      className="flex items-center justify-between px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors group"
     >
       <div className="flex items-center gap-3">
         <div className="text-gray-400 group-hover:text-[#39b7fb] transition">
           {icon}
         </div>
-
         <span className="font-medium text-gray-700 group-hover:text-[#39b7fb] transition">
           {label}
         </span>
@@ -711,7 +761,7 @@ const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
 
       {badge !== undefined && (
         <span
-          className={`min-w-[28px] text-center px-2 py-0.5 rounded-full text-xs font-medium ${badgeColors[badgeColor]}`}
+          className={`min-w-[32px] text-center px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColors[badgeColor]}`}
         >
           {badge}
         </span>
@@ -723,66 +773,68 @@ const QuickLink = ({ href, icon, label, badge, badgeColor = "gray" }) => {
 const StatusBadge = ({ status, size = "default" }) => {
   const statusConfig = {
     open: {
-      color: "bg-green-100 text-green-800 border border-green-200",
-      icon: <CheckCircleIcon className="w-3 h-3" />,
+      color: "bg-emerald-100 text-emerald-700 border border-emerald-200",
+      label: "Active",
+      icon: "●",
     },
     draft: {
-      color: "bg-gray-100 text-gray-800 border border-gray-200",
-      icon: <PencilIcon className="w-3 h-3" />,
+      color: "bg-gray-100 text-gray-700 border border-gray-200",
+      label: "Draft",
+      icon: "○",
     },
     closed: {
-      color: "bg-red-100 text-red-800 border border-red-200",
-      icon: <XCircleIcon className="w-3 h-3" />,
+      color: "bg-rose-100 text-rose-700 border border-rose-200",
+      label: "Closed",
+      icon: "●",
     },
     applied: {
-      color: "bg-blue-100 text-blue-800 border border-blue-200",
-      icon: <ClockIcon className="w-3 h-3" />,
+      color: "bg-blue-100 text-blue-700 border border-blue-200",
+      label: "New",
+      icon: "●",
     },
     shortlisted: {
-      color: "bg-green-100 text-green-800 border border-green-200",
-      icon: <CheckCircleIcon className="w-3 h-3" />,
+      color: "bg-emerald-100 text-emerald-700 border border-emerald-200",
+      label: "Shortlisted",
+      icon: "✓",
     },
     rejected: {
-      color: "bg-red-100 text-red-800 border border-red-200",
-      icon: <XCircleIcon className="w-3 h-3" />,
+      color: "bg-rose-100 text-rose-700 border border-rose-200",
+      label: "Rejected",
+      icon: "✕",
     },
   };
 
-  const config = statusConfig[status] || {
-    color: "bg-gray-100 text-gray-800 border border-gray-200",
-    icon: <ClockIcon className="w-3 h-3" />,
-  };
-
+  const config = statusConfig[status] || statusConfig.applied;
   const sizeClasses =
-    size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-xs";
+    size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-medium ${sizeClasses} ${config.color}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg font-semibold ${sizeClasses} ${config.color}`}
     >
-      {config.icon}
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      <span>{config.icon}</span>
+      {config.label}
     </span>
   );
 };
 
 const EmptyState = ({ icon, title, description, action }) => (
-  <div className="p-8 text-center">
-    <div className="inline-flex items-center justify-center w-12 h-12 bg-gray-100 rounded-full text-gray-400 mb-4">
+  <div className="p-12 text-center">
+    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl text-gray-400 mb-5">
       {icon}
     </div>
-    <h3 className="font-medium text-gray-900 mb-2">{title}</h3>
-    <p className="text-sm text-gray-500 mb-4 max-w-sm mx-auto">{description}</p>
+    <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
+    <p className="text-sm text-gray-600 mb-6 max-w-md mx-auto">{description}</p>
     {action}
   </div>
 );
 
-const StatusRow = ({ label, subLabel, value, valueColor }) => (
-  <div className="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-lg">
-    <div>
-      <p className="text-sm font-medium text-gray-700">{label}</p>
-      <p className="text-xs text-gray-500">{subLabel}</p>
+const InsightRow = ({ icon, label, value, bgColor, textColor }) => (
+  <div className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200">
+    <div className="flex items-center gap-3">
+      <div className={`p-2 ${bgColor} rounded-lg ${textColor}`}>{icon}</div>
+      <span className="text-sm font-medium text-gray-700">{label}</span>
     </div>
-    <div className={`text-xl font-bold ${valueColor}`}>{value}</div>
+    <span className={`text-lg font-bold ${textColor}`}>{value}</span>
   </div>
 );
