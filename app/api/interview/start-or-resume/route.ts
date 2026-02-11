@@ -62,13 +62,17 @@ export async function POST(request: Request) {
       .from("job_application")
       .select(
         `
-    id,
-    application_status,
-    candidate_id,
-    job_posting (
-      job_interview ( id )
-    )
-    `,
+        id,
+        application_status,
+        candidate_id,
+        job_posting (
+          id,
+          title,
+          description,
+          skills_required,
+          job_interview ( id )
+        )
+      `,
       )
       .eq("id", job_application_id)
       .single();
@@ -83,8 +87,9 @@ export async function POST(request: Request) {
     }
 
     // ❌ Interview mismatch
-    const jobPosting = application.job_posting?.[0];
-    const interviewIdFromApplication = jobPosting?.job_interview?.[0]?.id;
+    const jobPosting = application.job_posting;
+    const interviewIdFromApplication = jobPosting?.job_interview?.id;
+    console.log("Debug: interviewIdFromApplication =", interviewIdFromApplication);
 
     if (interviewIdFromApplication !== job_interview_id) {
       return jsonError("Interview does not belong to this application", 403);
@@ -163,16 +168,32 @@ export async function POST(request: Request) {
       });
     }
 
+    // Fetch conversation history (empty for first question, but structure is ready)
+    const { data: previousMessages } = await supabase
+      .from("interview_message")
+      .select("role, content, sequence_no")
+      .eq("interview_attempt_id", attempt.id)
+      .order("sequence_no");
+
+    const conversationHistory = previousMessages?.map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+    })) || [];
+
     // Generate first question with OpenAI
     let question;
     let retryCount = 0;
     const maxRetries = 1;
-    // Use standard OpenAI model names
-    let model = "gpt-4o-mini";
+    let model = "gpt-4o"; // Using GPT-4o for better natural conversation
 
     while (retryCount <= maxRetries) {
       try {
-        const systemPrompt = buildSystemPrompt(interview, 1);
+        // Build system prompt with job posting context
+        const systemPrompt = buildSystemPrompt(
+          interview,
+          1,
+          jobPosting, // Pass job posting for context
+        );
 
         const completion = await openai.chat.completions.create(
           {
@@ -182,20 +203,26 @@ export async function POST(request: Request) {
                 role: "system",
                 content: systemPrompt,
               },
+              ...conversationHistory, // Include conversation history
               {
                 role: "user",
                 content: "Start the interview by asking the first question.",
               },
             ],
+            temperature: 0.7, // Add variability for natural responses
             max_tokens: 250,
           },
           {
-            signal: AbortSignal.timeout(15000),
+            signal: AbortSignal.timeout(20000), // Increased timeout for GPT-4o
           },
         );
 
         question = completion.choices[0].message.content;
+        
+        // Validate response quality
         validateOpenAIResponse({ output_text: question });
+        validateInterviewerResponse(question);
+        
         break;
       } catch (err) {
         retryCount++;
@@ -204,9 +231,8 @@ export async function POST(request: Request) {
             `OpenAI failed after ${maxRetries + 1} attempts: ${err.message}`,
           );
         }
-        // Fallback explanation: usually 4o-mini is best effectively,
-        // but we can try 3.5-turbo if 4o-mini fails
-        model = "gpt-3.5-turbo";
+        // Fallback to gpt-4o-mini if gpt-4o fails
+        model = "gpt-4o-mini";
       }
     }
 
@@ -246,5 +272,42 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Start/resume error:", err);
     return jsonError("Internal server error", 500, err.message);
+  }
+}
+
+/**
+ * Validates that the AI response doesn't contain robotic language
+ */
+function validateInterviewerResponse(text: string): void {
+  if (!text || typeof text !== "string") {
+    throw new Error("Invalid interviewer response format");
+  }
+
+  const roboticPhrases = [
+    "as an ai",
+    "i cannot",
+    "i'm just a",
+    "my purpose is",
+    "i am programmed",
+    "i don't have personal",
+    /question \d+ of \d+/i,
+    /\d+\/\d+ questions?/i,
+  ];
+
+  const lowerText = text.toLowerCase();
+  const hasRoboticLanguage = roboticPhrases.some((phrase) => {
+    if (phrase instanceof RegExp) {
+      return phrase.test(lowerText);
+    }
+    return lowerText.includes(phrase);
+  });
+
+  if (hasRoboticLanguage) {
+    throw new Error("AI response contained robotic language - regenerating");
+  }
+
+  // Ensure it's asking a question
+  if (!text.includes("?")) {
+    throw new Error("AI response must contain a question");
   }
 }

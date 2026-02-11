@@ -96,13 +96,13 @@ export default function CandidateInterviewsPage() {
       if (error) console.error(error);
 
       const withInterviews = (data || []).filter((row) => {
-        const interview = row.job_posting?.[0]?.job_interview?.[0];
+        const interview = row.job_posting.job_interview
         return interview && interview.status === "active";
       });
 
       const sorted = [...withInterviews].sort((a, b) => {
-        const aStatus = a.interview_attempt?.[0]?.status || "not_started";
-        const bStatus = b.interview_attempt?.[0]?.status || "not_started";
+        const aStatus = a.interview_attempt?.status || "not_started";
+        const bStatus = b.interview_attempt?.status || "not_started";
 
         return STATUS_PRIORITY[aStatus] - STATUS_PRIORITY[bStatus];
       });
@@ -217,7 +217,7 @@ const Toggle = ({ active, children, onClick }) => (
 );
 
 const InterviewCard = ({ row }) => {
-  const interview = row.job_posting?.[0]?.job_interview?.[0];
+  const interview = row.job_posting?.job_interview;
   const attempt = row.interview_attempt?.[0];
   const isExpired = (() => {
     if (!attempt || attempt.status === "completed") return false;
@@ -317,7 +317,7 @@ const InterviewTable = ({ rows, showActionColumn = true }) => {
 
         <tbody className="divide-y divide-gray-200">
           {rows.map((row) => {
-            const interview = row.job_posting?.[0]?.job_interview?.[0];
+            const interview = row.job_posting?.job_interview;
             const attempt = row.interview_attempt?.[0];
             const isExpired = (() => {
               if (!attempt || attempt.status === "completed") return false;

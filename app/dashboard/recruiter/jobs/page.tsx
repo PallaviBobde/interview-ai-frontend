@@ -15,6 +15,9 @@ import RecruiterJobCard from "../../../components/jobs/RecruiterJobCard";
 import Button from "../../../components/ui/Button";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
+import relativeTime from "dayjs/plugin/relativeTime";
+
+dayjs.extend(relativeTime);
 
 /* ---------- View Toggle ---------- */
 const Toggle = ({ active, children, onClick }) => (
@@ -222,6 +225,7 @@ export default function RecruiterJobsPage() {
                         }`
                       : "—"}
                   </td>
+
 
                   {/* POSTED */}
                   <td className="px-5 py-4 text-center text-gray-500">

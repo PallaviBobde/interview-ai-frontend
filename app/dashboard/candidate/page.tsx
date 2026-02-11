@@ -148,19 +148,19 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 p-4 md:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100/60 max-w-7xl mx-auto px-4 py-6 space-y-6">
       {/* HEADER */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Candidate Dashboard
-          </h1>
-          <p className="text-gray-600">
             Welcome back{profile?.first_name ? `, ${profile.first_name}` : ""}
+          </h1>
+          <p className="text-gray-600 text-sm">
+            Track your applications and complete AI interviews
           </p>
         </div>
 
-        <div className="text-sm text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600">
           {new Date().toLocaleDateString("en-US", {
             weekday: "long",
             month: "long",
@@ -213,29 +213,21 @@ export default function CandidateDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* LEFT */}
         <div className="lg:col-span-2 space-y-4">
-          {interviews.length === 0 ? (
-            <div className="bg-white border border-dashed border-gray-200 rounded-xl py-12 text-center">
-              <p className="text-sm text-gray-500">You’re all caught up!</p>
-              <p className="mt-1 text-xs text-gray-400">
-                No pending interviews at the moment
-              </p>
-            </div>
-          ) : (
-            <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+          {interviews.length !== 0 && (
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-gray-900">
-                    Your Interviews
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Pending AI Interviews
                   </h2>
-                  <p className="text-xs text-gray-500">
-                    Interviews waiting for your response
+                  <p className="text-sm text-gray-600">
+                    Complete them to boost your chances
                   </p>
                 </div>
 
                 <Button
                   href="/dashboard/candidate/interviews"
                   variant="secondary"
-                  size="sm"
                   rightIcon={<ChevronRightIcon className="w-4 h-4" />}
                 >
                   View all
@@ -254,40 +246,41 @@ export default function CandidateDashboard() {
                   return (
                     <div
                       key={row.id}
-                      className="px-4 py-4 flex items-center justify-between gap-4 hover:bg-gray-50 transition"
+                      className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition group"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="font-medium text-gray-900 truncate">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3 mb-1">
+                          <h3 className="font-semibold text-gray-900 group-hover:text-[#39b7fb] transition truncate">
                             {row.job_posting.title}
-                          </p>
+                          </h3>
 
                           <span
-                            className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium ${status.color}`}
+                            className={`px-3 py-1 text-xs rounded-lg font-semibold ${status.color}`}
                           >
                             {status.label}
                           </span>
                         </div>
 
-                        <p className="mt-1 text-xs text-gray-500">
-                          {interview.interview_type} ·{" "}
-                          {interview.difficulty_level} ·{" "}
-                          {interview.total_questions} questions ·{" "}
+                        <p className="text-sm text-gray-600">
+                          {interview.interview_type} •{" "}
+                          {interview.difficulty_level}
+                        </p>
+
+                        <p className="text-xs text-gray-500 mt-1">
+                          {interview.total_questions} Questions •{" "}
                           {interview.time_limit_min} min
                         </p>
                       </div>
 
-                      <div className="shrink-0">
-                        <Button
-                          href={`/interviews/${interview.id}?applicationId=${row.id}`}
-                          target="_blank"
-                          size="sm"
-                          variant="primary"
-                          rightIcon={<ChevronRightIcon className="w-4 h-4" />}
-                        >
-                          {attempt ? "Resume" : "Start"}
-                        </Button>
-                      </div>
+                      <Button
+                        href={`/interviews/${interview.id}?applicationId=${row.id}`}
+                        target="_blank"
+                        size="sm"
+                        className="whitespace-nowrap"
+                        rightIcon={<ChevronRightIcon className="w-4 h-4" />}
+                      >
+                        {attempt ? "Resume" : "Start"}
+                      </Button>
                     </div>
                   );
                 })}
@@ -296,13 +289,13 @@ export default function CandidateDashboard() {
           )}
 
           {/* RECOMMENDED JOBS */}
-          <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-            <div className="px-4 py-4 border-b flex items-center justify-between bg-gray-50">
+          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white flex justify-between items-center">
               <div>
-                <h2 className="text-sm font-semibold text-gray-900">
+                <h2 className="text-lg font-bold text-gray-900">
                   Recommended Jobs
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm text-gray-600">
                   Roles that match your profile
                 </p>
               </div>
@@ -310,7 +303,6 @@ export default function CandidateDashboard() {
               <Button
                 href="/dashboard/candidate/jobs"
                 variant="secondary"
-                size="sm"
                 rightIcon={<ChevronRightIcon className="w-4 h-4" />}
               >
                 View all
@@ -329,30 +321,26 @@ export default function CandidateDashboard() {
                 {recommendedJobs.map((job) => (
                   <div
                     key={job.id}
-                    className="px-4 py-4 flex items-center justify-between gap-4
-             hover:bg-gray-50 transition"
+                    className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition group"
                   >
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900 truncate">
+                      <p className="font-semibold text-gray-900 group-hover:text-[#39b7fb] transition truncate">
                         {job.title}
                       </p>
-
-                      <p className="mt-1 text-xs text-gray-500">
-                        {job.location || "Remote"} ·{" "}
+                      <p className="text-sm text-gray-600">
+                        {job.location || "Remote"} •{" "}
                         {job.employment_type?.replace("_", " ")}
                       </p>
                     </div>
 
-                    <div className="shrink-0">
-                      <Button
-                        href="/dashboard/candidate/jobs"
-                        size="sm"
-                        variant="primary"
-                        rightIcon={<ChevronRightIcon className="w-4 h-4" />}
-                      >
-                        View details
-                      </Button>
-                    </div>
+                    <Button
+                      href="/dashboard/candidate/jobs"
+                      size="sm"
+                      variant="primary"
+                      rightIcon={<ChevronRightIcon className="w-4 h-4" />}
+                    >
+                      View
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -361,34 +349,42 @@ export default function CandidateDashboard() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white border border-gray-100 rounded-xl p-5">
-            <div className="mb-4">
-              <h2 className="text-sm font-semibold text-gray-900">
-                Quick Links
-              </h2>
-              <p className="text-xs text-gray-500">Frequently used actions</p>
+          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white flex justify-between items-center">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">
+                  Quick Links
+                </h2>
+                <p className="text-sm text-gray-600">
+                  Frequently used actions
+                </p>
+              </div>
             </div>
 
             <QuickLink
               href="/dashboard/candidate/profile"
               label="My Profile"
               icon={<UserIcon className="w-5 h-5" />}
+              badge={stats.completed}
             />
             <QuickLink
               href="/dashboard/candidate/applications"
               label="Applications"
               icon={<ClipboardDocumentListIcon className="w-5 h-5" />}
+              badge={stats.applications}
             />
             <QuickLink
               href="/dashboard/candidate/jobs"
               label="Browse Jobs"
               icon={<BriefcaseIcon className="w-5 h-5" />}
+              badge={stats.recommended}
             />
             <QuickLink
               href="/dashboard/candidate/interviews"
               label="AI Interviews"
               icon={<SparklesIcon className="w-5 h-5" />}
-            />
+              badge={stats.assigned}
+            /> 
           </div>
         </div>
       </div>
@@ -396,65 +392,43 @@ export default function CandidateDashboard() {
   );
 }
 
-const MetricCard = ({ title, value, icon, subtitle }) => (
-  <div
-    className="
-  bg-white border border-gray-100 rounded-xl
-  p-5 flex items-center gap-4
-  hover:shadow-sm transition
-"
-  >
-    {/* Icon */}
-    <div className="shrink-0">
-      <div className="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
-        {icon}
+const MetricCard = ({ title, value, subtitle, icon }) => {
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+      <div className="flex items-center justify-between mb-4">
+        <div className="p-3 bg-gray-100 rounded-xl text-gray-600">{icon}</div>
+        <ArrowTrendingUpIcon className="w-4 h-4 text-gray-400" />
+      </div>
+
+      <div>
+        <p className="text-3xl font-bold text-gray-900">{value}</p>
+        <p className="text-sm font-medium text-gray-700">{title}</p>
+        {subtitle && <p className="text-xs text-gray-500 mt-1">{subtitle}</p>}
       </div>
     </div>
+  );
+};
 
-    {/* Content */}
-    <div className="min-w-0">
-      <p className="mt-1 text-2xl font-semibold text-gray-900">
-        {value}{" "}
-        <span className="text-xs font-medium text-gray-500">{title}</span>{" "}
-      </p>
+const QuickLink = ({ href, label, icon, badge }) => {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between px-4 py-3 rounded-lg hover:bg-gray-50 transition group"
+    >
+      <div className="flex items-center gap-3">
+        <div className="text-gray-400 group-hover:text-[#39b7fb] transition">
+          {icon}
+        </div>
+        <span className="font-medium text-gray-700 group-hover:text-[#39b7fb] transition">
+          {label}
+        </span>
+      </div>
 
-      {subtitle && <p className="mt-0.5 text-xs text-gray-400">({subtitle})</p>}
-    </div>
-  </div>
-);
-
-const QuickLink = ({ href, label, icon }) => (
-  <Link
-    href={href}
-    className="
-      group flex items-center justify-between
-      px-4 py-3 rounded-lg border border-gray-100 mb-1
-      hover:border-gray-200 hover:bg-gray-50
-      transition
-    "
-  >
-    <div className="flex items-center gap-3">
-      <span
-        className="
-        p-2 rounded-lg bg-gray-50 text-gray-600
-        group-hover:bg-white group-hover:text-gray-900
-        transition
-      "
-      >
-        {icon}
-      </span>
-
-      <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">
-        {label}
-      </span>
-    </div>
-
-    <ChevronRightIcon
-      className="
-      w-4 h-4 text-gray-700
-      group-hover:text-gray-900
-      transition
-    "
-    />
-  </Link>
-);
+      {badge !== undefined && (
+        <span className="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold">
+          {badge}
+        </span>
+      )}
+    </Link>
+  );
+};

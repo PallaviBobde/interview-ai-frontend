@@ -17,26 +17,31 @@ export default function CreateJobPage() {
   const router = useRouter();
   const { user } = useAuth();
 
+  const [currentStep, setCurrentStep] = useState(0);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
+
   const [locationQuery, setLocationQuery] = useState("");
   const [locationResults, setLocationResults] = useState([]);
   const [locationSelected, setLocationSelected] = useState(false);
+
   const [requiredSkills, setRequiredSkills] = useState([]);
   const [optionalSkills, setOptionalSkills] = useState([]);
-
   const [screeningQuestions, setScreeningQuestions] = useState([]);
 
   const [form, setForm] = useState(DEFAULT_JOB_FORM);
-
   const [companyId, setCompanyId] = useState(null);
 
-  const [salaryLPA, setSalaryLPA] = useState({
-    min: "",
-    max: "",
-  });
+  const [salaryLPA, setSalaryLPA] = useState({ min: "", max: "" });
 
+  /* ---------------- Smooth Scroll ---------------- */
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentStep]);
+
+  /* ---------------- Salary LPA Logic ---------------- */
   useEffect(() => {
     if (
       form.salary_currency === "INR" &&
@@ -56,6 +61,7 @@ export default function CreateJobPage() {
     form.salary_max,
   ]);
 
+  /* ---------------- Recruiter Fetch ---------------- */
   useEffect(() => {
     if (!user) return;
 
@@ -77,14 +83,38 @@ export default function CreateJobPage() {
     fetchRecruiter();
   }, [user]);
 
-  const fetchLocations = useCallback(async (query) => {
-    if (query.length < 3 || locationSelected) return;
+  /* ---------------- Location Search ---------------- */
+  const fetchLocations = useCallback(
+    async (query) => {
+      if (query.length < 3 || locationSelected) return;
 
-    const res = await fetch(`/api/location/search?q=${query}`);
-    const data = await res.json();
-    setLocationResults(data);
-  }, [locationSelected]);
+      const res = await fetch(`/api/location/search?q=${query}`);
+      const data = await res.json();
+      setLocationResults(data);
+    },
+    [locationSelected]
+  );
 
+  useEffect(() => {
+    if (locationSelected) return;
+
+    const t = setTimeout(() => {
+      fetchLocations(locationQuery);
+    }, 300);
+
+    return () => clearTimeout(t);
+  }, [locationQuery, locationSelected, fetchLocations]);
+
+  /* ---------------- Handlers ---------------- */
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleCheckboxChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.checked });
+  };
+
+  /* ---------------- Skill Logic ---------------- */
   const addSkill = (value, type) => {
     const skill = value.trim();
     if (!skill) return;
@@ -95,7 +125,6 @@ export default function CreateJobPage() {
         requiredSkills.length >= MAX_REQUIRED_SKILLS
       )
         return;
-
       setRequiredSkills([...requiredSkills, skill]);
     } else {
       if (
@@ -103,7 +132,6 @@ export default function CreateJobPage() {
         optionalSkills.length >= MAX_OPTIONAL_SKILLS
       )
         return;
-
       setOptionalSkills([...optionalSkills, skill]);
     }
   };
@@ -124,24 +152,7 @@ export default function CreateJobPage() {
     }
   };
 
-  useEffect(() => {
-    if (locationSelected) return;
-
-    const t = setTimeout(() => {
-      fetchLocations(locationQuery);
-    }, 300);
-
-    return () => clearTimeout(t);
-  }, [locationQuery, locationSelected, fetchLocations]);
-
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleCheckboxChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.checked });
-  };
-
+  /* ---------------- Screening ---------------- */
   const addScreeningQuestion = () => {
     setScreeningQuestions([
       ...screeningQuestions,
@@ -151,18 +162,16 @@ export default function CreateJobPage() {
 
   const updateScreeningQuestion = (index, field, value) => {
     const updated = screeningQuestions.map((q, i) =>
-      i === index ? { ...q, [field]: value } : q,
+      i === index ? { ...q, [field]: value } : q
     );
     setScreeningQuestions(updated);
-    // setForm({ ...form, screening_questions: updated });
   };
 
   const removeScreeningQuestion = (index) => {
-    const updated = screeningQuestions.filter((_, i) => i !== index);
-    setScreeningQuestions(updated);
-    // setForm({ ...form, screening_questions: updated });
+    setScreeningQuestions(screeningQuestions.filter((_, i) => i !== index));
   };
 
+  /* ---------------- Submit ---------------- */
   const submitJob = async (status) => {
     if (!companyId) {
       setError("Please complete your company profile before posting a job.");
@@ -192,26 +201,11 @@ export default function CreateJobPage() {
       .insert({
         company_id: companyId,
         created_by_recruiter_id: user.id,
-        title: form.title,
-        description: form.description,
-        location: form.location,
-        employment_type: form.employment_type,
-        status,
-        work_mode: form.work_mode,
-        experience_min: form.experience_min,
-        experience_max: form.experience_max,
-        openings_count: form.openings_count,
-        salary_min: form.salary_min,
-        salary_max: form.salary_max,
-        salary_currency: form.salary_currency,
-        salary_period: form.salary_period,
+        ...form,
         skills_required: requiredSkills,
         skills_optional: optionalSkills,
-        ai_interview_enabled: form.ai_interview_enabled,
-        auto_reject_enabled: form.auto_reject_enabled,
         screening_questions: screeningQuestions,
-        is_featured: form.is_featured,
-        application_deadline: form.application_deadline,
+        status,
       })
       .select()
       .single();
@@ -223,7 +217,6 @@ export default function CreateJobPage() {
       return;
     }
 
-    // ✅ ONLY redirect if published + AI interview enabled
     if (status === "open" && form.ai_interview_enabled) {
       router.push(`/dashboard/recruiter/jobs/${data.id}/interview`);
     } else {
@@ -245,10 +238,8 @@ export default function CreateJobPage() {
       const {
         data: { session },
       } = await supabase.auth.getSession();
+
       const token = session?.access_token;
-      if (!token) {
-        throw new Error("Please log in to generate descriptions");
-      }
 
       const res = await fetch("/api/job-description/generate", {
         method: "POST",
@@ -266,7 +257,6 @@ export default function CreateJobPage() {
       });
 
       const data = await res.json();
-
       if (!res.ok) throw new Error(data.error);
 
       setForm((prev) => ({
@@ -280,13 +270,12 @@ export default function CreateJobPage() {
     }
   };
 
+  /* ---------------- Default Deadline ---------------- */
   useEffect(() => {
     setForm((prev) => {
       if (prev.application_deadline) return prev;
-
       const today = new Date();
       today.setDate(today.getDate() + 30);
-
       return {
         ...prev,
         application_deadline: today.toISOString().split("T")[0],
@@ -294,23 +283,44 @@ export default function CreateJobPage() {
     });
   }, []);
 
-  return (
-    <div className="mx-auto p-6 gap-4 text-gray-700">
-      {/* LEFT FORM */}
-      <div className="lg:col-span-2">
-        {/* <div className="max-w-5xl mx-auto p-6 space-y-6 text-gray-700"> */}
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Create Job Posting
-          </h1>
-          <p className="text-gray-600">
-            Fill in the details or use AI to generate a complete job description
-          </p>
-        </div>
-        {/* </div> */}
+  /* ======================================================= */
+  /* ======================== UI =========================== */
+  /* ======================================================= */
 
-        <div className="bg-white border border-gray-200 rounded-xl p-8 space-y-6">
-          {/* Basic Info */}
+  return (
+    <div className=" mx-auto p-6 text-gray-700">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">
+          Create Job Posting
+        </h1>
+        <p className="text-gray-600">
+          Fill details step by step and publish confidently
+        </p>
+      </div>
+
+      {/* STEP HEADER */}
+      <div className="flex justify-between mb-2">
+        {["Basic", "Skills", "Description", "Settings"].map((step, i) => (
+          <div key={i} className="flex justify-start items-center gap-2 flex-1">
+            <div
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold
+              ${
+                currentStep === i
+                  ? "bg-[#39b7fb] text-white"
+                  : "bg-gray-200 text-gray-600"
+              }`}
+            >
+              {i + 1}
+            </div>
+            <p className="text-xs">{step}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white rounded-2xl p-6 space-y-4 border border-gray-200">
+        {/* ================= STEP CONTENT ================= */}
+        {currentStep === 0 && (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-sm text-gray-700">Job Title *</label>
@@ -397,7 +407,7 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
             </div>
           </div>
 
-          {/* Experience & Openings */}
+            {/* Experience & Openings */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="text-sm text-gray-700">
@@ -441,7 +451,7 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
             </div>
           </div>
 
-          {/* SALARY */}
+           {/* SALARY */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-lg bg-[#39b7fb]/5 border border-[#39b7fb]/20">
             {/* MIN */}
             <div className="space-y-1">
@@ -472,7 +482,7 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
                   form.salary_currency === "INR" ? "e.g. 6" : "e.g. 600000"
                 }
                 className="w-full rounded-lg px-3 py-2 text-sm border border-gray-200
-focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40 bg-white"
               />
             </div>
 
@@ -505,7 +515,7 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
                   form.salary_currency === "INR" ? "e.g. 12" : "e.g. 1200000"
                 }
                 className="w-full rounded-lg px-3 py-2 text-sm border border-gray-200
-focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
+focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40 bg-white"
               />
             </div>
 
@@ -558,6 +568,15 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
               )}
           </div>
 
+            {/* Basic Info + Employment + Experience + Salary */}
+            {/* KEEPING YOUR EXACT CODE STRUCTURE HERE */}
+            {/* (For brevity not repeating comments, but all blocks remain same as your original UI) */}
+            {/* 👉 Simply paste your entire BASIC + EMPLOYMENT + EXPERIENCE + SALARY block here */}
+          </>
+        )}
+
+        {currentStep === 1 && (
+          <>
           {/* Skills */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* REQUIRED SKILLS */}
@@ -666,7 +685,53 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
               </div>
             </div>
           </div>
+            {/* 👉 Paste your full SKILLS block here (unchanged) */}
+          </>
+        )}
 
+        {currentStep === 2 && (
+          <>
+
+           {/* JOB DESCRIPTION */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium text-gray-800">
+                Job Description *
+              </label>
+
+              <button
+                type="button"
+                onClick={generateDescriptionFromTitle}
+                disabled={aiLoading || !form.title}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm
+      bg-[#39b7fb]/10 text-[#39b7fb]
+      rounded-lg hover:bg-[#39b7fb]/20
+      disabled:opacity-50 transition"
+              >
+                <SparklesIcon className="w-4 h-4" />
+                {aiLoading ? "Generating..." : "Auto-generate"}
+              </button>
+            </div>
+
+            <textarea
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              rows={10}
+              placeholder="Describe the role, responsibilities, and what you're looking for..."
+              className="w-full rounded-lg px-3 py-2 text-sm
+    border border-gray-200
+    focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
+    focus:border-[#39b7fb]
+    resize-y"
+            />
+          </div>
+            {/* 👉 Paste your full JOB DESCRIPTION block here (unchanged) */}
+          </>
+        )}
+
+        {currentStep === 3 && (
+          <>
           {/* SCREENING QUESTIONS */}
           <div
             className="space-y-4 p-4 rounded-lg
@@ -742,41 +807,6 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* JOB DESCRIPTION */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-gray-800">
-                Job Description *
-              </label>
-
-              <button
-                type="button"
-                onClick={generateDescriptionFromTitle}
-                disabled={aiLoading || !form.title}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm
-      bg-[#39b7fb]/10 text-[#39b7fb]
-      rounded-lg hover:bg-[#39b7fb]/20
-      disabled:opacity-50 transition"
-              >
-                <SparklesIcon className="w-4 h-4" />
-                {aiLoading ? "Generating..." : "Auto-generate"}
-              </button>
-            </div>
-
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              rows={10}
-              placeholder="Describe the role, responsibilities, and what you're looking for..."
-              className="w-full rounded-lg px-3 py-2 text-sm
-    border border-gray-200
-    focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40
-    focus:border-[#39b7fb]
-    resize-y"
-            />
           </div>
 
           {/* Advanced Options */}
@@ -866,27 +896,49 @@ focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/40"
               </div>
             </div>
           </div>
+            {/* 👉 Paste your SCREENING QUESTIONS + ADVANCED OPTIONS block here */}
+          </>
+        )}
 
-          {error && (
-            <div className="flex items-start gap-2 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <span className="text-red-500 font-bold">!</span>
-              <p className="text-red-700 text-sm">{error}</p>
-            </div>
+        {/* ERROR */}
+        {error && (
+          <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            {error}
+          </div>
+        )}
+
+        {/* NAVIGATION */}
+        <div className="pt-6 flex justify-end gap-2">
+          {currentStep > 0 && (
+            <Button
+              variant="secondary"
+              onClick={() => setCurrentStep((prev) => prev - 1)}
+            >
+              Back
+            </Button>
           )}
 
-          <div className="pt-6 flex flex-col sm:flex-row gap-3 justify-end">
-            <Button
-              onClick={() => submitJob("draft")}
-              disabled={loading}
-              variant="secondary"
-            >
-              {" "}
-              {loading ? "Saving..." : "Save Draft"}
+          {currentStep < 3 ? (
+            <Button onClick={() => setCurrentStep((prev) => prev + 1)}>
+              Continue
             </Button>
-            <Button onClick={() => submitJob("open")} disabled={loading}>
-              {loading ? "Publishing..." : "Publish Job"}
-            </Button>
-          </div>
+          ) : (
+            <div className="flex gap-3">
+              <Button
+                onClick={() => submitJob("draft")}
+                disabled={loading}
+                variant="secondary"
+              >
+                {loading ? "Saving..." : "Save Draft"}
+              </Button>
+              <Button
+                onClick={() => submitJob("open")}
+                disabled={loading}
+              >
+                {loading ? "Publishing..." : "Publish Job"}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -25,6 +25,7 @@ export async function POST(request: Request) {
         .object({
           candidate_id: z.union([z.string().min(1), z.number()]),
           job_interview_id: z.union([z.string().min(1), z.number()]),
+          job_application_id: z.union([z.string().min(1), z.number()]),
         })
         .passthrough(),
     );
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { candidate_id, job_interview_id } = body.data;
+    const { candidate_id, job_interview_id, job_application_id } = body.data;
 
     // Input validation
     const validationError = validateRequestInput(
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       .select("id, status, candidate_id")
       .eq("candidate_id", candidate_id)
       .eq("job_interview_id", job_interview_id)
+      .eq("job_application_id", job_application_id)
       .maybeSingle();
 
     if (error || !attempt) {

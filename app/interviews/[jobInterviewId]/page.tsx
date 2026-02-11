@@ -225,7 +225,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       }
 
       // ❌ Interview mismatch
-      const interview = data.job_posting?.[0]?.job_interview?.[0];
+      const interview = data.job_posting?.job_interview;
 
       if (!interview || String(interview.id) !== jobInterviewId) {
         alert("Invalid interview for this application.");
@@ -462,6 +462,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           body: JSON.stringify({
             candidate_id: user.id,
             job_interview_id: Number(jobInterviewId),
+            job_application_id: jobApplicationId, // ADD THIS
           }),
         });
       }
@@ -759,17 +760,17 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       setMessages([{ role: "ai", content: data.question }]);
       setStatus("AI_SPEAKING");
 
-      if (!isSpeakingRef.current) {
-        playAI(
-          "Hello. I will be conducting your interview today. Please answer clearly and take a moment before responding. Let us begin.",
-          () => {
-            lastSpokenRef.current = null;
-            playAI(data.question, () => {
-              setStatus("READY_TO_LISTEN");
-            });
-          },
-        );
-      }
+      // if (!isSpeakingRef.current) {
+      //   playAI(
+      //     "Hello. I will be conducting your interview today. Please answer clearly and take a moment before responding. Let us begin.",
+      //     () => {
+      //       lastSpokenRef.current = null;
+      //       playAI(data.question, () => {
+      //         setStatus("READY_TO_LISTEN");
+      //       });
+      //     },
+      //   );
+      // }
     } catch (error) {
       console.error("Start interview error:", error);
       setStatus("IDLE");
@@ -821,7 +822,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       }
 
       setInterviewMeta({
-        jobTitle: data.job_posting?.[0]?.title || "",
+        jobTitle: data.job_posting?.title || "",
         interviewTitle: data.title,
         interviewType: data.interview_type,
         difficulty: data.difficulty_level,

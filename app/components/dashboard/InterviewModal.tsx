@@ -87,6 +87,8 @@ export function InterviewModal({ attempt, onClose }) {
       .then(({ data }) => setEvaluation(data));
   }, [attempt.id]);
 
+  console.log("Evaluation:", attempt);
+
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
       <div className="bg-gray-50 rounded-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-2xl">
