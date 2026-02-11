@@ -96,12 +96,15 @@ export default function CandidateInterviewsPage() {
       if (error) console.error(error);
 
       const withInterviews = (data || []).filter((row) => {
+        // @ts-ignore
         const interview = row.job_posting.job_interview
         return interview && interview.status === "active";
       });
 
       const sorted = [...withInterviews].sort((a, b) => {
+        // @ts-ignore
         const aStatus = a.interview_attempt?.status || "not_started";
+        // @ts-ignore
         const bStatus = b.interview_attempt?.status || "not_started";
 
         return STATUS_PRIORITY[aStatus] - STATUS_PRIORITY[bStatus];

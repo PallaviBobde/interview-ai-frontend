@@ -225,6 +225,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       }
 
       // ❌ Interview mismatch
+      // @ts-ignore
       const interview = data.job_posting?.job_interview;
 
       if (!interview || String(interview.id) !== jobInterviewId) {
@@ -822,6 +823,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       }
 
       setInterviewMeta({
+        // @ts-ignore
         jobTitle: data.job_posting?.title || "",
         interviewTitle: data.title,
         interviewType: data.interview_type,

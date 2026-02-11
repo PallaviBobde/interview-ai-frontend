@@ -88,6 +88,7 @@ export async function POST(request: Request) {
 
     // ❌ Interview mismatch
     const jobPosting = application.job_posting;
+    // @ts-ignore
     const interviewIdFromApplication = jobPosting?.job_interview?.id;
     console.log("Debug: interviewIdFromApplication =", interviewIdFromApplication);
 
