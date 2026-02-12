@@ -17,7 +17,7 @@ export default function CandidateJobCard({
   job,
   isApplied = false,
   applying = false,
-  onApply=() => {},
+  onApply = () => {},
   viewOnly = false,
 }) {
   const router = useRouter();
@@ -43,12 +43,20 @@ export default function CandidateJobCard({
 
   const formatSalary = () => {
     if (!job.salary_min || !job.salary_max) return null;
-    
-    const yearlyMin = job.salary_period === "monthly" ? job.salary_min * 12 : job.salary_min;
-    const yearlyMax = job.salary_period === "monthly" ? job.salary_max * 12 : job.salary_max;
-    
+
+    const yearlyMin =
+      job.salary_period === "monthly" ? job.salary_min * 12 : job.salary_min;
+    const yearlyMax =
+      job.salary_period === "monthly" ? job.salary_max * 12 : job.salary_max;
+
     return `₹${(yearlyMin / 100000).toFixed(1)} - ${(yearlyMax / 100000).toFixed(1)} LPA`;
   };
+
+  const isClosed =
+    job.application_deadline &&
+    dayjs(job.application_deadline).isBefore(dayjs(), "day");
+
+  // if (isClosed) return null;
 
   return (
     <>
@@ -75,13 +83,47 @@ export default function CandidateJobCard({
         )}
 
         {/* Closing Soon Badge */}
-        {isClosingSoon && (
+        {!isClosed && isClosingSoon && (
           <div className="absolute top-0 left-0 z-10">
             <div className="px-2 py-1 bg-gradient-to-r from-rose-50 to-pink-50 rounded-br-lg">
               <div className="flex items-center gap-1.5">
                 <ClockIcon className="w-3 h-3 text-rose-600 flex-shrink-0" />
                 <span className="text-xs text-rose-700 font-medium tracking-wide whitespace-nowrap">
-                  {daysUntilDeadline <= 0 ? "Closes Today" : `Closes in ${daysUntilDeadline}d`}
+                  {daysUntilDeadline <= 0
+                    ? "Closes Today"
+                    : `Closes in ${daysUntilDeadline}d`}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Deadline Badge */}
+        {job.application_deadline && (
+          <div className="absolute top-0 left-0 z-10">
+            <div
+              className={`px-2 py-1 rounded-br-lg ${
+                isClosed
+                  ? "bg-gradient-to-r from-gray-100 to-gray-200"
+                  : "bg-gradient-to-r from-rose-50 to-pink-50"
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <ClockIcon
+                  className={`w-3 h-3 flex-shrink-0 ${
+                    isClosed ? "text-gray-600" : "text-rose-600"
+                  }`}
+                />
+                <span
+                  className={`text-xs font-medium tracking-wide whitespace-nowrap ${
+                    isClosed ? "text-gray-700" : "text-rose-700"
+                  }`}
+                >
+                  {isClosed
+                    ? "Closed"
+                    : daysUntilDeadline <= 0
+                      ? "Closes Today"
+                      : `Closes in ${daysUntilDeadline}d`}
                 </span>
               </div>
             </div>
@@ -131,7 +173,7 @@ export default function CandidateJobCard({
 
               {/* Job Title */}
               <div className="group/title ">
-                <h2 className="text-lg font-semibold text-gray-900 line-clamp-2 break-words group-hover/title:text-blue-600 transition-colors mb-2">
+                <h2 className="text-lg font-semibold text-gray-900 line-clamp-2 break-words group-hover/title:text-[#39b7fb] transition-colors mb-2">
                   {job.title}
                 </h2>
               </div>
@@ -143,7 +185,9 @@ export default function CandidateJobCard({
             {job.experience_min !== null && (
               <span className="flex items-center gap-1.5 whitespace-nowrap">
                 {/* <UserIcon className="w-4 h-4 text-gray-400" /> */}
-                <span className="font-medium text-gray-700">{job.experience_min}</span>
+                <span className="font-medium text-gray-700">
+                  {job.experience_min}
+                </span>
                 {job.experience_max ? `– ${job.experience_max}` : "+"} yrs
               </span>
             )}
@@ -151,7 +195,9 @@ export default function CandidateJobCard({
             {job.salary_min && job.salary_max && (
               <span className="flex items-center gap-1.5 whitespace-nowrap">
                 {/* <CurrencyRupeeIcon className="w-4 h-4 text-gray-400" /> */}
-                <span className="font-medium text-gray-700">{formatSalary()}</span>
+                <span className="font-medium text-gray-700">
+                  {formatSalary()}
+                </span>
               </span>
             )}
 
@@ -214,7 +260,10 @@ export default function CandidateJobCard({
             )}
 
             {/* CTA Buttons - Clean and prominent */}
-            <div className="flex items-center justify-end gap-3" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="flex items-center justify-end gap-3"
+              onClick={(e) => e.stopPropagation()}
+            >
               {viewOnly ? (
                 <div className="flex items-center gap-2">
                   <Button
@@ -233,37 +282,45 @@ export default function CandidateJobCard({
                     <span className="font-medium">Applied</span>
                   </div>
                   <Link
-                  href={"/dashboard/candidate/applications"}
-                    className="text-xs text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                    href={"/dashboard/candidate/applications"}
+                    className="text-xs text-[#39b7fb]  hover:underline transition-colors"
                   >
                     View application status →
                   </Link>
                 </div>
               ) : (
                 <div className="flex flex-col items-end gap-2">
-                  <Button
-                    onClick={onApply}
-                    disabled={applying}
-                    className="group/btn min-w-[140px]"
-                    isLoading={applying}
-                  >
-                    {applying ? (
-                      <span className="flex items-center gap-2">
-                        <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
-                        Applying...
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        Apply Now
-                        <ArrowRightIcon className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                      </span>
-                    )}
-                  </Button>
+                  {isClosed ? (
+                    <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-100 text-gray-600 border border-gray-200">
+                      <ClockIcon className="w-5 h-5" />
+                      <span className="font-medium">Applications Closed</span>
+                    </div>
+                  ) : (
+                    <Button
+                      onClick={onApply}
+                      disabled={applying}
+                      className="group/btn min-w-[140px]"
+                      isLoading={applying}
+                    >
+                      {applying ? (
+                        <span className="flex items-center gap-2">
+                          <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                          Applying...
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-2">
+                          Apply Now
+                          <ArrowRightIcon className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                        </span>
+                      )}
+                    </Button>
+                  )}
                   {job.application_deadline && (
                     <span className="text-xs text-gray-500 hidden sm:block">
                       {isClosingSoon && daysUntilDeadline > 0 && (
                         <span className="text-rose-600 font-medium">
-                          ⚠️ Only {daysUntilDeadline} day{daysUntilDeadline !== 1 ? 's' : ''} left
+                          ⚠️ Only {daysUntilDeadline} day
+                          {daysUntilDeadline !== 1 ? "s" : ""} left
                         </span>
                       )}
                     </span>
@@ -273,20 +330,6 @@ export default function CandidateJobCard({
             </div>
           </div>
         </div>
-
-        {/* Applied Status Overlay */}
-        {/* {isApplied && !viewOnly && (
-          <div className="absolute bottom-0 right-0">
-            <div className="px-2 py-1 bg-gradient-to-r from-emerald-50 to-green-50 rounded-tl-lg">
-              <div className="flex items-center gap-1.5">
-                <CheckCircleIcon className="w-3 h-3 text-emerald-600 flex-shrink-0" />
-                <span className="text-xs text-emerald-700 font-medium tracking-wide whitespace-nowrap">
-                  Applied
-                </span>
-              </div>
-            </div>
-          </div>
-        )} */}
       </article>
     </>
   );

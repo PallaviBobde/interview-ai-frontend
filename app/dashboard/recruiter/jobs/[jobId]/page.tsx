@@ -56,7 +56,7 @@ const StatusBadge = ({ status }) => {
 /* ---------------- SKILL BADGE ---------------- */
 const SkillBadge = ({ skill, type = "required" }) => {
   const styles = {
-    required: "bg-[#39b7fb]/10 text-[#39b7fb] border-transparent",
+    required: "bg-[#39b7fb]/10 text-[#39b7fb] border-[#39b7fb]/20",
     optional: "bg-gray-50 text-gray-600 border-gray-200",
   };
 
@@ -249,7 +249,7 @@ export default function JobDetailPage() {
         </div>
 
         {/* Hero Section - Modern Card */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 mb-4 shadow-sm">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 mb-4">
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
             {/* Left Content */}
             <div className="flex-1 min-w-0">
@@ -321,7 +321,7 @@ export default function JobDetailPage() {
           {/* Left Content - Main Job Details */}
           <div className="lg:col-span-2 space-y-5">
             {/* Description Card */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
                 Job Description
               </h2>
@@ -333,7 +333,7 @@ export default function JobDetailPage() {
             {/* Skills Card */}
             {(job.skills_required?.length > 0 ||
               job.skills_optional?.length > 0) && (
-              <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+              <div className="bg-white rounded-xl border border-gray-200 p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
                   Skills & Requirements
                 </h2>
@@ -368,7 +368,7 @@ export default function JobDetailPage() {
 
             {/* Screening Questions Card */}
             {job?.screening_questions?.length > 0 && (
-              <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+              <div className="bg-white rounded-xl border border-gray-200 p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
                   Screening Questions
                 </h2>
@@ -389,7 +389,7 @@ export default function JobDetailPage() {
           {/* Right Sidebar - Actions & Details */}
           <aside className="lg:sticky lg:top-24 h-fit space-y-5">
             {/* Actions Card */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h3 className="text-sm font-medium text-gray-900 mb-4">
                 Quick Actions
               </h3>
@@ -425,7 +425,7 @@ export default function JobDetailPage() {
             </div>
 
             {/* Company Card */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h3 className="text-sm font-medium text-gray-900 mb-4">
                 Company Information
               </h3>
@@ -463,7 +463,7 @@ export default function JobDetailPage() {
             </div>
 
             {/* Job Details Card */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h3 className="text-sm font-medium text-gray-900 mb-4">
                 Job Details
               </h3>
@@ -543,7 +543,7 @@ export default function JobDetailPage() {
             </div>
 
             {/* Settings Card */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h3 className="text-sm font-medium text-gray-900 mb-4">
                 Interview Settings
               </h3>

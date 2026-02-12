@@ -15,18 +15,21 @@ import {
   PhoneXMarkIcon,
   PlayIcon,
   VideoCameraIcon,
+  MicrophoneIcon,
+  ComputerDesktopIcon,
 } from "@heroicons/react/24/solid";
-import { useAuth } from "../../../providers/AuthProvider";
-import Button from "../../components/ui/Button";
-import { supabase } from "../../../lib/supabaseClient";
 import {
-  BriefcaseIcon,
-  ClipboardDocumentCheckIcon,
   ClockIcon,
   ExclamationTriangleIcon,
   ShieldCheckIcon,
   UserIcon,
+  SparklesIcon,
+  CheckCircleIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
+import { useAuth } from "../../../providers/AuthProvider";
+import Button from "../../components/ui/Button";
+import { supabase } from "../../../lib/supabaseClient";
 import InterviewShell from "../../components/interview/InterviewShell";
 import { AIAvatar, DesktopOnlyGate, StageWrapper } from "./InterviewUI";
 import { getSpeechRecognition, isDesktopDevice } from "./interviewUtils";
@@ -91,13 +94,18 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     "not_shortlisted" | "invalid" | null
   >(null);
 
+  const [hasExistingAttempt, setHasExistingAttempt] = useState(false);
+
   // Refs for cleanup and state management
   const interviewTimerRef = useRef<NodeJS.Timeout | null>(null);
   const answerTimerRef = useRef<NodeJS.Timeout | null>(null);
   const listeningLock = useRef(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  // const videoRef = useRef<HTMLVideoElement>(null);
+  const instructionVideoRef = useRef<HTMLVideoElement>(null);
+const liveVideoRef = useRef<HTMLVideoElement>(null);
+
   const endingRef = useRef(false);
   const answerFinalizedRef = useRef(false);
   const activeQuestionRef = useRef<string | null>(null);
@@ -243,6 +251,18 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
       // ✅ All good
       setCheckingAccess(false);
+
+      // 🔎 Check if interview attempt already exists
+      const { data: attempt } = await supabase
+        .from("interview_attempt")
+        .select("id")
+        .eq("job_interview_id", jobInterviewId)
+        .eq("candidate_id", user.id)
+        .maybeSingle();
+
+      if (attempt) {
+        setHasExistingAttempt(true);
+      }
     };
 
     runAccessCheck();
@@ -351,6 +371,12 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       });
 
       streamRef.current = stream;
+      (window as any).__interviewStream = stream;
+      // if (videoRef.current) {
+      //   videoRef.current.srcObject = stream;
+      //   videoRef.current.play().catch(() => {});
+      // }
+
       attachMediaTrackListeners(stream); // ✅ ADD THIS
 
       await enterFullscreen();
@@ -364,17 +390,37 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     }
   }, [attachMediaTrackListeners, enterFullscreen]);
 
-  // Video stream setup
   useEffect(() => {
-    if (!videoRef.current || !streamRef.current) return;
+  const stream = streamRef.current;
+  if (!stream) return;
 
-    videoRef.current.srcObject = streamRef.current;
-    videoRef.current.onloadedmetadata = () => {
-      videoRef.current
-        ?.play()
-        .catch((e) => console.warn("Video autoplay blocked:", e));
-    };
-  }, [status]);
+  if (status === "WAITING" && instructionVideoRef.current) {
+    instructionVideoRef.current.srcObject = stream;
+    instructionVideoRef.current.play().catch(() => {});
+  }
+
+  if (
+    status !== "PERMISSION" &&
+    status !== "WAITING" &&
+    liveVideoRef.current
+  ) {
+    liveVideoRef.current.srcObject = stream;
+    liveVideoRef.current.play().catch(() => {});
+  }
+}, [status]);
+
+
+  // Video stream setup
+  // useEffect(() => {
+  //   if (!videoRef.current || !streamRef.current) return;
+
+  //   videoRef.current.srcObject = streamRef.current;
+  //   videoRef.current.onloadedmetadata = () => {
+  //     videoRef.current
+  //       ?.play()
+  //       .catch((e) => console.warn("Video autoplay blocked:", e));
+  //   };
+  // }, [status]);
 
   // Cleanup resources
   const cleanup = useCallback(async (): Promise<void> => {
@@ -948,8 +994,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   if (checkingAccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="bg-white border border-gray-100 rounded-xl px-6 py-4 text-sm text-gray-600 shadow-sm">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100/50">
+        <div className="bg-white border border-gray-200 rounded-xl px-6 py-4 text-sm text-gray-600 flex items-center gap-3">
+          <ArrowPathIcon className="w-4 h-4 text-[#39b7fb] animate-spin" />
           Verifying interview access…
         </div>
       </div>
@@ -965,7 +1012,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100/50">
       <InterviewShell stage={stage}>
         <StageWrapper active={stage === "permission"}>
           <PermissionStage
@@ -977,11 +1024,12 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
         <StageWrapper active={stage === "instructions"}>
           <InstructionStage
-            videoRef={videoRef}
+            videoRef={instructionVideoRef}
             onStart={startInterviewFromBackend}
             interviewMeta={interviewMeta}
             voice={voice}
             setVoice={setVoice}
+            hasExistingAttempt={hasExistingAttempt}
           />
         </StageWrapper>
 
@@ -989,7 +1037,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           <LiveInterviewStage
             status={status}
             lastAIMessage={lastAIMessage}
-            videoRef={videoRef}
+            videoRef={liveVideoRef}
             onEnd={endInterview}
             interviewSecondsLeft={interviewSecondsLeft}
             interviewMeta={interviewMeta}
@@ -1017,73 +1065,114 @@ const PermissionStage = ({
   onAllow,
   interviewMeta,
 }: PermissionStageProps): JSX.Element => (
-  <div className="h-full flex items-center justify-center p-6 bg-gray-50">
-    <div className="w-full max-w-lg bg-white border border-gray-100 rounded-xl shadow-sm p-6 space-y-6">
-      <div className="flex items-center justify-between text-xs text-gray-500">
-        <span className="font-medium text-gray-700">Step 1 of 3</span>
-        <span>Setup</span>
-      </div>
-
-      <div className="flex gap-3">
-        <div className="h-10 w-10 rounded-lg bg-[#39b7fb]/10 flex items-center justify-center">
-          <VideoCameraIcon className="h-5 w-5 text-[#39b7fb]" />
+  <div className="h-full flex items-center justify-center p-6">
+    <div className="w-full max-w-lg bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-6">
+      {/* Progress */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-gray-500 bg-white px-3 py-1.5 rounded-lg border border-gray-200">
+            Step 1 of 3
+          </span>
+          <span className="text-xs text-gray-400">Setup</span>
         </div>
-        <h1 className="text-lg font-semibold text-gray-900">
-          Camera & Microphone Access
-        </h1>
-      </div>
-
-      <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 space-y-2">
-        <div className="flex items-center gap-2 text-sm font-medium text-gray-800">
-          <ShieldCheckIcon className="h-4 w-4 text-green-600" />
-          Your privacy matters
+        <div className="flex items-center gap-1">
+          <ComputerDesktopIcon className="w-4 h-4 text-gray-300" />
+          <span className="text-xs text-gray-300">Desktop only</span>
         </div>
-        <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
-          <li>No video or audio is recorded or stored</li>
-          <li>Only your interview responses are evaluated</li>
-          <li>Your data is never shared publicly</li>
-        </ul>
       </div>
 
-      {interviewMeta && (
-        <div className="border border-gray-100 rounded-lg p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 capitalize">
-            <BriefcaseIcon className="h-4 w-4 text-gray-500" />
-            {interviewMeta.jobTitle}
+      {/* Header */}
+      <div className="flex items-start gap-4">
+        {/* <div className="p-3 rounded-xl bg-[#39b7fb]/10">
+          <VideoCameraIcon className="h-6 w-6 text-[#39b7fb]" />
+        </div> */}
+        <div>
+          <h1 className="text-xl font-semibold text-gray-900 mb-1">
+            Camera & Microphone Access
+          </h1>
+          <p className="text-sm text-gray-500">
+            Required for the AI interview to work
+          </p>
+        </div>
+      </div>
+
+      {/* Privacy Card */}
+      <div className="bg-gradient-to-r from-gray-50 to-white border border-gray-100 rounded-xl p-5">
+        <div className="flex items-start gap-3">
+          <div className="p-1.5 bg-white rounded-lg">
+            <ShieldCheckIcon className="h-5 w-5 text-emerald-600" />
           </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
+          <div>
+            <p className="text-sm font-medium text-gray-900 mb-1">
+              Your privacy is protected
+            </p>
+            <ul className="text-xs text-gray-500 space-y-1 list-disc list-inside">
+              <li>No video or audio is recorded or stored</li>
+              <li>Only your responses are evaluated by AI</li>
+              <li>Your data is never shared publicly</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Interview Meta */}
+      {interviewMeta && (
+        <div className="border border-gray-200 rounded-xl p-5 bg-gray-50/50">
+          <div className="flex items-center gap-2 mb-3">
+            {/* <BriefcaseIcon className="h-4 w-4 text-gray-500" /> */}
+            <span className="text-sm font-semibold text-gray-900 capitalize">
+              {interviewMeta.jobTitle}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700 capitalize">
               {interviewMeta.interviewType}
             </span>
-            <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
+            <span className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700 capitalize">
               {interviewMeta.difficulty}
             </span>
-            <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700">
+            <span className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700">
               {interviewMeta.totalQuestions} questions
             </span>
-            <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700">
+            <span className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700">
               {interviewMeta.durationMin} min
             </span>
           </div>
         </div>
       )}
 
+      {/* Error State */}
       {error && (
-        <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
-          {error}
+        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <ExclamationTriangleIcon className="h-5 w-5 text-rose-600 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-rose-800 mb-1">
+                Permission Required
+              </p>
+              <p className="text-xs text-rose-700">{error}</p>
+            </div>
+          </div>
         </div>
       )}
 
-      <div className="pt-2 space-y-2">
-        <Button className="w-full" onClick={onAllow}>
+      {/* Action */}
+      <div className="space-y-3 pt-2">
+        <Button
+          onClick={onAllow}
+          className="w-full bg-[#39b7fb] hover:bg-[#2aaae9] text-white py-3 px-4"
+          leftIcon={<VideoCameraIcon className="w-4 h-4" />}
+        >
           Allow Access & Continue
         </Button>
-        <p className="text-xs text-gray-500 text-center">
-          You&apos;ll be asked to confirm permissions in your browser
+        <p className="text-xs text-gray-400 text-center">
+          You'll be asked to confirm permissions in your browser
         </p>
       </div>
 
-      <p className="text-xs text-gray-300 text-center">Powered by TalenHire</p>
+      <p className="text-[10px] text-gray-300 text-center pt-2 border-t border-gray-100">
+        Powered by TalenHire AI
+      </p>
     </div>
   </div>
 );
@@ -1095,106 +1184,140 @@ interface InstructionStageProps {
   interviewMeta: InterviewMeta | null;
   voice: Voice;
   setVoice: Dispatch<SetStateAction<Voice>>;
+  hasExistingAttempt: boolean;
 }
 
 const InstructionStage = ({
   videoRef,
   onStart,
+  interviewMeta,
   voice,
   setVoice,
+  hasExistingAttempt,
 }: InstructionStageProps): JSX.Element => (
-  <div className="h-full flex items-center justify-center p-6 bg-gray-50">
-    <div className="w-full max-w-5xl bg-white border border-gray-100 rounded-xl shadow-sm grid md:grid-cols-2 gap-6 p-6">
+  <div className="h-full flex items-center justify-center p-6">
+    <div className="w-full max-w-6xl bg-white border border-gray-200 rounded-2xl grid md:grid-cols-2 gap-6 p-6 md:p-8">
+      {/* Left Column - Instructions */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span className="font-medium text-gray-700">Step 2 of 3</span>
-          <span>Instructions</span>
+        {/* Progress */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-gray-500 bg-white px-3 py-1.5 rounded-lg border border-gray-200">
+              Step 2 of 3
+            </span>
+            <span className="text-xs text-gray-400">Setup</span>
+          </div>
         </div>
 
-        <div className="flex gap-3">
-          <div className="h-10 w-10 rounded-lg bg-[#39b7fb]/10 flex items-center justify-center">
-            <ClipboardDocumentCheckIcon className="h-5 w-5 text-[#39b7fb]" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-lg font-semibold text-gray-900">
+        {/* Header */}
+        <div className="flex items-start gap-4">
+          {/* <div className="p-3 rounded-xl bg-[#39b7fb]/10">
+            <ClipboardDocumentCheckIcon className="h-6 w-6 text-[#39b7fb]" />
+          </div> */}
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">
               Interview Instructions
             </h2>
-            <p className="text-sm text-gray-600">
-              Please read these carefully before you begin.
+            <p className="text-sm text-gray-500">
+              Please read these carefully before you begin
             </p>
           </div>
         </div>
 
-        <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 space-y-2">
-          <p className="text-sm font-medium text-gray-800">
+        {/* Guidelines */}
+        <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
+          <p className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            {/* <span className="w-1.5 h-1.5 rounded-full bg-[#39b7fb]" /> */}
             Important guidelines
           </p>
-          <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
-            <li>Choose a quiet, well-lit environment</li>
-            <li>You only get one interview attempt</li>
-            <li>Do not leave fullscreen during the interview</li>
-            <li>Speak clearly and answer within the allotted time</li>
+          <ul className="space-y-2 text-sm text-gray-600">
+            <li className="flex items-start gap-2">
+              <CheckCircleIcon className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <span>Choose a quiet, well-lit environment</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircleIcon className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <span>You only get one interview attempt</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircleIcon className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <span>Do not leave fullscreen during the interview</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircleIcon className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+              <span>Speak clearly and answer within the allotted time</span>
+            </li>
           </ul>
         </div>
 
-        <div className="flex gap-3 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600 mt-0.5" />
-          <p className="text-sm text-yellow-800 leading-relaxed">
-            Leaving fullscreen or switching tabs will end the interview to
-            ensure fairness.
+        {/* Warning */}
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <ExclamationTriangleIcon className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-amber-800">
+              Leaving fullscreen or switching tabs will end the interview to
+              ensure fairness. You will receive one warning before the interview
+              is terminated.
+            </p>
+          </div>
+        </div>
+
+        {/* Voice Selection */}
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Choose AI voice
           </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={voice === "male" ? "primary" : "secondary"}
+              onClick={() => setVoice("male")}
+            >
+              Male
+            </Button>
+            <Button
+              variant={voice === "female" ? "primary" : "secondary"}
+              onClick={() => setVoice("female")}
+            >
+              Female
+            </Button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
-          <button
-            onClick={() => setVoice("male")}
-            className={`px-3 py-1 rounded-full border ${
-              voice === "male"
-                ? "bg-[#39b7fb] text-white border-[#39b7fb]"
-                : "bg-white text-gray-600 border-gray-300"
-            }`}
-          >
-            Male
-          </button>
-
-          <button
-            onClick={() => setVoice("female")}
-            className={`px-3 py-1 rounded-full border ${
-              voice === "female"
-                ? "bg-[#39b7fb] text-white border-[#39b7fb]"
-                : "bg-white text-gray-600 border-gray-300"
-            }`}
-          >
-            Female
-          </button>
-        </div>
-
-        <div className="pt-2 space-y-2">
+        {/* Action */}
+        <div className="space-y-3 pt-2">
           <Button
             onClick={onStart}
             leftIcon={<PlayIcon className="w-4 h-4" />}
-            className="w-full"
+            className="w-full bg-[#39b7fb] hover:bg-[#2aaae9] text-white py-3 px-4"
           >
-            Start Interview
+            {hasExistingAttempt ? "Resume Interview" : "Start Interview"}
           </Button>
-          {!isDesktopDevice() && (
-            <p className="text-xs text-red-500 text-center">
-              Desktop or laptop required to start the interview
-            </p>
-          )}
-
-          <p className="text-xs text-gray-500 text-center">
+          <p className="text-xs text-gray-400 text-center">
             Once started, the interview cannot be paused or restarted
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col justify-center gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-          <VideoCameraIcon className="h-4 w-4 text-gray-500" />
-          Camera Preview
+      {/* Right Column - Camera Preview */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-[#39b7fb]/10">
+            <VideoCameraIcon className="h-4 w-4 text-[#39b7fb]" />
+          </div>
+          <span className="text-sm font-medium text-gray-700">
+            Camera Preview
+          </span>
         </div>
-        <div className="w-full aspect-video bg-black rounded-xl overflow-hidden border border-gray-100">
+
+        <div className="relative aspect-video bg-black rounded-xl overflow-hidden border-2 border-gray-200">
+          {/* <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            className="w-full h-full object-cover scale-x-[-1]"
+          /> */}
+
           <video
             ref={videoRef}
             autoPlay
@@ -1202,7 +1325,13 @@ const InstructionStage = ({
             playsInline
             className="w-full h-full object-cover scale-x-[-1]"
           />
+
+          <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <span className="text-xs text-white">Live preview</span>
+          </div>
         </div>
+
         <p className="text-xs text-gray-500 text-center">
           Make sure your face is clearly visible and centered
         </p>
@@ -1231,101 +1360,183 @@ const LiveInterviewStage = ({
   interviewMeta,
   currentQuestion,
 }: LiveInterviewStageProps): JSX.Element => {
-  const formatTime = (seconds: number): string =>
-    `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  };
 
   const isListening = status === "LISTENING";
+  const isReadyToList = status === "READY_TO_LISTEN";
   const isAISpeaking = status === "AI_SPEAKING";
+  const isAIThinking = status === "AI_THINKING";
+
+  const timerColor =
+    interviewSecondsLeft < 60
+      ? "text-rose-600"
+      : interviewSecondsLeft < 180
+        ? "text-amber-600"
+        : "text-gray-900";
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-100">
-        <div className="space-y-0.5">
-          <h1 className="text-sm font-semibold text-gray-900">
-            {interviewMeta?.jobTitle || "AI Interview"}
-          </h1>
-          <p className="text-xs text-gray-500">
-            {interviewMeta?.interviewType} · {interviewMeta?.difficulty} ·{" "}
-            {interviewMeta?.totalQuestions} questions ·{" "}
-            {interviewMeta?.durationMin} min
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 text-xs text-gray-500 px-3 py-1 rounded-full border border-gray-200 bg-white">
-            <ClockIcon className="h-4 w-4 text-gray-400" />
-            {formatTime(interviewSecondsLeft)} left
+    <div className="h-full flex flex-col bg-white">
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
+        <div className="flex items-center gap-4">
+          <div className="p-2 rounded-lg bg-[#39b7fb]/10">
+            <SparklesIcon className="w-5 h-5 text-[#39b7fb]" />
           </div>
+          <div>
+            <h1 className="text-sm font-semibold text-gray-900">
+              {interviewMeta?.jobTitle || "AI Interview"}
+            </h1>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="text-xs text-gray-500 capitalize">
+                {interviewMeta?.interviewType}
+              </span>
+              <span className="w-1 h-1 bg-gray-300 rounded-full" />
+              <span className="text-xs text-gray-500 capitalize">
+                {interviewMeta?.difficulty}
+              </span>
+              <span className="w-1 h-1 bg-gray-300 rounded-full" />
+              <span className="text-xs text-gray-500">
+                {interviewMeta?.totalQuestions} questions
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          {/* Timer */}
+          <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg">
+            <ClockIcon className="w-4 h-4 text-gray-500" />
+            <span className={`text-sm font-mono font-medium ${timerColor}`}>
+              {formatTime(interviewSecondsLeft)}
+            </span>
+          </div>
+
+          {/* End Button */}
           <Button
             onClick={onEnd}
             variant="danger"
             size="sm"
             leftIcon={<PhoneXMarkIcon className="w-4 h-4" />}
+            className="bg-rose-600 hover:bg-rose-700 text-white border-0"
           >
             End
           </Button>
         </div>
       </div>
 
-      {lastAIMessage && (
-        <div className="px-6 pt-6">
-          <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-2xl px-4 py-4 shadow-sm">
-            {/* <p className="text-[10px] uppercase tracking-wide text-gray-400 font-medium">
-              Current Question
-            </p> */}
-            <p className="text-sm text-gray-700 leading-relaxed">
-              {currentQuestion}
-            </p>
+      {/* Current Question */}
+      {currentQuestion && (
+        <div className="px-6 py-4 bg-gradient-to-r from-[#39b7fb]/5 to-transparent border-b border-gray-100">
+          <div className="flex items-start gap-3 max-w-4xl">
+            <div className="p-1.5 rounded-lg bg-white border border-gray-200 mt-0.5">
+              <SparklesIcon className="w-4 h-4 text-[#39b7fb]" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-gray-500 mb-1">
+                Current Question
+              </p>
+              <p className="text-sm text-gray-900 leading-relaxed">
+                {currentQuestion}
+              </p>
+            </div>
           </div>
         </div>
       )}
 
-      <div className="flex-1 px-6 py-6 grid md:grid-cols-[1fr_1.3fr] gap-6">
+      {/* Main Content */}
+      <div className="flex-1 px-6 py-6 grid md:grid-cols-2 gap-6">
+        {/* AI Interviewer */}
         <div
-          className={`bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-4 transition-opacity ${
-            isListening
-              ? "border border-gray-100"
-              : "border-4 border-[#39b7fb]/50"
-          }`}
+          className={`
+          bg-white border rounded-2xl p-6 flex flex-col items-center justify-center gap-4
+          transition-all duration-300
+          ${
+            isListening || isReadyToList
+              ? "border-2 border-[#39b7fb]"
+              : "border-gray-200"
+          }
+        `}
         >
-          <AIAvatar speaking={isAISpeaking} />
-          <p className="text-sm font-medium text-gray-700">AI Interviewer</p>
+          <div className="relative">
+            <AIAvatar speaking={isAISpeaking} />
+            {isListening && (
+              <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full" />
+            )}
+          </div>
+
+          <p className="text-sm font-medium text-gray-900">AI Interviewer</p>
+
           {isAISpeaking && (
-            <span className="text-xs px-4 py-1.5 rounded-full bg-[#39b7fb]/10 text-[#39b7fb] flex items-center gap-2">
+            <span className="text-xs px-4 py-2 rounded-full bg-[#39b7fb]/10 text-[#39b7fb] flex items-center gap-2">
               <span className="w-2 h-2 bg-[#39b7fb] rounded-full animate-pulse" />
-              Speaking…
+              Speaking...
             </span>
           )}
-          {status === "AI_THINKING" && (
-            <span className="text-xs px-4 py-1.5 rounded-full bg-gray-100 text-gray-600">
-              Thinking…
+
+          {isAIThinking && (
+            <span className="text-xs px-4 py-2 rounded-full bg-gray-100 text-gray-600 flex items-center gap-2">
+              <ArrowPathIcon className="w-3 h-3 animate-spin" />
+              Thinking...
+            </span>
+          )}
+
+          {isReadyToList && !isListening && (
+            <span className="text-xs px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-2">
+              <MicrophoneIcon className="w-3 h-3" />
+              Ready to listen
             </span>
           )}
         </div>
 
-        <div
-          className={`relative rounded-2xl overflow-hidden bg-black transition-all duration-300 ${
-            isListening
-              ? "ring-4 ring-[#39b7fb]/50 shadow-lg"
-              : "border border-gray-100"
-          }`}
-        >
-          <div className="absolute top-4 left-4 z-10">
-            {(status === "READY_TO_LISTEN" || status === "LISTENING") && (
-              <span className="text-xs px-4 py-1.5 rounded-full bg-green-100 text-green-700">
-                Listening to you
-              </span>
+        {/* Candidate Video */}
+        <div className="relative">
+          <div
+            className={`
+            relative rounded-2xl overflow-hidden bg-black border-2
+            transition-all duration-300
+            ${isListening ? "border-[#39b7fb]" : "border-gray-200"}
+          `}
+          >
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              className="w-full h-full object-cover scale-x-[-1]"
+            />
+
+            {/* Status Badge */}
+            <div className="absolute top-4 left-4">
+              {isListening ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-green-600 text-white rounded-lg">
+                  <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                  Listening...
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-black/60 backdrop-blur-sm text-white rounded-lg">
+                  <UserIcon className="w-3 h-3" />
+                  You
+                </span>
+              )}
+            </div>
+
+            {/* Timer Warning */}
+            {interviewSecondsLeft < 300 && (
+              <div className="absolute bottom-4 left-4 right-4">
+                <div className="bg-black/80 backdrop-blur-sm border border-amber-500 rounded-lg px-4 py-2">
+                  <p className="text-xs text-amber-400 flex items-center gap-2">
+                    <ClockIcon className="w-4 h-4" />
+                    {interviewSecondsLeft < 60
+                      ? "Less than 1 minute remaining!"
+                      : `${Math.ceil(interviewSecondsLeft / 60)} minutes remaining`}
+                  </p>
+                </div>
+              </div>
             )}
-          </div>
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            playsInline
-            className="w-full h-full object-cover scale-x-[-1]"
-          />
-          <div className="absolute bottom-4 right-4 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full flex items-center gap-2 text-xs text-gray-700">
-            <UserIcon className="h-3.5 w-3.5" />
-            You
           </div>
         </div>
       </div>
@@ -1336,15 +1547,22 @@ const LiveInterviewStage = ({
 // Finalizing Stage Component
 const FinalizingStage = (): JSX.Element => {
   return (
-    <div className="h-full flex items-center justify-center bg-gray-50">
-      <div className="bg-white border border-gray-100 rounded-xl shadow-sm px-8 py-6 text-center space-y-3 max-w-sm">
-        <p className="text-sm font-semibold text-[#39b7fb]">
-          Interview completed
+    <div className="h-full flex items-center justify-center p-6">
+      <div className="bg-white border border-gray-200 rounded-2xl px-8 py-10 text-center max-w-md">
+        <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mb-4">
+          <CheckCircleIcon className="w-8 h-8 text-emerald-600" />
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          Interview Completed
+        </h3>
+        <p className="text-sm text-gray-500 mb-6">
+          Thank you for completing the interview. Your responses have been
+          recorded and will be evaluated.
         </p>
-        <p className="text-xs text-gray-500">
-          Wrapping things up and redirecting you to your interviews
-        </p>
-        <p className="text-xs text-gray-400">Please don’t close this tab</p>
+        <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
+          <ArrowPathIcon className="w-3 h-3 animate-spin" />
+          Redirecting to your dashboard...
+        </div>
       </div>
     </div>
   );
@@ -1352,28 +1570,31 @@ const FinalizingStage = (): JSX.Element => {
 
 const InterviewLockedScreen = (): JSX.Element => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-sm p-6 text-center space-y-6">
-        <div className="mx-auto h-14 w-14 rounded-full bg-yellow-50 flex items-center justify-center">
-          <ShieldCheckIcon className="h-7 w-7 text-yellow-600" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100/50 p-6">
+      <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 text-center space-y-6">
+        <div className="mx-auto w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center">
+          <ShieldCheckIcon className="w-8 h-8 text-amber-600" />
         </div>
 
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-gray-900">
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold text-gray-900">
             Interview Locked
           </h2>
-          <p className="text-sm text-gray-600">
-            Your application hasn’t been shortlisted yet.
+          <p className="text-sm text-gray-500">
+            Your application hasn't been shortlisted yet.
           </p>
         </div>
 
-        <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 text-sm text-gray-600 leading-relaxed">
-          Once the recruiter shortlists your application, this interview will
-          unlock automatically and you’ll be able to start immediately.
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+          <p className="flex items-start gap-2">
+            <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+            Once the recruiter shortlists your application, this interview will
+            unlock automatically and you'll be able to start immediately.
+          </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-gray-500 justify-center">
-          <ClockIcon className="h-4 w-4" />
+        <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
+          <ClockIcon className="w-4 h-4" />
           Waiting for recruiter approval
         </div>
 
@@ -1388,7 +1609,7 @@ const InterviewLockedScreen = (): JSX.Element => {
         </Button>
 
         <p className="text-[11px] text-gray-400">
-          You’ll be notified once you’re shortlisted
+          You'll be notified via email once you're shortlisted
         </p>
       </div>
     </div>
