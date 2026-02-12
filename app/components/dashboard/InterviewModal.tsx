@@ -39,14 +39,14 @@ const DecisionBadge = ({ value }) => {
   if (!value) return null;
 
   const styles = {
-    hire: "bg-green-50 text-green-700",
-    hold: "bg-yellow-50 text-yellow-700",
-    reject: "bg-red-50 text-red-700",
+    hire: "bg-green-50 text-green-500 border-green-100",
+    hold: "bg-yellow-50 text-yellow-500 border-yellow-100",
+    reject: "bg-red-50 text-red-500 border-red-100",
   };
 
   return (
     <span
-      className={`px-3 py-1 rounded-full text-xs font-medium ${styles[value]}`}
+      className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${styles[value]}`}
     >
       {value.toUpperCase()}
     </span>
@@ -121,7 +121,7 @@ export function InterviewModal({ attempt, onClose }) {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <DecisionBadge value={evaluation.ai_decision} />
-                  <span className="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-600">
+                  <span className="text-xs px-3 py-2 rounded-lg text-gray-600 border border-gray-200">
                     Hire confidence:
                     <span className="ml-1 font-semibold text-gray-900">
                       {evaluation.hire_confidence}%

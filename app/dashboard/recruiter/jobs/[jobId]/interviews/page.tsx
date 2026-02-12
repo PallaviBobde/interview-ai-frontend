@@ -313,14 +313,14 @@ export default function InterviewPerformancePage() {
 
 const StatusBadge = ({ status }) => {
   const map = {
-    completed: "bg-green-50 text-green-700",
-    in_progress: "bg-yellow-50 text-yellow-700",
-    abandoned: "bg-red-50 text-red-700",
+    completed: "bg-green-50 text-green-500 border-green-100",
+    in_progress: "bg-yellow-50 text-yellow-500 border-yellow-100",
+    abandoned: "bg-red-50 text-red-500 border-red-100",
   };
 
   return (
     <span
-      className={`px-2.5 py-1 rounded-full text-xs font-medium ${map[status]}`}
+      className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${map[status]}`}
     >
       {status?.replace("_", " ").toLowerCase()}
     </span>
@@ -331,15 +331,15 @@ const DecisionBadge = ({ value }) => {
   if (!value) return null;
 
   const styles = {
-    strong_hire: "bg-green-50 text-green-700",
-    hire: "bg-blue-50 text-blue-700",
-    maybe: "bg-yellow-50 text-yellow-700",
-    reject: "bg-red-50 text-red-700",
+    strong_hire: "bg-green-50 text-green-500 border-green-100",
+    hire: "bg-blue-50 text-blue-500 border-blue-100",
+    maybe: "bg-yellow-50 text-yellow-500 border-yellow-100",
+    reject: "bg-red-50 text-red-500 border-red-100",
   };
 
   return (
     <span
-      className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${styles[value]}`}
+      className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize border ${styles[value]}`}
     >
       {value.replace("_", " ")}
     </span>
@@ -369,7 +369,7 @@ const CircularScore = ({
       ? "#16a34a" // green
       : ratio >= 0.4
         ? "#facc15" // yellow
-        : "#dc2626"; // red
+        : "#fb2d37"; // red
 
   return (
     <div className="relative">

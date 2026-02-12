@@ -14,15 +14,15 @@ import { createPortal } from "react-dom";
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ status }) => {
   const map = {
-    applied: "bg-[#39b7fb]/20 text-[#39b7fb]",
-    shortlisted: "bg-yellow-50 text-yellow-700",
-    rejected: "bg-red-50 text-red-600",
-    hired: "bg-green-50 text-green-600",
+    applied: "bg-[#39b7fb]/10 text-[#39b7fb] border-[#39b7fb]/20",
+    shortlisted: "bg-yellow-50 text-yellow-600 border-yellow-100",
+    rejected: "bg-red-50 text-red-500 border-red-100",
+    hired: "bg-green-50 text-green-500 border-green-100",
   };
 
   return (
     <span
-      className={`px-3 py-1 text-xs font-medium rounded-full ${map[status]}`}
+      className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${map[status]}`}
     >
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
@@ -308,7 +308,7 @@ export default function JobApplicationsPage() {
         <div className="bg-white border border-gray-100 rounded-xl overflow-visible">
           <div className="overflow-x-auto overflow-y-visible">
             <table className="w-full text-sm border-separate border-spacing-0">
-              <thead className="bg-white border-b border-gray-100 text-gray-500">
+              <thead className="bg-gray-50 border-b border-gray-100 text-gray-500">
                 <tr>
                   <th className="px-4 py-3 text-left">Candidate</th>
                   <th className="px-4 py-3 border-l border-gray-200">
