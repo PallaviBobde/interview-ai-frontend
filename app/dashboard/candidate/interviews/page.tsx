@@ -14,7 +14,6 @@ import {
   ChevronRightIcon,
 } from "@heroicons/react/24/outline";
 import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
-import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
 import Link from "next/link";
 
@@ -56,6 +55,7 @@ export default function CandidateInterviewsPage() {
   const [rows, setRows] = useState([]);
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
+  const [nowTs, setNowTs] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -98,8 +98,18 @@ export default function CandidateInterviewsPage() {
 
       const withInterviews = (data || []).filter((row) => {
         // @ts-ignore
-        const interview = row.job_posting.job_interview;
-        return interview && interview.status === "active";
+        const interview = row.job_posting.job_interview;;
+        const attemptStatus = row.interview_attempt?.[0]?.status;
+        const isResumableOrDone =
+          attemptStatus === "started" ||
+          attemptStatus === "in_progress" ||
+          attemptStatus === "completed";
+
+        return (
+          interview &&
+          interview.status === "active" &&
+          (row.application_status === "shortlisted" || isResumableOrDone)
+        );
       });
 
       const sorted = [...withInterviews].sort((a, b) => {
@@ -111,6 +121,7 @@ export default function CandidateInterviewsPage() {
       });
 
       setRows(sorted);
+      setNowTs(Date.now());
       setLoading(false);
     };
 
@@ -125,7 +136,7 @@ export default function CandidateInterviewsPage() {
     if (!limit) return false;
     const startedAt = new Date(attempt.start_time).getTime();
     if (Number.isNaN(startedAt)) return false;
-    return Date.now() - startedAt > limit * 60 * 1000;
+    return nowTs - startedAt > limit * 60 * 1000;
   };
 
   const pendingRows = rows.filter((row) => {
@@ -137,10 +148,6 @@ export default function CandidateInterviewsPage() {
     const status = row.interview_attempt?.[0]?.status;
     return status === "completed" || isAttemptExpired(row);
   });
-
-  if (loading) {
-    return <Loader fullScreen text="Loading interviews..." />;
-  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-4 py-4">
@@ -168,7 +175,13 @@ export default function CandidateInterviewsPage() {
         </div>
       </div>
 
-      {rows.length === 0 ? (
+      {loading ? (
+        <div className="space-y-4 animate-pulse">
+          <div className="h-24 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-24 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-24 bg-white border border-gray-100 rounded-xl" />
+        </div>
+      ) : rows.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
           <div className="flex flex-col items-center max-w-sm mx-auto">
             <div className="p-3 bg-gray-50 rounded-full mb-4">
@@ -196,11 +209,15 @@ export default function CandidateInterviewsPage() {
               {view === "grid" ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {pendingRows.map((row) => (
-                    <InterviewCard key={row.id} row={row} />
+                    <InterviewCard key={row.id} row={row} nowTs={nowTs} />
                   ))}
                 </div>
               ) : (
-                <InterviewTable rows={pendingRows} showActionColumn />
+                <InterviewTable
+                  rows={pendingRows}
+                  showActionColumn
+                  nowTs={nowTs}
+                />
               )}
             </Section>
           )}
@@ -211,11 +228,15 @@ export default function CandidateInterviewsPage() {
               {view === "grid" ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {completedRows.map((row) => (
-                    <InterviewCard key={row.id} row={row} />
+                    <InterviewCard key={row.id} row={row} nowTs={nowTs} />
                   ))}
                 </div>
               ) : (
-                <InterviewTable rows={completedRows} showActionColumn={false} />
+                <InterviewTable
+                  rows={completedRows}
+                  showActionColumn={false}
+                  nowTs={nowTs}
+                />
               )}
             </Section>
           )}
@@ -242,7 +263,7 @@ const Toggle = ({ active, children, onClick }) => (
 );
 
 /* ---------------- INTERVIEW CARD - EXACT STYLE AS RECRUITER JOB CARD ---------------- */
-const InterviewCard = ({ row }) => {
+const InterviewCard = ({ row, nowTs }) => {
   const interview = row.job_posting?.job_interview;
   const attempt = row.interview_attempt?.[0];
   
@@ -252,7 +273,7 @@ const InterviewCard = ({ row }) => {
     if (!interview?.time_limit_min) return false;
     const startedAt = new Date(attempt.start_time).getTime();
     if (Number.isNaN(startedAt)) return false;
-    return Date.now() - startedAt > interview.time_limit_min * 60 * 1000;
+    return nowTs - startedAt > interview.time_limit_min * 60 * 1000;
   })();
 
   const statusKey = isExpired ? "expired" : attempt?.status || "not_started";
@@ -384,7 +405,7 @@ const InterviewCard = ({ row }) => {
 };
 
 /* ---------------- INTERVIEW TABLE - EXACT STYLE AS RECRUITER JOBS LIST VIEW ---------------- */
-const InterviewTable = ({ rows, showActionColumn = true }) => {
+const InterviewTable = ({ rows, showActionColumn = true, nowTs }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
       <div className="overflow-x-auto">

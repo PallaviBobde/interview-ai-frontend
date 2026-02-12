@@ -79,7 +79,9 @@ export async function POST(request: Request) {
     }
 
     // 🔒 HARD STATE GUARD
-    if (attempt.status !== "started") {
+    const isActiveAttempt =
+      attempt.status === "started" || attempt.status === "in_progress";
+    if (!isActiveAttempt) {
       return jsonError("Interview not active", 400);
     }
 
@@ -164,10 +166,10 @@ export async function POST(request: Request) {
               { role: "system", content: systemPrompt },
               ...conversationMessages,
             ],
-            max_tokens: 350,
+            max_tokens: 220,
           },
           {
-            signal: AbortSignal.timeout(15000),
+            signal: AbortSignal.timeout(12000),
           },
         );
 

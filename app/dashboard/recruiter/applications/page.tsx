@@ -8,7 +8,6 @@ import {
   InformationCircleIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
-import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
 import { calculateMatch } from "@/lib/matchUtils";
 import { createPortal } from "react-dom";
@@ -147,31 +146,17 @@ export default function RecruiterApplicationsPage() {
             .order("applied_at", { ascending: false })
         : { data: [] };
 
-      const grouped = jobsData.map((job) => {
-        const filteredApps = applications.filter((a) => {
-          const name = `${a.candidate_profile?.first_name || ""} ${
-            a.candidate_profile?.last_name || ""
-          }`.toLowerCase();
-
-          return (
-            a.job_posting_id === job.id &&
-            (status === "all" || a.application_status === status) &&
-            (!search || name.includes(search.toLowerCase()))
-          );
-        });
-
-        return {
-          ...job,
-          applications: filteredApps,
-        };
-      });
+      const grouped = jobsData.map((job) => ({
+        ...job,
+        applications: applications.filter((a) => a.job_posting_id === job.id),
+      }));
 
       setJobs(grouped.filter((j) => j.applications.length > 0));
       setLoading(false);
     };
 
     load();
-  }, [user, search, status]);
+  }, [user]);
 
   /* ---------------- UPDATE STATUS ---------------- */
   const updateApplicationStatus = async (applicationId, newStatus) => {
@@ -218,6 +203,28 @@ export default function RecruiterApplicationsPage() {
     [jobs],
   );
 
+  const filteredJobs = useMemo(() => {
+    return jobs
+      .map((job) => {
+        const filteredApplications = job.applications.filter((a) => {
+          const name = `${a.candidate_profile?.first_name || ""} ${
+            a.candidate_profile?.last_name || ""
+          }`.toLowerCase();
+
+          return (
+            (status === "all" || a.application_status === status) &&
+            (!search || name.includes(search.toLowerCase()))
+          );
+        });
+
+        return {
+          ...job,
+          applications: filteredApplications,
+        };
+      })
+      .filter((job) => job.applications.length > 0);
+  }, [jobs, search, status]);
+
   useEffect(() => {
     const close = (e) => {
       if (e.target.closest("[data-match-popup]")) return;
@@ -228,12 +235,6 @@ export default function RecruiterApplicationsPage() {
     window.addEventListener("click", close);
     return () => window.removeEventListener("click", close);
   }, []);
-
-  if (loading) {
-    return (
-      <Loader fullScreen text="Loading applications..." />
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-500">
@@ -279,7 +280,14 @@ export default function RecruiterApplicationsPage() {
 
         {/* JOB SECTIONS */}
         <div className="space-y-4">
-          {jobs.map((job) => {
+          {loading && (
+            <div className="animate-pulse space-y-4">
+              <div className="h-32 bg-white border border-gray-100 rounded-xl" />
+              <div className="h-32 bg-white border border-gray-100 rounded-xl" />
+            </div>
+          )}
+          {!loading &&
+            filteredJobs.map((job) => {
             const questions = job.screening_questions || [];
 
             const visibleApplications = job.applications.slice(0, 5);
@@ -788,8 +796,9 @@ export default function RecruiterApplicationsPage() {
                 </div>
               </div>
             );
-          })}
-          {jobs.length === 0 && (
+            })
+          }
+          {!loading && filteredJobs.length === 0 && (
             <div className="bg-white border border-dashed border-gray-200 rounded-xl py-16 text-center">
               <p className="text-sm text-gray-600">No applications found</p>
               <p className="mt-1 text-xs text-gray-400">

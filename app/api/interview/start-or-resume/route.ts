@@ -25,6 +25,8 @@ export async function POST(request: Request) {
           candidate_id: z.union([z.string().min(1), z.number()]),
           job_interview_id: z.union([z.string().min(1), z.number()]),
           job_application_id: z.union([z.string().min(1), z.number()]),
+          mode: z.enum(["start", "preview"]).optional(),
+          seed_question: z.string().max(600).optional(),
         })
         .passthrough(),
     );
@@ -37,7 +39,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const { candidate_id, job_interview_id, job_application_id } = body.data;
+    const {
+      candidate_id,
+      job_interview_id,
+      job_application_id,
+      mode = "start",
+      seed_question,
+    } = body.data;
 
     // Input validation
     const validationError = validateRequestInput(
@@ -90,7 +98,6 @@ export async function POST(request: Request) {
     const jobPosting = application.job_posting;
     // @ts-ignore
     const interviewIdFromApplication = jobPosting?.job_interview?.id;
-    console.log("Debug: interviewIdFromApplication =", interviewIdFromApplication);
 
     if (interviewIdFromApplication !== job_interview_id) {
       return jsonError("Interview does not belong to this application", 403);
@@ -119,6 +126,91 @@ export async function POST(request: Request) {
       return jsonError("Invalid total_questions configuration", 500);
     }
 
+    const generateFirstQuestion = async () => {
+      let question;
+      let retryCount = 0;
+      const maxRetries = 1;
+      let model = "gpt-4o-mini";
+
+      while (retryCount <= maxRetries) {
+        try {
+          const systemPrompt = buildSystemPrompt(
+            interview,
+            1,
+            jobPosting,
+          );
+
+          const completion = await openai.chat.completions.create(
+            {
+              model,
+              messages: [
+                {
+                  role: "system",
+                  content: systemPrompt,
+                },
+                {
+                  role: "user",
+                  content: "Start the interview by asking the first question.",
+                },
+              ],
+              temperature: 0.7,
+              max_tokens: 250,
+            },
+            {
+              signal: AbortSignal.timeout(12000),
+            },
+          );
+
+          question = completion.choices[0].message.content;
+          validateOpenAIResponse({ output_text: question });
+          validateInterviewerResponse(question);
+          return question;
+        } catch (err) {
+          retryCount++;
+          if (retryCount > maxRetries) {
+            throw new Error(
+              `OpenAI failed after ${maxRetries + 1} attempts: ${err.message}`,
+            );
+          }
+          model = "gpt-4o-mini";
+        }
+      }
+    };
+
+    if (mode === "preview") {
+      const { data: existingAttempt } = await supabase
+        .from("interview_attempt")
+        .select("id, status, start_time")
+        .eq("candidate_id", candidate_id)
+        .eq("job_interview_id", job_interview_id)
+        .eq("job_application_id", job_application_id)
+        .maybeSingle();
+
+      if (existingAttempt) {
+        const { data: history } = await supabase
+          .from("interview_message")
+          .select("id, role, content, sequence_no, created_at")
+          .eq("interview_attempt_id", existingAttempt.id)
+          .order("sequence_no");
+
+        const firstAi = history?.find((m) => m.role === "ai");
+        if (firstAi?.content) {
+          return jsonOk({
+            preview: true,
+            resumed: true,
+            question: firstAi.content,
+          });
+        }
+      }
+
+      const previewQuestion = await generateFirstQuestion();
+      return jsonOk({
+        preview: true,
+        resumed: false,
+        question: previewQuestion,
+      });
+    }
+
     // Check if attempt already exists
     const { data: existingAttempt } = await supabase
       .from("interview_attempt")
@@ -130,6 +222,9 @@ export async function POST(request: Request) {
 
     let attempt;
     if (existingAttempt) {
+      if (existingAttempt.status === "completed") {
+        return jsonError("Interview already completed", 409);
+      }
       attempt = existingAttempt;
     } else {
       const { data: newAttempt } = await supabase
@@ -169,72 +264,13 @@ export async function POST(request: Request) {
       });
     }
 
-    // Fetch conversation history (empty for first question, but structure is ready)
-    const { data: previousMessages } = await supabase
-      .from("interview_message")
-      .select("role, content, sequence_no")
-      .eq("interview_attempt_id", attempt.id)
-      .order("sequence_no");
-
-    const conversationHistory = previousMessages?.map((msg) => ({
-      role: msg.role,
-      content: msg.content,
-    })) || [];
-
-    // Generate first question with OpenAI
-    let question;
-    let retryCount = 0;
-    const maxRetries = 1;
-    let model = "gpt-4o"; // Using GPT-4o for better natural conversation
-
-    while (retryCount <= maxRetries) {
-      try {
-        // Build system prompt with job posting context
-        const systemPrompt = buildSystemPrompt(
-          interview,
-          1,
-          jobPosting, // Pass job posting for context
-        );
-
-        const completion = await openai.chat.completions.create(
-          {
-            model,
-            messages: [
-              {
-                role: "system",
-                content: systemPrompt,
-              },
-              ...conversationHistory, // Include conversation history
-              {
-                role: "user",
-                content: "Start the interview by asking the first question.",
-              },
-            ],
-            temperature: 0.7, // Add variability for natural responses
-            max_tokens: 250,
-          },
-          {
-            signal: AbortSignal.timeout(20000), // Increased timeout for GPT-4o
-          },
-        );
-
-        question = completion.choices[0].message.content;
-        
-        // Validate response quality
-        validateOpenAIResponse({ output_text: question });
-        validateInterviewerResponse(question);
-        
-        break;
-      } catch (err) {
-        retryCount++;
-        if (retryCount > maxRetries) {
-          throw new Error(
-            `OpenAI failed after ${maxRetries + 1} attempts: ${err.message}`,
-          );
-        }
-        // Fallback to gpt-4o-mini if gpt-4o fails
-        model = "gpt-4o-mini";
-      }
+    // Generate first question with OpenAI unless a prefetched seed is provided
+    let question = seed_question?.trim();
+    if (question) {
+      validateOpenAIResponse({ output_text: question });
+      validateInterviewerResponse(question);
+    } else {
+      question = await generateFirstQuestion();
     }
 
     // TRANSACTIONAL INSERT using SQL function

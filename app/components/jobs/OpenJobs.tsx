@@ -23,7 +23,6 @@ import {
   AdjustmentsHorizontalIcon,
 } from "@heroicons/react/24/outline";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import Loader from "../../components/common/Loader";
 import JobDetailsModal from "../../components/jobs/JobDetailsModal";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
 import Button from "../ui/Button";
@@ -603,6 +602,8 @@ export default function OpenJobsPage() {
   const [loading, setLoading] = useState(true);
   const [applyingId, setApplyingId] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [debouncedLocation, setDebouncedLocation] = useState("");
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
   /* ---------------- FILTER STATE ---------------- */
@@ -616,8 +617,18 @@ export default function OpenJobsPage() {
     max_exp: "",
     featured_only: false,
     application_status: "all",
-    sort_by: "recent", // recent, recommended, salary_high, salary_low, deadline
+    sort_by: "recent", 
   });
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(filters.search), 300);
+    return () => clearTimeout(t);
+  }, [filters.search]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedLocation(filters.location), 300);
+    return () => clearTimeout(t);
+  }, [filters.location]);
 
   /* ---------------- LOAD JOBS ---------------- */
   useEffect(() => {
@@ -659,9 +670,9 @@ export default function OpenJobsPage() {
         .eq("status", "open");
 
       // Apply filters
-      if (filters.search) query = query.ilike("title", `%${filters.search}%`);
-      if (filters.location)
-        query = query.ilike("location", `%${filters.location}%`);
+      if (debouncedSearch) query = query.ilike("title", `%${debouncedSearch}%`);
+      if (debouncedLocation)
+        query = query.ilike("location", `%${debouncedLocation}%`);
       if (filters.work_mode) query = query.eq("work_mode", filters.work_mode);
       if (filters.employment_type)
         query = query.eq("employment_type", filters.employment_type);
@@ -687,7 +698,16 @@ export default function OpenJobsPage() {
     };
 
     loadJobs();
-  }, [user, filters]);
+  }, [
+    user,
+    debouncedSearch,
+    debouncedLocation,
+    filters.work_mode,
+    filters.employment_type,
+    filters.salary_period,
+    filters.featured_only,
+    filters.min_exp,
+  ]);
 
   /* ---------------- FILTER & SORT JOBS ---------------- */
   const visibleJobs = useMemo(() => {
@@ -917,9 +937,104 @@ export default function OpenJobsPage() {
             onClearFilters={handleClearFilters}
           />
         )}
+      <div className="bg-white border border-gray-100 rounded-xl p-4 grid gap-3 md:grid-cols-6 text-sm text-gray-600">
+        <input
+          placeholder="Search role"
+          className=" border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+          value={filters.search}
+          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+        />
+
+        <input
+          placeholder="Location"
+          className="border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+          value={filters.location}
+          onChange={(e) => setFilters({ ...filters, location: e.target.value })}
+        />
+
+        <select
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+          value={filters.work_mode}
+          onChange={(e) =>
+            setFilters({ ...filters, work_mode: e.target.value })
+          }
+        >
+          <option value="">Work Mode</option>
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">Onsite</option>
+        </select>
+
+        <select
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+          value={filters.employment_type}
+          onChange={(e) =>
+            setFilters({ ...filters, employment_type: e.target.value })
+          }
+        >
+          <option value="">Employment</option>
+          <option value="full_time">Full Time</option>
+          <option value="part_time">Part Time</option>
+          <option value="contract">Contract</option>
+        </select>
+
+        <select
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+          value={filters.salary_period}
+          onChange={(e) =>
+            setFilters({ ...filters, salary_period: e.target.value })
+          }
+        >
+          <option value="">Salary Period</option>
+          <option value="yearly">Yearly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+
+        <select
+          className="border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30"
+          value={filters.application_status}
+          onChange={(e) =>
+            setFilters({ ...filters, application_status: e.target.value })
+          }
+        >
+          <option value="all">All Jobs</option>
+          <option value="not_applied">Not Applied</option>
+          <option value="applied">Applied</option>
+        </select>
+
+        {/* Featured checkbox */}
+        <label className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg md:col-span-2">
+          <input
+            type="checkbox"
+            checked={filters.featured_only}
+            onChange={(e) =>
+              setFilters({ ...filters, featured_only: e.target.checked })
+            }
+            className="accent-[#39b7fb]"
+          />
+          Featured only
+        </label>
+      </div>
+
+      {loading && (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
+          <div className="h-44 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-44 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-44 bg-white border border-gray-100 rounded-xl" />
+        </div>
+      )}
+
+      {!loading && visibleJobs.length === 0 && (
+        <div className="bg-white border border-dashed border-gray-200 rounded-lg py-16 text-center">
+          <p className="text-sm text-gray-600">No jobs match your filters</p>
+          <p className="mt-1 text-xs text-gray-400">
+            Try adjusting filters or clearing search
+          </p>
+        </div>
+      )}
 
         {/* GRID VIEW */}
-        {!loading && view === "grid" && visibleJobs.length > 0 && (
+        {!loading && !loading && view === "grid" && visibleJobs.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
             {visibleJobs.map((job) => (
               <CandidateJobCard
@@ -933,7 +1048,7 @@ export default function OpenJobsPage() {
           </div>
         )}
 
-        {/* LIST VIEW */}
+        {!loading && /* LIST VIEW */}
         {!loading && view === "list" && visibleJobs.length > 0 && (
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mt-6">
             <div className="overflow-x-auto">
