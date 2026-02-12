@@ -12,15 +12,12 @@ import {
   ClockIcon,
   CheckCircleIcon,
   XCircleIcon,
-  PencilIcon,
   EyeIcon,
   ChevronRightIcon,
   SparklesIcon,
-  ArrowTrendingUpIcon,
   DocumentCheckIcon,
   FireIcon,
   CalendarIcon,
-  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import Loader from "../../components/common/Loader";
 import Button from "@/app/components/ui/Button";
