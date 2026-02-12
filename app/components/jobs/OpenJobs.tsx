@@ -40,9 +40,10 @@ const ViewToggle = ({ view, onChange }) => {
         onClick={() => onChange("grid")}
         className={`
           px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 transition-all
-          ${view === "grid"
-            ? "bg-white shadow-sm text-gray-900"
-            : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
+          ${
+            view === "grid"
+              ? "bg-white shadow-sm text-gray-900"
+              : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
           }
         `}
       >
@@ -53,9 +54,10 @@ const ViewToggle = ({ view, onChange }) => {
         onClick={() => onChange("list")}
         className={`
           px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 transition-all
-          ${view === "list"
-            ? "bg-white shadow-sm text-gray-900"
-            : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
+          ${
+            view === "list"
+              ? "bg-white shadow-sm text-gray-900"
+              : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
           }
         `}
       >
@@ -96,7 +98,7 @@ const FilterSection = ({ title, children }) => {
 /* ---------------- SORT SELECTOR ---------------- */
 const SortSelector = ({ value, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
-  
+
   const options = [
     { value: "recent", label: "Most Recent" },
     { value: "recommended", label: "Recommended" },
@@ -105,7 +107,8 @@ const SortSelector = ({ value, onChange }) => {
     { value: "deadline", label: "Closing Soon" },
   ];
 
-  const selectedOption = options.find(opt => opt.value === value) || options[0];
+  const selectedOption =
+    options.find((opt) => opt.value === value) || options[0];
 
   return (
     <div className="relative">
@@ -114,12 +117,14 @@ const SortSelector = ({ value, onChange }) => {
         className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
       >
         <span>Sort: {selectedOption.label}</span>
-        <ChevronDownIcon className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDownIcon
+          className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       {isOpen && (
         <>
-          <div 
+          <div
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
@@ -133,9 +138,10 @@ const SortSelector = ({ value, onChange }) => {
                 }}
                 className={`
                   w-full text-left px-4 py-2.5 text-sm transition-colors
-                  ${value === option.value
-                    ? 'bg-[#39b7fb]/10 text-[#39b7fb] font-medium'
-                    : 'text-gray-700 hover:bg-gray-50'
+                  ${
+                    value === option.value
+                      ? "bg-[#39b7fb]/10 text-[#39b7fb] font-medium"
+                      : "text-gray-700 hover:bg-gray-50"
                   }
                 `}
               >
@@ -150,7 +156,14 @@ const SortSelector = ({ value, onChange }) => {
 };
 
 /* ---------------- FILTER DRAWER ---------------- */
-const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs }) => {
+const FilterDrawer = ({
+  isOpen,
+  onClose,
+  filters,
+  setFilters,
+  jobs,
+  appliedJobs,
+}) => {
   const [localFilters, setLocalFilters] = useState(filters);
 
   useEffect(() => {
@@ -185,7 +198,7 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-black/25 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
@@ -200,9 +213,7 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
                 <FunnelIcon className="w-5 h-5 text-[#39b7fb]" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Filters
-                </h3>
+                <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
                 <p className="text-xs text-gray-500 mt-0.5">
                   Refine your job search
                 </p>
@@ -224,26 +235,42 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
                 <div className="flex flex-wrap gap-2">
                   {[
                     { value: "all", label: "All Jobs", count: jobs.length },
-                    { value: "not_applied", label: "Not Applied", count: jobs.filter(j => !appliedJobs.has(j.id)).length },
-                    { value: "applied", label: "Applied", count: jobs.filter(j => appliedJobs.has(j.id)).length },
+                    {
+                      value: "not_applied",
+                      label: "Not Applied",
+                      count: jobs.filter((j) => !appliedJobs.has(j.id)).length,
+                    },
+                    {
+                      value: "applied",
+                      label: "Applied",
+                      count: jobs.filter((j) => appliedJobs.has(j.id)).length,
+                    },
                   ].map((option) => (
                     <button
                       key={option.value}
-                      onClick={() => setLocalFilters({ ...localFilters, application_status: option.value })}
+                      onClick={() =>
+                        setLocalFilters({
+                          ...localFilters,
+                          application_status: option.value,
+                        })
+                      }
                       className={`
                         px-4 py-2 rounded-lg text-sm font-medium transition-all
-                        ${localFilters.application_status === option.value
-                          ? 'bg-[#39b7fb] text-white shadow-sm'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ${
+                          localFilters.application_status === option.value
+                            ? "bg-[#39b7fb] text-white shadow-sm"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }
                       `}
                     >
                       {option.label}
-                      <span className={`ml-2 text-xs px-1.5 py-0.5 rounded-full ${
-                        localFilters.application_status === option.value
-                          ? 'bg-white/20 text-white'
-                          : 'bg-gray-200 text-gray-600'
-                      }`}>
+                      <span
+                        className={`ml-2 text-xs px-1.5 py-0.5 rounded-full ${
+                          localFilters.application_status === option.value
+                            ? "bg-white/20 text-white"
+                            : "bg-gray-200 text-gray-600"
+                        }`}
+                      >
                         {option.count}
                       </span>
                     </button>
@@ -257,15 +284,19 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
                   {["remote", "hybrid", "onsite"].map((mode) => (
                     <button
                       key={mode}
-                      onClick={() => setLocalFilters({ 
-                        ...localFilters, 
-                        work_mode: localFilters.work_mode === mode ? "" : mode 
-                      })}
+                      onClick={() =>
+                        setLocalFilters({
+                          ...localFilters,
+                          work_mode:
+                            localFilters.work_mode === mode ? "" : mode,
+                        })
+                      }
                       className={`
                         px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all
-                        ${localFilters.work_mode === mode
-                          ? 'bg-[#39b7fb] text-white shadow-sm'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ${
+                          localFilters.work_mode === mode
+                            ? "bg-[#39b7fb] text-white shadow-sm"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }
                       `}
                     >
@@ -286,15 +317,21 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
                   ].map((type) => (
                     <button
                       key={type.value}
-                      onClick={() => setLocalFilters({ 
-                        ...localFilters, 
-                        employment_type: localFilters.employment_type === type.value ? "" : type.value 
-                      })}
+                      onClick={() =>
+                        setLocalFilters({
+                          ...localFilters,
+                          employment_type:
+                            localFilters.employment_type === type.value
+                              ? ""
+                              : type.value,
+                        })
+                      }
                       className={`
                         px-4 py-2 rounded-lg text-sm font-medium transition-all
-                        ${localFilters.employment_type === type.value
-                          ? 'bg-[#39b7fb] text-white shadow-sm'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ${
+                          localFilters.employment_type === type.value
+                            ? "bg-[#39b7fb] text-white shadow-sm"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }
                       `}
                     >
@@ -308,30 +345,48 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
               <FilterSection title="Experience (years)">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Min</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Min
+                    </label>
                     <select
                       value={localFilters.min_exp}
-                      onChange={(e) => setLocalFilters({ ...localFilters, min_exp: e.target.value })}
+                      onChange={(e) =>
+                        setLocalFilters({
+                          ...localFilters,
+                          min_exp: e.target.value,
+                        })
+                      }
                       className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white
                         focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]"
                     >
                       <option value="">Any</option>
-                      {[0,1,2,3,4,5,6,7,8,9,10].map(y => (
-                        <option key={y} value={y}>{y}+ years</option>
+                      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((y) => (
+                        <option key={y} value={y}>
+                          {y}+ years
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Max</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Max
+                    </label>
                     <select
                       value={localFilters.max_exp}
-                      onChange={(e) => setLocalFilters({ ...localFilters, max_exp: e.target.value })}
+                      onChange={(e) =>
+                        setLocalFilters({
+                          ...localFilters,
+                          max_exp: e.target.value,
+                        })
+                      }
                       className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white
                         focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]"
                     >
                       <option value="">Any</option>
-                      {[1,2,3,4,5,6,7,8,9,10,15].map(y => (
-                        <option key={y} value={y}>{y} years</option>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15].map((y) => (
+                        <option key={y} value={y}>
+                          {y} years
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -347,12 +402,18 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
                   ].map((period) => (
                     <button
                       key={period.value}
-                      onClick={() => setLocalFilters({ ...localFilters, salary_period: period.value })}
+                      onClick={() =>
+                        setLocalFilters({
+                          ...localFilters,
+                          salary_period: period.value,
+                        })
+                      }
                       className={`
                         flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all
-                        ${localFilters.salary_period === period.value
-                          ? 'bg-[#39b7fb] text-white shadow-sm'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ${
+                          localFilters.salary_period === period.value
+                            ? "bg-[#39b7fb] text-white shadow-sm"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }
                       `}
                     >
@@ -368,12 +429,21 @@ const FilterDrawer = ({ isOpen, onClose, filters, setFilters, jobs, appliedJobs 
                   <input
                     type="checkbox"
                     checked={localFilters.featured_only}
-                    onChange={(e) => setLocalFilters({ ...localFilters, featured_only: e.target.checked })}
+                    onChange={(e) =>
+                      setLocalFilters({
+                        ...localFilters,
+                        featured_only: e.target.checked,
+                      })
+                    }
                     className="w-4 h-4 text-[#39b7fb] border-gray-300 rounded focus:ring-[#39b7fb]/30"
                   />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">Featured jobs only</p>
-                    <p className="text-xs text-gray-500">Show premium job postings</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      Featured jobs only
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Show premium job postings
+                    </p>
                   </div>
                   <SparklesIcon className="w-5 h-5 text-amber-500" />
                 </label>
@@ -417,7 +487,7 @@ const EmptyState = ({ hasFilters, onClearFilters }) => {
           {hasFilters ? "No matching jobs" : "No jobs available"}
         </h3>
         <p className="text-sm text-gray-500 mb-6">
-          {hasFilters 
+          {hasFilters
             ? "Try adjusting your filters or clearing your search criteria"
             : "Check back later for new opportunities"}
         </p>
@@ -435,38 +505,54 @@ const EmptyState = ({ hasFilters, onClearFilters }) => {
 const ActiveFiltersBar = ({ filters, setFilters, totalResults }) => {
   const activeFilters = [];
 
-  if (filters.search) activeFilters.push({ label: `Search: "${filters.search}"`, key: 'search' });
-  if (filters.location) activeFilters.push({ label: `Location: ${filters.location}`, key: 'location' });
-  if (filters.work_mode) activeFilters.push({ label: `${filters.work_mode}`, key: 'work_mode' });
-  if (filters.employment_type) activeFilters.push({ 
-    label: filters.employment_type.replace('_', ' '), 
-    key: 'employment_type' 
-  });
-  if (filters.min_exp) activeFilters.push({ label: `Min ${filters.min_exp}+ yrs`, key: 'min_exp' });
-  if (filters.max_exp) activeFilters.push({ label: `Max ${filters.max_exp} yrs`, key: 'max_exp' });
-  if (filters.salary_period) activeFilters.push({ 
-    label: filters.salary_period === 'yearly' ? 'Yearly salary' : 'Monthly salary', 
-    key: 'salary_period' 
-  });
-  if (filters.featured_only) activeFilters.push({ label: 'Featured only', key: 'featured_only' });
-  if (filters.application_status && filters.application_status !== 'all') {
-    activeFilters.push({ 
-      label: filters.application_status === 'applied' ? 'Applied' : 'Not applied', 
-      key: 'application_status' 
+  if (filters.search)
+    activeFilters.push({ label: `Search: "${filters.search}"`, key: "search" });
+  if (filters.location)
+    activeFilters.push({
+      label: `Location: ${filters.location}`,
+      key: "location",
+    });
+  if (filters.work_mode)
+    activeFilters.push({ label: `${filters.work_mode}`, key: "work_mode" });
+  if (filters.employment_type)
+    activeFilters.push({
+      label: filters.employment_type.replace("_", " "),
+      key: "employment_type",
+    });
+  if (filters.min_exp)
+    activeFilters.push({
+      label: `Min ${filters.min_exp}+ yrs`,
+      key: "min_exp",
+    });
+  if (filters.max_exp)
+    activeFilters.push({ label: `Max ${filters.max_exp} yrs`, key: "max_exp" });
+  if (filters.salary_period)
+    activeFilters.push({
+      label:
+        filters.salary_period === "yearly" ? "Yearly salary" : "Monthly salary",
+      key: "salary_period",
+    });
+  if (filters.featured_only)
+    activeFilters.push({ label: "Featured only", key: "featured_only" });
+  if (filters.application_status && filters.application_status !== "all") {
+    activeFilters.push({
+      label:
+        filters.application_status === "applied" ? "Applied" : "Not applied",
+      key: "application_status",
     });
   }
 
   if (activeFilters.length === 0) return null;
 
   const removeFilter = (key) => {
-    setFilters({ ...filters, [key]: '' });
+    setFilters({ ...filters, [key]: "" });
   };
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-xs font-medium text-gray-500">
-          {totalResults} {totalResults === 1 ? 'job' : 'jobs'} found
+          {totalResults} {totalResults === 1 ? "job" : "jobs"} found
         </span>
         <div className="w-px h-4 bg-gray-200" />
         <div className="flex flex-wrap items-center gap-2">
@@ -480,18 +566,20 @@ const ActiveFiltersBar = ({ filters, setFilters, totalResults }) => {
         </div>
         {activeFilters.length > 1 && (
           <button
-            onClick={() => setFilters({
-              search: "",
-              location: "",
-              work_mode: "",
-              employment_type: "",
-              salary_period: "",
-              min_exp: "",
-              max_exp: "",
-              featured_only: false,
-              application_status: "all",
-              sort_by: filters.sort_by,
-            })}
+            onClick={() =>
+              setFilters({
+                search: "",
+                location: "",
+                work_mode: "",
+                employment_type: "",
+                salary_period: "",
+                min_exp: "",
+                max_exp: "",
+                featured_only: false,
+                application_status: "all",
+                sort_by: filters.sort_by,
+              })
+            }
             className="text-xs font-medium text-gray-500 hover:text-gray-700 underline-offset-2 hover:underline ml-auto"
           >
             Clear all
@@ -572,10 +660,13 @@ export default function OpenJobsPage() {
 
       // Apply filters
       if (filters.search) query = query.ilike("title", `%${filters.search}%`);
-      if (filters.location) query = query.ilike("location", `%${filters.location}%`);
+      if (filters.location)
+        query = query.ilike("location", `%${filters.location}%`);
       if (filters.work_mode) query = query.eq("work_mode", filters.work_mode);
-      if (filters.employment_type) query = query.eq("employment_type", filters.employment_type);
-      if (filters.salary_period) query = query.eq("salary_period", filters.salary_period);
+      if (filters.employment_type)
+        query = query.eq("employment_type", filters.employment_type);
+      if (filters.salary_period)
+        query = query.eq("salary_period", filters.salary_period);
       if (filters.featured_only) query = query.eq("is_featured", true);
       if (filters.min_exp) query = query.gte("experience_min", filters.min_exp);
       if (filters.max_exp) query = query.lte("experience_max", filters.max_exp);
@@ -618,13 +709,20 @@ export default function OpenJobsPage() {
     // Apply sorting
     switch (filters.sort_by) {
       case "recent":
-        list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        list.sort(
+          (a, b) =>
+            new Date(b.created_at as string).getTime() -
+            new Date(a.created_at as string).getTime(),
+        );
+
         break;
       case "recommended":
         // Simple recommendation: featured + AI interviews first
         list.sort((a, b) => {
-          const aScore = (a.is_featured ? 2 : 0) + (a.ai_interview_enabled ? 1 : 0);
-          const bScore = (b.is_featured ? 2 : 0) + (b.ai_interview_enabled ? 1 : 0);
+          const aScore =
+            (a.is_featured ? 2 : 0) + (a.ai_interview_enabled ? 1 : 0);
+          const bScore =
+            (b.is_featured ? 2 : 0) + (b.ai_interview_enabled ? 1 : 0);
           return bScore - aScore;
         });
         break;
@@ -646,13 +744,23 @@ export default function OpenJobsPage() {
         list.sort((a, b) => {
           if (!a.application_deadline) return 1;
           if (!b.application_deadline) return -1;
-          return new Date(a.application_deadline) - new Date(b.application_deadline);
+          list.sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime(),
+          );
         });
         break;
     }
 
     return list;
-  }, [jobs, appliedJobs, isDashboard, filters.application_status, filters.sort_by]);
+  }, [
+    jobs,
+    appliedJobs,
+    isDashboard,
+    filters.application_status,
+    filters.sort_by,
+  ]);
 
   /* ---------------- APPLY TO JOB ---------------- */
   const applyToJob = async (jobId, screeningAnswers = {}) => {
@@ -705,8 +813,9 @@ export default function OpenJobsPage() {
     });
   };
 
-  const activeFilterCount = Object.entries(filters).filter(([key, value]) => 
-    value && value !== "" && value !== "all" && value !== false && key !== "sort_by"
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, value]) =>
+      key !== "sort_by" && value !== "" && value !== "all" && Boolean(value),
   ).length;
 
   return (
@@ -721,10 +830,9 @@ export default function OpenJobsPage() {
                   {isDashboard ? "Recommended Jobs" : "Find Your Next Role"}
                 </h1>
                 <p className="text-sm text-gray-500 mt-0.5">
-                  {isDashboard 
+                  {isDashboard
                     ? "Personalized job recommendations based on your profile"
-                    : `${visibleJobs.length} ${visibleJobs.length === 1 ? 'job' : 'jobs'} available for you`
-                  }
+                    : `${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} available for you`}
                 </p>
               </div>
             </div>
@@ -732,8 +840,8 @@ export default function OpenJobsPage() {
 
           <div className="flex items-center gap-3">
             {/* Sort Selector */}
-            <SortSelector 
-              value={filters.sort_by} 
+            <SortSelector
+              value={filters.sort_by}
               onChange={(value) => setFilters({ ...filters, sort_by: value })}
             />
 
@@ -767,7 +875,9 @@ export default function OpenJobsPage() {
                   focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                   transition-shadow"
                 value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, search: e.target.value })
+                }
               />
             </div>
             <div className="flex-1 relative">
@@ -778,16 +888,18 @@ export default function OpenJobsPage() {
                   focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                   transition-shadow"
                 value={filters.location}
-                onChange={(e) => setFilters({ ...filters, location: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, location: e.target.value })
+                }
               />
             </div>
           </div>
         </div>
 
         {/* Active Filters Bar */}
-        <ActiveFiltersBar 
-          filters={filters} 
-          setFilters={setFilters} 
+        <ActiveFiltersBar
+          filters={filters}
+          setFilters={setFilters}
           totalResults={visibleJobs.length}
         />
 
@@ -800,8 +912,8 @@ export default function OpenJobsPage() {
 
         {/* Empty State */}
         {!loading && visibleJobs.length === 0 && (
-          <EmptyState 
-            hasFilters={activeFilterCount > 0} 
+          <EmptyState
+            hasFilters={activeFilterCount > 0}
             onClearFilters={handleClearFilters}
           />
         )}
@@ -851,7 +963,8 @@ export default function OpenJobsPage() {
                 <tbody className="divide-y divide-gray-100">
                   {visibleJobs.map((job) => {
                     const isApplied = appliedJobs.has(job.id);
-                    const isClosingSoon = job.application_deadline && 
+                    const isClosingSoon =
+                      job.application_deadline &&
                       dayjs(job.application_deadline).diff(dayjs(), "day") <= 7;
 
                     return (
@@ -885,7 +998,9 @@ export default function OpenJobsPage() {
                                 {job.company?.name || "Company"}
                               </p>
                               <p className="text-xs text-gray-500 mt-0.5">
-                                {job.company?.location || job.location || "Remote"}
+                                {job.company?.location ||
+                                  job.location ||
+                                  "Remote"}
                               </p>
                             </div>
                           </div>
@@ -899,11 +1014,11 @@ export default function OpenJobsPage() {
                             </p>
                             <div className="flex items-center gap-2 mt-1">
                               <span className="text-xs text-gray-500 capitalize">
-                                {job.work_mode?.replace('_', ' ')}
+                                {job.work_mode?.replace("_", " ")}
                               </span>
                               <span className="w-1 h-1 bg-gray-300 rounded-full" />
                               <span className="text-xs text-gray-500 capitalize">
-                                {job.employment_type?.replace('_', ' ')}
+                                {job.employment_type?.replace("_", " ")}
                               </span>
                               {job.is_featured && (
                                 <span className="inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-medium bg-amber-50 text-amber-700 rounded-full">
@@ -921,7 +1036,10 @@ export default function OpenJobsPage() {
                             <BriefcaseIcon className="w-4 h-4 text-gray-400" />
                             <span className="text-sm text-gray-700">
                               {job.experience_min ?? 0}
-                              {job.experience_max ? `–${job.experience_max}` : "+"} yrs
+                              {job.experience_max
+                                ? `–${job.experience_max}`
+                                : "+"}{" "}
+                              yrs
                             </span>
                           </div>
                         </td>
@@ -936,15 +1054,20 @@ export default function OpenJobsPage() {
                                   (job.salary_period === "monthly"
                                     ? job.salary_min * 12
                                     : job.salary_min) / 100000
-                                ).toFixed(1)} - {(
+                                ).toFixed(1)}{" "}
+                                -{" "}
+                                {(
                                   (job.salary_period === "monthly"
                                     ? job.salary_max * 12
                                     : job.salary_max) / 100000
-                                ).toFixed(1)} LPA
+                                ).toFixed(1)}{" "}
+                                LPA
                               </span>
                             </div>
                           ) : (
-                            <span className="text-sm text-gray-400">Not disclosed</span>
+                            <span className="text-sm text-gray-400">
+                              Not disclosed
+                            </span>
                           )}
                         </td>
 

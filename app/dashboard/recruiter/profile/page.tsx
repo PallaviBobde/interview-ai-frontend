@@ -7,14 +7,11 @@ import {
   PencilSquareIcon,
   BuildingOffice2Icon,
   UserCircleIcon,
-  BriefcaseIcon,
   EnvelopeIcon,
   PhoneIcon,
   LinkIcon,
   MapPinIcon,
   GlobeAltIcon,
-  UsersIcon,
-  DocumentTextIcon,
   CheckCircleIcon,
   XMarkIcon,
   SparklesIcon,
@@ -22,11 +19,9 @@ import {
   MagnifyingGlassIcon,
   PlusCircleIcon,
 } from "@heroicons/react/24/outline";
-import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
 import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
 import Image from "next/image";
-import Link from "next/link";
 
 /* ---------------- CONSTANTS ---------------- */
 const INDUSTRIES = [
@@ -95,7 +90,7 @@ const StatusBadge = ({ completed }) => {
 };
 
 /* ---------------- SECTION CARD ---------------- */
-const SectionCard = ({ title, icon: Icon, children, action }) => {
+const SectionCard = ({ title, icon: Icon, children, action=null }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
       <div className="px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
@@ -115,7 +110,7 @@ const SectionCard = ({ title, icon: Icon, children, action }) => {
 };
 
 /* ---------------- INFO ROW ---------------- */
-const InfoRow = ({ icon: Icon, label, value, href }) => {
+const InfoRow = ({ icon: Icon, label, value, href=null}) => {
   if (!value) return null;
   
   const content = (
@@ -601,7 +596,7 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
           <BuildingOffice2Icon className="w-10 h-10 mx-auto text-gray-400 mb-3" />
           <p className="text-sm font-medium text-gray-900 mb-1">Company not found</p>
           <p className="text-xs text-gray-500 mb-4">
-            Don't see your company? Create a new profile
+            Don&apos;t see your company? Create a new profile
           </p>
           <Button
             onClick={() => onCreateNew(query)}
@@ -609,7 +604,7 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
             variant="outline"
             size="sm"
           >
-            Create "{query}"
+            Create &quot;{query}&quot;
           </Button>
         </div>
       )}

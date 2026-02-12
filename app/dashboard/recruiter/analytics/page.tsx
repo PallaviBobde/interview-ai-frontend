@@ -14,10 +14,7 @@ import {
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line,
   CartesianGrid,
-  Legend,
 } from "recharts";
 import {
   BriefcaseIcon,
@@ -28,12 +25,10 @@ import {
   ArrowTrendingUpIcon,
   ChevronDownIcon,
   CalendarIcon,
-  InformationCircleIcon,
   EyeIcon,
   CheckCircleIcon,
   XCircleIcon,
   ChartBarIcon,
-  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import Button from "../../../components/ui/Button";
@@ -71,7 +66,7 @@ const STATUS_CONFIG = {
 };
 
 /* ---------------- METRIC CARD ---------------- */
-const MetricCard = ({ title, value, change, icon: Icon, trend, subtitle }) => {
+const MetricCard = ({ title, value, icon: Icon, trend, subtitle }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 flex justify-between">
       <div>
@@ -82,7 +77,6 @@ const MetricCard = ({ title, value, change, icon: Icon, trend, subtitle }) => {
             <span className="text-xs text-gray-500">{subtitle}</span>
           )}
         </div>
-        {change && <p className="text-xs text-gray-500 mt-2">{change}</p>}
       </div>
       <div className="flex items-start justify-end mb-2">
         {trend !== undefined && (

@@ -104,7 +104,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const streamRef = useRef<MediaStream | null>(null);
   // const videoRef = useRef<HTMLVideoElement>(null);
   const instructionVideoRef = useRef<HTMLVideoElement>(null);
-const liveVideoRef = useRef<HTMLVideoElement>(null);
+  const liveVideoRef = useRef<HTMLVideoElement>(null);
 
   const endingRef = useRef(false);
   const answerFinalizedRef = useRef(false);
@@ -391,36 +391,23 @@ const liveVideoRef = useRef<HTMLVideoElement>(null);
   }, [attachMediaTrackListeners, enterFullscreen]);
 
   useEffect(() => {
-  const stream = streamRef.current;
-  if (!stream) return;
+    const stream = streamRef.current;
+    if (!stream) return;
 
-  if (status === "WAITING" && instructionVideoRef.current) {
-    instructionVideoRef.current.srcObject = stream;
-    instructionVideoRef.current.play().catch(() => {});
-  }
+    if (status === "WAITING" && instructionVideoRef.current) {
+      instructionVideoRef.current.srcObject = stream;
+      instructionVideoRef.current.play().catch(() => {});
+    }
 
-  if (
-    status !== "PERMISSION" &&
-    status !== "WAITING" &&
-    liveVideoRef.current
-  ) {
-    liveVideoRef.current.srcObject = stream;
-    liveVideoRef.current.play().catch(() => {});
-  }
-}, [status]);
-
-
-  // Video stream setup
-  // useEffect(() => {
-  //   if (!videoRef.current || !streamRef.current) return;
-
-  //   videoRef.current.srcObject = streamRef.current;
-  //   videoRef.current.onloadedmetadata = () => {
-  //     videoRef.current
-  //       ?.play()
-  //       .catch((e) => console.warn("Video autoplay blocked:", e));
-  //   };
-  // }, [status]);
+    if (
+      status !== "PERMISSION" &&
+      status !== "WAITING" &&
+      liveVideoRef.current
+    ) {
+      liveVideoRef.current.srcObject = stream;
+      liveVideoRef.current.play().catch(() => {});
+    }
+  }, [status]);
 
   // Cleanup resources
   const cleanup = useCallback(async (): Promise<void> => {
@@ -439,9 +426,9 @@ const liveVideoRef = useRef<HTMLVideoElement>(null);
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
 
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
+    // if (videoRef.current) {
+    //   videoRef.current.srcObject = null;
+    // }
 
     if (document.fullscreenElement) {
       await document.exitFullscreen();
@@ -1166,7 +1153,7 @@ const PermissionStage = ({
           Allow Access & Continue
         </Button>
         <p className="text-xs text-gray-400 text-center">
-          You'll be asked to confirm permissions in your browser
+          You&apos;ll be asked to confirm permissions in your browser
         </p>
       </div>
 
@@ -1581,7 +1568,7 @@ const InterviewLockedScreen = (): JSX.Element => {
             Interview Locked
           </h2>
           <p className="text-sm text-gray-500">
-            Your application hasn't been shortlisted yet.
+            Your application hasn&apos;t been shortlisted yet.
           </p>
         </div>
 
@@ -1589,7 +1576,7 @@ const InterviewLockedScreen = (): JSX.Element => {
           <p className="flex items-start gap-2">
             <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
             Once the recruiter shortlists your application, this interview will
-            unlock automatically and you'll be able to start immediately.
+            unlock automatically and you&apos;ll be able to start immediately.
           </p>
         </div>
 
@@ -1609,7 +1596,7 @@ const InterviewLockedScreen = (): JSX.Element => {
         </Button>
 
         <p className="text-[11px] text-gray-400">
-          You'll be notified via email once you're shortlisted
+          You&apos;ll be notified via email once you&apos;re shortlisted
         </p>
       </div>
     </div>

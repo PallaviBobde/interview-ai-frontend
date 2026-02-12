@@ -644,7 +644,6 @@ export default function RecruiterCreditsPage() {
             customCredits={customCredits}
             setCustomCredits={setCustomCredits}
             onSelect={handleBuyCredits}
-            pricePerCredit={PRICE_PER_CREDIT}
           />
 
           {/* PRESET PLANS */}
@@ -719,7 +718,7 @@ export default function RecruiterCreditsPage() {
                 Can I get a refund?
               </h4>
               <p className="text-sm text-gray-600">
-                We don't offer refunds for purchased credits, but credits never
+                We don&apos;t offer refunds for purchased credits, but credits never
                 expire so you can use them anytime for future interviews.
               </p>
             </div>
