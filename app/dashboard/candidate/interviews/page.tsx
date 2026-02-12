@@ -10,7 +10,6 @@ import {
   SparklesIcon,
   CheckCircleIcon,
 } from "@heroicons/react/24/outline";
-import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
 
 const STATUS = {
@@ -55,6 +54,7 @@ export default function CandidateInterviewsPage() {
   const [rows, setRows] = useState([]);
   const [view, setView] = useState("grid");
   const [loading, setLoading] = useState(true);
+  const [nowTs, setNowTs] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -90,15 +90,24 @@ export default function CandidateInterviewsPage() {
         `,
         )
         .eq("candidate_id", user.id)
-        .eq("application_status", "shortlisted") // 👈 IMPORTANT
         .order("applied_at", { ascending: false });
 
       if (error) console.error(error);
 
       const withInterviews = (data || []).filter((row) => {
         // @ts-ignore
-        const interview = row.job_posting.job_interview
-        return interview && interview.status === "active";
+        const interview = row.job_posting.job_interview;
+        const attemptStatus = row.interview_attempt?.[0]?.status;
+        const isResumableOrDone =
+          attemptStatus === "started" ||
+          attemptStatus === "in_progress" ||
+          attemptStatus === "completed";
+
+        return (
+          interview &&
+          interview.status === "active" &&
+          (row.application_status === "shortlisted" || isResumableOrDone)
+        );
       });
 
       const sorted = [...withInterviews].sort((a, b) => {
@@ -111,6 +120,7 @@ export default function CandidateInterviewsPage() {
       });
 
       setRows(sorted);
+      setNowTs(Date.now());
 
       setLoading(false);
     };
@@ -126,7 +136,7 @@ export default function CandidateInterviewsPage() {
     if (!limit) return false;
     const startedAt = new Date(attempt.start_time).getTime();
     if (Number.isNaN(startedAt)) return false;
-    return Date.now() - startedAt > limit * 60 * 1000;
+    return nowTs - startedAt > limit * 60 * 1000;
   };
 
   const pendingRows = rows.filter((row) => {
@@ -138,10 +148,6 @@ export default function CandidateInterviewsPage() {
     const status = row.interview_attempt?.[0]?.status;
     return status === "completed" || isAttemptExpired(row);
   });
-
-  if (loading) {
-    return <Loader fullScreen text="Loading interviews..." />;
-  }
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-4 text-gray-700">
@@ -165,7 +171,13 @@ export default function CandidateInterviewsPage() {
           </Toggle>
         </div>
       </div>
-      {rows.length === 0 ? (
+      {loading ? (
+        <div className="space-y-4 animate-pulse">
+          <div className="h-24 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-24 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-24 bg-white border border-gray-100 rounded-xl" />
+        </div>
+      ) : rows.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-sm p-12 text-center text-gray-500">
           No interviews available yet.
         </div>
@@ -177,11 +189,15 @@ export default function CandidateInterviewsPage() {
               {view === "grid" ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {pendingRows.map((row) => (
-                    <InterviewCard key={row.id} row={row} />
+                    <InterviewCard key={row.id} row={row} nowTs={nowTs} />
                   ))}
                 </div>
               ) : (
-                <InterviewTable rows={pendingRows} showActionColumn />
+                <InterviewTable
+                  rows={pendingRows}
+                  showActionColumn
+                  nowTs={nowTs}
+                />
               )}
             </Section>
           )}
@@ -192,11 +208,15 @@ export default function CandidateInterviewsPage() {
               {view === "grid" ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {completedRows.map((row) => (
-                    <InterviewCard key={row.id} row={row} />
+                    <InterviewCard key={row.id} row={row} nowTs={nowTs} />
                   ))}
                 </div>
               ) : (
-                <InterviewTable rows={completedRows} showActionColumn={false} />
+                <InterviewTable
+                  rows={completedRows}
+                  showActionColumn={false}
+                  nowTs={nowTs}
+                />
               )}
             </Section>
           )}
@@ -219,7 +239,7 @@ const Toggle = ({ active, children, onClick }) => (
   </button>
 );
 
-const InterviewCard = ({ row }) => {
+const InterviewCard = ({ row, nowTs }) => {
   const interview = row.job_posting?.job_interview;
   const attempt = row.interview_attempt?.[0];
   const isExpired = (() => {
@@ -228,7 +248,7 @@ const InterviewCard = ({ row }) => {
     if (!interview?.time_limit_min) return false;
     const startedAt = new Date(attempt.start_time).getTime();
     if (Number.isNaN(startedAt)) return false;
-    return Date.now() - startedAt > interview.time_limit_min * 60 * 1000;
+    return nowTs - startedAt > interview.time_limit_min * 60 * 1000;
   })();
   const statusKey = isExpired ? "expired" : attempt?.status || "not_started";
   const status = STATUS[statusKey];
@@ -290,7 +310,7 @@ const InterviewCard = ({ row }) => {
   );
 };
 
-const InterviewTable = ({ rows, showActionColumn = true }) => {
+const InterviewTable = ({ rows, showActionColumn = true, nowTs }) => {
   return (
     <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
@@ -328,9 +348,7 @@ const InterviewTable = ({ rows, showActionColumn = true }) => {
               if (!interview?.time_limit_min) return false;
               const startedAt = new Date(attempt.start_time).getTime();
               if (Number.isNaN(startedAt)) return false;
-              return (
-                Date.now() - startedAt > interview.time_limit_min * 60 * 1000
-              );
+              return nowTs - startedAt > interview.time_limit_min * 60 * 1000;
             })();
             const statusKey = isExpired
               ? "expired"

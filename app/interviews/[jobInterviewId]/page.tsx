@@ -69,6 +69,7 @@ type Status =
 interface InterviewAttemptPageProps {}
 
 type Voice = "male" | "female";
+type AccessBlockReason = "not_shortlisted" | "invalid" | "forbidden_role" | null;
 
 export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
@@ -87,9 +88,18 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   const [interviewSecondsLeft, setInterviewSecondsLeft] = useState<number>(0);
 
-  const [accessBlocked, setAccessBlocked] = useState<
-    "not_shortlisted" | "invalid" | null
-  >(null);
+  const [accessBlocked, setAccessBlocked] =
+    useState<AccessBlockReason>(null);
+  const [accessMessage, setAccessMessage] = useState<string>(
+    "This interview link is not valid for your account.",
+  );
+  const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [infoModal, setInfoModal] = useState<{
+    title: string;
+    message: string;
+    redirectTo?: string;
+  } | null>(null);
 
   // Refs for cleanup and state management
   const interviewTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -105,8 +115,10 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const lastSpokenRef = useRef<string | null>(null);
 
   const aiAudioRef = useRef<HTMLAudioElement | null>(null);
+  const prefetchedAudioMapRef = useRef<Map<string, string>>(new Map());
+  const prefetchedQuestionRef = useRef<string | null>(null);
+  const prefetchKeyRef = useRef<string | null>(null);
   const isSpeakingRef = useRef(false);
-  const warningShownRef = useRef(false);
   const interviewStartedRef = useRef(false);
   const interviewEndedRef = useRef(false);
 
@@ -124,6 +136,32 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const integritySaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const fullscreenExitLockRef = useRef(false);
 
+  const fallbackSpeak = useCallback(
+    (text: string, onEnd?: () => void) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        isSpeakingRef.current = false;
+        onEnd?.();
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.02;
+      utterance.pitch = voice === "female" ? 1.1 : 1.0;
+      utterance.onend = () => {
+        isSpeakingRef.current = false;
+        onEnd?.();
+      };
+      utterance.onerror = () => {
+        isSpeakingRef.current = false;
+        onEnd?.();
+      };
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    },
+    [voice],
+  );
+
   const playAI = useCallback(
     async (text: string, onEnd?: () => void) => {
       if (!text) return;
@@ -139,42 +177,89 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       lastSpokenRef.current = audioKey;
       isSpeakingRef.current = true;
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
-      if (!token) return;
-
-      const res = await fetch("/api/tts", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ text, voice }),
-      });
-
-      const blob = await res.blob();
-      const audioUrl = URL.createObjectURL(blob);
-
-      const audio = new Audio(audioUrl);
-      aiAudioRef.current = audio;
-
-      audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        aiAudioRef.current = null;
-        isSpeakingRef.current = false;
-        onEnd?.();
-      };
-
-      audio.onerror = () => {
+      const clearSpeaking = () => {
         aiAudioRef.current = null;
         isSpeakingRef.current = false;
       };
 
-      await audio.play();
+      try {
+        const cachedUrl = prefetchedAudioMapRef.current.get(audioKey);
+        if (cachedUrl) {
+          const cachedAudio = new Audio(cachedUrl);
+          aiAudioRef.current = cachedAudio;
+          cachedAudio.onended = () => {
+            clearSpeaking();
+            onEnd?.();
+          };
+          cachedAudio.onerror = () => {
+            clearSpeaking();
+            fallbackSpeak(text, onEnd);
+          };
+          await cachedAudio.play();
+          return;
+        }
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
+
+        if (!token) {
+          fallbackSpeak(text, onEnd);
+          return;
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 2500);
+        let res: Response;
+        try {
+          res = await fetch("/api/tts", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ text, voice }),
+            signal: controller.signal,
+          });
+        } finally {
+          clearTimeout(timeout);
+        }
+
+        if (!res.ok) {
+          fallbackSpeak(text, onEnd);
+          return;
+        }
+
+        const blob = await res.blob();
+        if (!blob.size) {
+          fallbackSpeak(text, onEnd);
+          return;
+        }
+
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        aiAudioRef.current = audio;
+
+        audio.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+          clearSpeaking();
+          onEnd?.();
+        };
+
+        audio.onerror = () => {
+          URL.revokeObjectURL(audioUrl);
+          clearSpeaking();
+          fallbackSpeak(text, onEnd);
+        };
+
+        await audio.play();
+      } catch {
+        clearSpeaking();
+        fallbackSpeak(text, onEnd);
+      }
     },
-    [voice],
+    [voice, fallbackSpeak],
   );
 
   useEffect(() => {
@@ -183,15 +268,17 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     const runAccessCheck = async () => {
       // ❌ Recruiter or non-candidate
       if (role !== "candidate") {
-        alert("This interview is only accessible to candidates.");
-        router.replace("/dashboard/recruiter");
+        setAccessBlocked("forbidden_role");
+        setAccessMessage("This interview is only accessible to candidates.");
+        setCheckingAccess(false);
         return;
       }
 
       // ❌ Missing params
       if (!jobApplicationId || !jobInterviewId) {
-        alert("Invalid interview link.");
-        router.replace("/dashboard/candidate/interviews");
+        setAccessBlocked("invalid");
+        setAccessMessage("Invalid interview link.");
+        setCheckingAccess(false);
         return;
       }
 
@@ -212,15 +299,17 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         .single();
 
       if (error || !data) {
-        alert("Application not found.");
-        router.replace("/dashboard/candidate/interviews");
+        setAccessBlocked("invalid");
+        setAccessMessage("Application not found.");
+        setCheckingAccess(false);
         return;
       }
 
       // ❌ Not owner
       if (data.candidate_id !== user.id) {
-        alert("Unauthorized access.");
-        router.replace("/dashboard/candidate/interviews");
+        setAccessBlocked("invalid");
+        setAccessMessage("Unauthorized access.");
+        setCheckingAccess(false);
         return;
       }
 
@@ -229,8 +318,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       const interview = data.job_posting?.job_interview;
 
       if (!interview || String(interview.id) !== jobInterviewId) {
-        alert("Invalid interview for this application.");
-        router.replace("/dashboard/candidate/interviews");
+        setAccessBlocked("invalid");
+        setAccessMessage("Invalid interview for this application.");
+        setCheckingAccess(false);
         return;
       }
 
@@ -247,6 +337,96 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
     runAccessCheck();
   }, [user, role, jobInterviewId, jobApplicationId, router]);
+
+  const prefetchTtsAudio = useCallback(
+    async (text: string) => {
+      const key = `${voice}::${text}`;
+      if (prefetchedAudioMapRef.current.has(key)) return;
+
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        if (!token) return;
+
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ text, voice }),
+        });
+        if (!res.ok) return;
+
+        const blob = await res.blob();
+        if (!blob.size) return;
+
+        const url = URL.createObjectURL(blob);
+        prefetchedAudioMapRef.current.set(key, url);
+      } catch {
+        // Best-effort prefetch only.
+      }
+    },
+    [voice],
+  );
+
+  useEffect(() => {
+    if (status !== "WAITING") return;
+    if (!user?.id || !jobInterviewId || !jobApplicationId) return;
+
+    const prefetchKey = `${user.id}:${jobInterviewId}:${jobApplicationId}:${voice}`;
+    if (prefetchKeyRef.current === prefetchKey) return;
+    prefetchKeyRef.current = prefetchKey;
+
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        if (!token) return;
+
+        const res = await fetch("/api/interview/start-or-resume", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            mode: "preview",
+            job_interview_id: Number(jobInterviewId),
+            candidate_id: user.id,
+            job_application_id: jobApplicationId,
+          }),
+        });
+        if (!res.ok || cancelled) return;
+
+        const data = await res.json();
+        const question = data?.question;
+        if (!question || typeof question !== "string" || cancelled) return;
+
+        prefetchedQuestionRef.current = question;
+        await prefetchTtsAudio(question);
+      } catch {
+        // Best-effort prefetch only.
+      }
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    status,
+    user?.id,
+    jobInterviewId,
+    jobApplicationId,
+    voice,
+    prefetchTtsAudio,
+  ]);
 
   const stage: Stage =
     status === "PERMISSION"
@@ -405,6 +585,8 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       aiAudioRef.current.pause();
       aiAudioRef.current = null;
     }
+    prefetchedAudioMapRef.current.forEach((url) => URL.revokeObjectURL(url));
+    prefetchedAudioMapRef.current.clear();
 
     lastSpokenRef.current = null;
     isSpeakingRef.current = false;
@@ -443,7 +625,8 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   }, [jobInterviewId, user?.id]);
 
   // End interview flow
-  const endInterviewFlow = useCallback(async (): Promise<void> => {
+  const endInterviewFlow = useCallback(
+    async (forceEnd = false): Promise<void> => {
     try {
       const {
         data: { session },
@@ -464,6 +647,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
             candidate_id: user.id,
             job_interview_id: Number(jobInterviewId),
             job_application_id: jobApplicationId, // ADD THIS
+            force_end: forceEnd,
           }),
         });
       }
@@ -472,23 +656,23 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     } catch (error) {
       console.error("End interview error:", error);
     }
-  }, [user?.id, jobInterviewId, flushIntegrityImmediately]);
+    },
+    [user?.id, jobInterviewId, jobApplicationId, flushIntegrityImmediately],
+  );
 
   // End interview confirmation
   const endInterview = useCallback(async (): Promise<void> => {
     if (endingRef.current) return;
+    setShowEndConfirm(true);
+  }, []);
 
-    if (
-      !confirm(
-        "Are you sure you want to end the interview early? This cannot be undone.",
-      )
-    ) {
-      return;
-    }
+  const confirmEndInterview = useCallback(async (): Promise<void> => {
+    if (endingRef.current) return;
 
     endingRef.current = true;
+    setShowEndConfirm(false);
     setStatus("FINALIZING");
-    await endInterviewFlow();
+    await endInterviewFlow(true);
     await cleanup();
     setStatus("COMPLETED");
     router.replace("/dashboard/candidate/interviews");
@@ -499,7 +683,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
     endingRef.current = true;
     setStatus("FINALIZING");
-    await endInterviewFlow();
+    await endInterviewFlow(true);
     await cleanup();
     router.replace("/dashboard/candidate/interviews");
   }, [endInterviewFlow, cleanup, router]);
@@ -545,10 +729,25 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
             const err = await response.json();
             detail = err?.error || detail;
           } catch {}
+
+          if (
+            response.status === 400 &&
+            detail.toLowerCase().includes("interview not active")
+          ) {
+            interviewEndedRef.current = true;
+            endingRef.current = true;
+            setStatus("FINALIZING");
+            router.replace("/dashboard/candidate/interviews");
+            return;
+          }
+
           throw new Error(detail);
         }
 
         const data = await response.json();
+        if (endingRef.current || interviewEndedRef.current) {
+          return;
+        }
 
         setMessages((prev) => [...prev, { role: "ai", content: data.reply }]);
         lastSpokenRef.current = null;
@@ -565,16 +764,27 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
         if (!isSpeakingRef.current) {
           playAI(data.reply, () => {
+            if (endingRef.current || interviewEndedRef.current) {
+              return;
+            }
             sendingAnswerRef.current = false;
             setTimeout(() => {
+              if (endingRef.current || interviewEndedRef.current) {
+                return;
+              }
               setStatus("READY_TO_LISTEN");
-            }, 500);
+            }, 120);
           });
         }
       } catch (error) {
         sendingAnswerRef.current = false;
         console.error("Send answer error:", error);
-        setStatus("AI_THINKING");
+        setStatus("IDLE");
+        setInfoModal({
+          title: "Connection Interrupted",
+          message:
+            "We could not send your answer. Please check your internet and continue. Your interview attempt remains resumable.",
+        });
       }
     },
     [jobInterviewId, router, endInterviewFlow, playAI, status],
@@ -631,7 +841,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         recognitionRef.current = null;
 
         sendAnswer(transcript);
-      }, 1200);
+      }, 900);
     }) as any;
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
@@ -659,7 +869,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       setStatus("IDLE");
     };
 
-    setTimeout(() => recognition.start(), 300);
+    setTimeout(() => recognition.start(), 100);
   }, [endInterview, sendAnswer]);
 
   const startAuthoritativeTimer = useCallback(
@@ -699,12 +909,13 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   // Start/resume interview
   const startInterviewFromBackend = useCallback(async (): Promise<void> => {
     if (!isDesktopDevice()) {
-      alert(
-        "This interview can only be taken on a desktop or laptop. Please switch to a desktop device to continue.",
-      );
+      setInfoModal({
+        title: "Desktop Required",
+        message:
+          "This interview can only be taken on a desktop or laptop. Please switch devices to continue.",
+      });
       return;
     }
-    warningShownRef.current = false;
     fullscreenExitLockRef.current = false;
 
     setStatus("AI_THINKING");
@@ -727,12 +938,36 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           job_interview_id: Number(jobInterviewId),
           candidate_id: user?.id,
           job_application_id: jobApplicationId,
+          seed_question: prefetchedQuestionRef.current ?? undefined,
         }),
       });
 
-      if (!response.ok) throw new Error("Failed to start interview");
+      if (!response.ok) {
+        let detail = "Failed to start interview";
+        try {
+          const err = await response.json();
+          detail = err?.error || detail;
+        } catch {}
+
+        if (
+          response.status === 409 &&
+          detail.toLowerCase().includes("already completed")
+        ) {
+          setInfoModal({
+            title: "Interview Completed",
+            message: "This interview has already been completed.",
+            redirectTo: "/dashboard/candidate/interviews",
+          });
+          return;
+        }
+
+        throw new Error(detail);
+      }
 
       const data = await response.json();
+      if (endingRef.current || interviewEndedRef.current) {
+        return;
+      }
 
       // ✅ Interview attempt now exists in DB
       interviewStartedRef.current = true;
@@ -748,6 +983,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           activeQuestionRef.current = lastMessage.content;
           setStatus("AI_SPEAKING");
           playAI(lastMessage.content, () => {
+            if (endingRef.current || interviewEndedRef.current) {
+              return;
+            }
             setStatus("READY_TO_LISTEN");
           });
         } else {
@@ -759,34 +997,22 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
       // Fresh interview
       setMessages([{ role: "ai", content: data.question }]);
+      activeQuestionRef.current = data.question;
       setStatus("AI_SPEAKING");
 
-      // if (!isSpeakingRef.current) {
-      //   playAI(
-      //     "Hello. I will be conducting your interview today. Please answer clearly and take a moment before responding. Let us begin.",
-      //     () => {
-      //       lastSpokenRef.current = null;
-      //       playAI(data.question, () => {
-      //         setStatus("READY_TO_LISTEN");
-      //       });
-      //     },
-      //   );
-      // }
+      if (!isSpeakingRef.current) {
+        playAI(data.question, () => {
+          if (endingRef.current || interviewEndedRef.current) {
+            return;
+          }
+          setStatus("READY_TO_LISTEN");
+        });
+      }
     } catch (error) {
       console.error("Start interview error:", error);
       setStatus("IDLE");
     }
   }, [jobInterviewId, jobApplicationId, user?.id, startListening, playAI]);
-
-  useEffect(() => {
-    if (status === "FINALIZING") {
-      const timeout = setTimeout(() => {
-        router.replace("/dashboard/candidate/interviews");
-      }, 1500);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [status, router]);
 
   useEffect(() => {
     if (!interviewMeta?.durationMin) return;
@@ -841,6 +1067,11 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     let fullscreenTimeout: NodeJS.Timeout;
 
     const onFullscreenChange = (): void => {
+      if (document.fullscreenElement) {
+        fullscreenExitLockRef.current = false;
+        return;
+      }
+
       clearTimeout(fullscreenTimeout);
       fullscreenTimeout = setTimeout(() => {
         if (
@@ -854,17 +1085,9 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           integrityRef.current.fullscreen_exits += 1;
           persistIntegrity(); // ✅ SAVE
 
-          // ⚠️ First violation → warning only
-          if (!warningShownRef.current) {
-            warningShownRef.current = true;
-            alert(
-              "Please remain in fullscreen mode. Leaving fullscreen again will end the interview.",
-            );
-            return;
-          }
-
-          // ❌ Second violation → end interview
-          endInterview();
+          setNotice(
+            "You exited fullscreen. Return to fullscreen to continue without issues.",
+          );
         }
       }, 1500);
     };
@@ -874,54 +1097,44 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       clearTimeout(fullscreenTimeout);
     };
-  }, [status, endInterview, persistIntegrity]);
+  }, [status, persistIntegrity]);
 
   useEffect(() => {
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      // if (status !== "PERMISSION" && status !== "COMPLETED") {
+    const onBeforeUnload = () => {
       if (interviewStartedRef.current && status !== "COMPLETED") {
         integrityRef.current.tab_switches += 1;
         persistIntegrity();
-        e.preventDefault();
-        e.returnValue = "";
       }
     };
 
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [status, persistIntegrity, endInterview]);
+  }, [status, persistIntegrity]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
-      // if (document.hidden && status !== "PERMISSION") {
       if (document.hidden && interviewStartedRef.current) {
         integrityRef.current.tab_switches += 1;
         persistIntegrity();
-
-        // ⚠️ First violation → warning
-        if (!warningShownRef.current) {
-          warningShownRef.current = true;
-          alert(
-            "Please stay on this tab during the interview. Further violations will end the interview.",
-          );
-          return;
-        }
-
-        // ❌ Second violation → hard end
-        endInterview();
+        setNotice(
+          "You switched tabs. Resume the interview when you return to this tab.",
+        );
       }
     };
 
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [status, persistIntegrity, endInterview]);
+  }, [status, persistIntegrity]);
 
   // Cleanup on unmount
   useEffect(() => {
+    const prefetchedAudioMap = prefetchedAudioMapRef.current;
     return () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       recognitionRef.current?.abort();
+      prefetchedAudioMap.forEach((url) => URL.revokeObjectURL(url));
+      prefetchedAudioMap.clear();
     };
   }, []);
 
@@ -930,7 +1143,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
     const t = setTimeout(() => {
       startListening();
-    }, 300); // human pause
+    }, 120);
 
     return () => clearTimeout(t);
   }, [status, startListening]);
@@ -946,6 +1159,12 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     window.speechSynthesis.getVoices();
   }, []);
 
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 4500);
+    return () => clearTimeout(t);
+  }, [notice]);
+
   if (checkingAccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -958,6 +1177,15 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   if (accessBlocked === "not_shortlisted") {
     return <InterviewLockedScreen />;
+  }
+
+  if (accessBlocked === "invalid" || accessBlocked === "forbidden_role") {
+    return (
+      <InterviewAccessErrorScreen
+        title="Interview Unavailable"
+        message={accessMessage}
+      />
+    );
   }
 
   if (!isDesktopDevice()) {
@@ -994,6 +1222,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
             interviewSecondsLeft={interviewSecondsLeft}
             interviewMeta={interviewMeta}
             currentQuestion={currentQuestion}
+            notice={notice}
           />
         </StageWrapper>
 
@@ -1001,6 +1230,34 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
           <FinalizingStage />
         </StageWrapper>
       </InterviewShell>
+      {showEndConfirm && (
+        <AppModal
+          title="End Interview?"
+          message="Are you sure you want to end the interview now? This cannot be undone, and you will not be able to resume."
+          confirmLabel="Yes, End Interview"
+          cancelLabel="Continue Interview"
+          onCancel={() => setShowEndConfirm(false)}
+          onConfirm={confirmEndInterview}
+          danger
+        />
+      )}
+      {infoModal && (
+        <AppModal
+          title={infoModal.title}
+          message={infoModal.message}
+          confirmLabel="OK"
+          onCancel={() => {
+            const redirect = infoModal.redirectTo;
+            setInfoModal(null);
+            if (redirect) router.replace(redirect);
+          }}
+          onConfirm={() => {
+            const redirect = infoModal.redirectTo;
+            setInfoModal(null);
+            if (redirect) router.replace(redirect);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1220,6 +1477,7 @@ interface LiveInterviewStageProps {
   interviewSecondsLeft: number;
   interviewMeta: InterviewMeta | null;
   currentQuestion: string | null;
+  notice: string | null;
 }
 
 const LiveInterviewStage = ({
@@ -1230,6 +1488,7 @@ const LiveInterviewStage = ({
   interviewSecondsLeft,
   interviewMeta,
   currentQuestion,
+  notice,
 }: LiveInterviewStageProps): JSX.Element => {
   const formatTime = (seconds: number): string =>
     `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -1268,6 +1527,11 @@ const LiveInterviewStage = ({
 
       {lastAIMessage && (
         <div className="px-6 pt-6">
+          {notice && (
+            <div className="mb-3 rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-xs text-yellow-800">
+              {notice}
+            </div>
+          )}
           <div className="bg-[#39b7fb]/10 border border-[#39b7fb]/20 rounded-2xl px-4 py-4 shadow-sm">
             {/* <p className="text-[10px] uppercase tracking-wide text-gray-400 font-medium">
               Current Question
@@ -1333,6 +1597,45 @@ const LiveInterviewStage = ({
   );
 };
 
+interface AppModalProps {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  danger?: boolean;
+}
+
+const AppModal = ({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  onConfirm,
+  onCancel,
+  danger = false,
+}: AppModalProps): JSX.Element => (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-4">
+    <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-xl">
+      <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+      <p className="mt-2 text-sm text-gray-600">{message}</p>
+      <div className="mt-6 flex items-center justify-end gap-2">
+        <Button variant="secondary" size="sm" onClick={onCancel}>
+          {cancelLabel}
+        </Button>
+        <Button
+          size="sm"
+          variant={danger ? "danger" : undefined}
+          onClick={onConfirm}
+        >
+          {confirmLabel}
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+
 // Finalizing Stage Component
 const FinalizingStage = (): JSX.Element => {
   return (
@@ -1345,6 +1648,37 @@ const FinalizingStage = (): JSX.Element => {
           Wrapping things up and redirecting you to your interviews
         </p>
         <p className="text-xs text-gray-400">Please don’t close this tab</p>
+      </div>
+    </div>
+  );
+};
+
+const InterviewAccessErrorScreen = ({
+  title,
+  message,
+}: {
+  title: string;
+  message: string;
+}): JSX.Element => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-sm p-6 text-center space-y-6">
+        <div className="mx-auto h-14 w-14 rounded-full bg-red-50 flex items-center justify-center">
+          <ExclamationTriangleIcon className="h-7 w-7 text-red-600" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          <p className="text-sm text-gray-600">{message}</p>
+        </div>
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() =>
+            (window.location.href = "/dashboard/candidate/interviews")
+          }
+        >
+          Back to Interviews
+        </Button>
       </div>
     </div>
   );

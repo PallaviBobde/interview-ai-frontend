@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../../../../../lib/supabaseClient";
@@ -338,8 +338,8 @@ export default function JobApplicationsPage() {
 
               <tbody className="divide-y">
                 {filtered.map((app) => (
-                  <>
-                    <tr key={app.id} className="hover:bg-gray-50">
+                  <Fragment key={app.id}>
+                    <tr className="hover:bg-gray-50">
                       <td className="px-4 py-4">
                         <Link
                           href={`/candidates/${app.candidate_profile?.public_slug}`}
@@ -713,7 +713,7 @@ export default function JobApplicationsPage() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

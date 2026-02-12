@@ -26,6 +26,7 @@ export async function POST(request: Request) {
           candidate_id: z.union([z.string().min(1), z.number()]),
           job_interview_id: z.union([z.string().min(1), z.number()]),
           job_application_id: z.union([z.string().min(1), z.number()]),
+          force_end: z.boolean().optional(),
         })
         .passthrough(),
     );
@@ -38,7 +39,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const { candidate_id, job_interview_id, job_application_id } = body.data;
+    const {
+      candidate_id,
+      job_interview_id,
+      job_application_id,
+      force_end = false,
+    } = body.data;
 
     // Input validation
     const validationError = validateRequestInput(
@@ -75,8 +81,10 @@ export async function POST(request: Request) {
       return jsonError("Forbidden", 403);
     }
 
-    // 🔒 HARD STATE GUARD (prevents premature ending)
-    if (attempt.status !== "started") {
+    // 🔒 HARD STATE GUARD (prevents invalid ending states)
+    const isActiveAttempt =
+      attempt.status === "started" || attempt.status === "in_progress";
+    if (!isActiveAttempt) {
       return jsonError("Interview not in a valid state to end", 400);
     }
 
@@ -87,8 +95,28 @@ export async function POST(request: Request) {
       .eq("interview_attempt_id", attempt.id)
       .eq("role", "candidate");
 
-    if (!answers || answers.length === 0) {
+    if ((!answers || answers.length === 0) && !force_end) {
       return jsonError("Interview has no answers", 400);
+    }
+
+    if (!answers || answers.length === 0) {
+      const { error: completeError } = await supabase
+        .from("interview_attempt")
+        .update({
+          status: "completed",
+          end_time: new Date(),
+          updated_at: new Date(),
+        })
+        .eq("id", attempt.id);
+
+      if (completeError) {
+        throw completeError;
+      }
+
+      return jsonOk({
+        success: true,
+        ended_without_answers: true,
+      });
     }
 
     // EVALUATION IDEMPOTENCY
@@ -229,6 +257,15 @@ JSON schema:
       }
     }
 
+    const rawDecision =
+      typeof result.ai_decision === "string"
+        ? result.ai_decision.toLowerCase().trim()
+        : null;
+    const normalizedDecision =
+      rawDecision === "hire" || rawDecision === "hold" || rawDecision === "reject"
+        ? rawDecision
+        : null;
+
     const normalized = {
       score: Math.round(result.score),
       recommendation: result.recommendation,
@@ -238,7 +275,7 @@ JSON schema:
       technical_notes: result.technical_notes ?? null,
       final_summary: result.final_summary,
       hire_confidence: result.hire_confidence ?? null,
-      ai_decision: result.ai_decision ?? null,
+      ai_decision: normalizedDecision,
     };
 
     await supabase
