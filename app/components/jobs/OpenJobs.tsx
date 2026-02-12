@@ -12,7 +12,6 @@ import {
   ArrowRightIcon,
   BuildingOffice2Icon,
 } from "@heroicons/react/24/outline";
-import Loader from "../../components/common/Loader";
 import JobDetailsModal from "../../components/jobs/JobDetailsModal";
 import CandidateJobCard from "../../components/jobs/CandidateJobCard";
 import Button from "../ui/Button";
@@ -45,6 +44,8 @@ export default function OpenJobsPage() {
   const [loading, setLoading] = useState(true);
   const [applyingId, setApplyingId] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [debouncedLocation, setDebouncedLocation] = useState("");
 
   /* ---------------- FILTER STATE ---------------- */
   const [filters, setFilters] = useState({
@@ -57,6 +58,16 @@ export default function OpenJobsPage() {
     featured_only: false,
     application_status: "all", // 👈 NEW: all | applied | not_applied
   });
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(filters.search), 300);
+    return () => clearTimeout(t);
+  }, [filters.search]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedLocation(filters.location), 300);
+    return () => clearTimeout(t);
+  }, [filters.location]);
 
   /* ---------------- LOAD JOBS ---------------- */
   useEffect(() => {
@@ -98,9 +109,9 @@ export default function OpenJobsPage() {
         .eq("status", "open")
         .order("created_at", { ascending: false });
 
-      if (filters.search) query = query.ilike("title", `%${filters.search}%`);
-      if (filters.location)
-        query = query.ilike("location", `%${filters.location}%`);
+      if (debouncedSearch) query = query.ilike("title", `%${debouncedSearch}%`);
+      if (debouncedLocation)
+        query = query.ilike("location", `%${debouncedLocation}%`);
       if (filters.work_mode) query = query.eq("work_mode", filters.work_mode);
       if (filters.employment_type)
         query = query.eq("employment_type", filters.employment_type);
@@ -125,7 +136,16 @@ export default function OpenJobsPage() {
     };
 
     loadJobs();
-  }, [user, filters]);
+  }, [
+    user,
+    debouncedSearch,
+    debouncedLocation,
+    filters.work_mode,
+    filters.employment_type,
+    filters.salary_period,
+    filters.featured_only,
+    filters.min_exp,
+  ]);
 
   const visibleJobs = useMemo(() => {
     let list = jobs;
@@ -288,7 +308,13 @@ export default function OpenJobsPage() {
         </label>
       </div>
 
-      {loading && <Loader fullScreen text="Loading jobs..." />}
+      {loading && (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
+          <div className="h-44 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-44 bg-white border border-gray-100 rounded-xl" />
+          <div className="h-44 bg-white border border-gray-100 rounded-xl" />
+        </div>
+      )}
 
       {!loading && visibleJobs.length === 0 && (
         <div className="bg-white border border-dashed border-gray-200 rounded-lg py-16 text-center">
@@ -300,7 +326,7 @@ export default function OpenJobsPage() {
       )}
 
       {/* GRID VIEW */}
-      {view === "grid" && (
+      {!loading && view === "grid" && (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleJobs.map((job) => (
             <CandidateJobCard
@@ -314,7 +340,7 @@ export default function OpenJobsPage() {
         </div>
       )}
 
-      {view === "list" && (
+      {!loading && view === "list" && (
         <div className="bg-white border border-gray-100 rounded-xl overflow-x-auto">
           <table className="min-w-full text-sm">
             {/* TABLE HEAD */}
