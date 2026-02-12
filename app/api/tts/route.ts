@@ -53,7 +53,8 @@ export async function POST(req: Request) {
       return jsonError("Text too long (max 1000 chars)", 400);
     }
 
-    const selectedVoice = voice === "female" ? "nova" : "alloy"; // safe default
+    // Calmer default male voice.
+    const selectedVoice = voice === "female" ? "nova" : "onyx";
 
     const audio = await openai.audio.speech.create({
       model: "gpt-4o-mini-tts",

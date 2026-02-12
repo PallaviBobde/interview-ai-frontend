@@ -210,7 +210,8 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
         }
 
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 2500);
+        // Keep fallback for resilience, but give high-quality TTS enough time.
+        const timeout = setTimeout(() => controller.abort(), 6500);
         let res: Response;
         try {
           res = await fetch("/api/tts", {
