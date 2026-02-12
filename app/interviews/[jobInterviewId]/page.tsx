@@ -72,7 +72,11 @@ type Status =
 interface InterviewAttemptPageProps {}
 
 type Voice = "male" | "female";
-type AccessBlockReason = "not_shortlisted" | "invalid" | "forbidden_role" | null;
+type AccessBlockReason =
+  | "not_shortlisted"
+  | "invalid"
+  | "forbidden_role"
+  | null;
 
 export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
@@ -91,8 +95,7 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   const [interviewSecondsLeft, setInterviewSecondsLeft] = useState<number>(0);
 
-  const [accessBlocked, setAccessBlocked] =
-    useState<AccessBlockReason>(null);
+  const [accessBlocked, setAccessBlocked] = useState<AccessBlockReason>(null);
   const [accessMessage, setAccessMessage] = useState<string>(
     "This interview link is not valid for your account.",
   );
@@ -607,10 +610,6 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
 
-    // if (videoRef.current) {
-    //   videoRef.current.srcObject = null;
-    // }
-
     if (document.fullscreenElement) {
       await document.exitFullscreen();
     }
@@ -661,35 +660,35 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
   // End interview flow
   const endInterviewFlow = useCallback(
     async (forceEnd = false): Promise<void> => {
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
 
-      if (token && user?.id && jobInterviewId) {
-        // await persistIntegrity();
-        await flushIntegrityImmediately();
+        if (token && user?.id && jobInterviewId) {
+          // await persistIntegrity();
+          await flushIntegrityImmediately();
 
-        await fetch("/api/interview/end", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            candidate_id: user.id,
-            job_interview_id: Number(jobInterviewId),
-            job_application_id: jobApplicationId, // ADD THIS
-            force_end: forceEnd,
-          }),
-        });
+          await fetch("/api/interview/end", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              candidate_id: user.id,
+              job_interview_id: Number(jobInterviewId),
+              job_application_id: jobApplicationId, // ADD THIS
+              force_end: forceEnd,
+            }),
+          });
+        }
+        interviewEndedRef.current = true;
+        interviewStartedRef.current = false;
+      } catch (error) {
+        console.error("End interview error:", error);
       }
-      interviewEndedRef.current = true;
-      interviewStartedRef.current = false;
-    } catch (error) {
-      console.error("End interview error:", error);
-    }
     },
     [user?.id, jobInterviewId, jobApplicationId, flushIntegrityImmediately],
   );
@@ -1599,7 +1598,6 @@ interface LiveInterviewStageProps {
 
 const LiveInterviewStage = ({
   status,
-  lastAIMessage,
   videoRef,
   onEnd,
   interviewSecondsLeft,
@@ -1700,20 +1698,31 @@ const LiveInterviewStage = ({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 px-6 py-6 grid md:grid-cols-2 gap-6">
+      {/* <div className="flex-1 px-6 py-6 grid md:grid-cols-2 gap-6"> */}
+      <div className="flex-1 px-6 py-6 grid md:grid-cols-2 gap-6 items-stretch">
         {/* AI Interviewer */}
         <div
           className={`
-          bg-white border rounded-2xl p-6 flex flex-col items-center justify-center gap-4
-          transition-all duration-300
-          ${
-            isListening || isReadyToList
-              ? "border-2 border-[#39b7fb]"
-              : "border-gray-200"
-          }
-        `}
+    relative
+    h-full
+    rounded-2xl
+    border-2
+    p-6
+    flex flex-col items-center justify-center gap-6
+    transition-all duration-300
+    ${
+      isAISpeaking
+        ? "border-blue-500 bg-gradient-to-br from-blue-50 to-white shadow-lg shadow-blue-200/50"
+        : isListening
+          ? "border-emerald-500 bg-gradient-to-br from-emerald-50 to-white shadow-lg shadow-emerald-200/50"
+          : "border-gray-200 bg-gray-50"
+    }
+  `}
         >
           <div className="relative">
+            {isAISpeaking && (
+              <span className="absolute inset-0 rounded-full border-4 border-blue-400 animate-ping opacity-40" />
+            )}
             <AIAvatar speaking={isAISpeaking} />
             {isListening && (
               <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full" />
@@ -1748,10 +1757,21 @@ const LiveInterviewStage = ({
         <div className="relative">
           <div
             className={`
-            relative rounded-2xl overflow-hidden bg-black border-2
-            transition-all duration-300
-            ${isListening ? "border-[#39b7fb]" : "border-gray-200"}
-          `}
+    relative
+    h-full
+    rounded-2xl
+    overflow-hidden
+    bg-black
+    border-2
+    transition-all duration-300
+    ${
+      isListening
+        ? "border-emerald-500 shadow-lg shadow-emerald-200/50"
+        : isAISpeaking
+          ? "border-blue-500 shadow-lg shadow-blue-200/50"
+          : "border-gray-200"
+    }
+  `}
           >
             <video
               ref={videoRef}
@@ -1885,60 +1905,6 @@ const InterviewAccessErrorScreen = ({
         >
           Back to Interviews
         </Button>
-      </div>
-    </div>
-  );
-};
-
-const InterviewAccessErrorScreen = ({
-  title,
-  message,
-}: {
-  title: string;
-  message: string;
-}): JSX.Element => {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-sm p-6 text-center space-y-6">
-        <div className="mx-auto h-14 w-14 rounded-full bg-yellow-50 flex items-center justify-center">
-          <ShieldCheckIcon className="h-7 w-7 text-yellow-600" />
-        </div>
-
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Interview Locked
-          </h2>
-          <p className="text-sm text-gray-500">
-            Your application hasn&apos;t been shortlisted yet.
-          </p>
-        </div>
-
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-          <p className="flex items-start gap-2">
-            <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
-            Once the recruiter shortlists your application, this interview will
-            unlock automatically and you&apos;ll be able to start immediately.
-          </p>
-        </div>
-
-        <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
-          <ClockIcon className="w-4 h-4" />
-          Waiting for recruiter approval
-        </div>
-
-        <Button
-          variant="secondary"
-          className="w-full"
-          onClick={() =>
-            (window.location.href = "/dashboard/candidate/interviews")
-          }
-        >
-          Back to Interviews
-        </Button>
-
-        <p className="text-[11px] text-gray-400">
-          You&apos;ll be notified via email once you&apos;re shortlisted
-        </p>
       </div>
     </div>
   );
