@@ -5,10 +5,13 @@ export function jsonError(
   status = 500,
   details: string | null = null,
 ) {
+  const safeDetails =
+    process.env.NODE_ENV !== "production" ? details : null;
+
   return NextResponse.json(
     {
       error: message,
-      details,
+      details: safeDetails,
     },
     { status },
   );

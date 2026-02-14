@@ -14,7 +14,7 @@ import Loader from "../../../components/common/Loader";
 import Button from "../../../components/ui/Button";
 
 const getPublicUrl = (interviewId) =>
-  `${window.location.origin}/interview/${interviewId}`;
+  `${window.location.origin}/interviews/${interviewId}`;
 
 const STATUS = {
   open: { label: "Open", color: "bg-green-50 text-green-600" },

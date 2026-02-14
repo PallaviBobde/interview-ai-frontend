@@ -191,7 +191,7 @@ export default function CandidateInterviewsPage() {
               No interviews available
             </h3>
             <p className="text-sm text-gray-500 mb-6">
-              You don't have any pending interviews. Apply to jobs and get shortlisted to receive interview invitations.
+              You don&apos;t have any pending interviews. Apply to jobs and get shortlisted to receive interview invitations.
             </p>
             <Button
               href="/jobs"

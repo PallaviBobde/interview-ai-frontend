@@ -73,6 +73,6 @@ export async function POST(req: Request) {
     });
   } catch (err: any) {
     console.error("TTS error:", err);
-    return jsonError("Internal server error", 500, err.message);
+    return jsonError("Internal server error", 500);
   }
 }

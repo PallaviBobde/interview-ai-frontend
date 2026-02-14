@@ -97,6 +97,6 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("🔥 CREATE ORDER ERROR:", err);
-    return jsonError("Internal Server Error", 500, String(err));
+    return jsonError("Internal Server Error", 500);
   }
 }

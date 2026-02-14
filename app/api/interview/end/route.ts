@@ -305,6 +305,6 @@ JSON schema:
     return jsonOk({ success: true, evaluation: normalized });
   } catch (err) {
     console.error("End interview error:", err);
-    return jsonError("Internal server error", 500, err.message);
+    return jsonError("Internal server error", 500);
   }
 }

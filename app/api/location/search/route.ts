@@ -29,6 +29,6 @@ export async function GET(req: Request) {
     return jsonOk(data);
   } catch (err: any) {
     console.error("Location search error:", err);
-    return jsonError("Internal server error", 500, err.message);
+    return jsonError("Internal server error", 500);
   }
 }

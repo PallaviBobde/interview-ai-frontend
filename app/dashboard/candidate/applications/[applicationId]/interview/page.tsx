@@ -51,7 +51,7 @@ export default function StartInterview() {
       job_application_id: applicationId,
     });
 
-    router.push(`/dashboard/candidate/interviews/${res.attempt_id}`);
+    router.push(`/interviews/${jobInterview.id}?applicationId=${applicationId}`);
   };
 
   if (loading)

@@ -218,6 +218,6 @@ export async function POST(request: Request) {
     return jsonOk({ reply });
   } catch (err) {
     console.error("Message error:", err);
-    return jsonError("Internal server error", 500, err.message);
+    return jsonError("Internal server error", 500);
   }
 }

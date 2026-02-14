@@ -141,6 +141,7 @@ export default function CandidateJobCard({
                   className="flex-shrink-0 relative group/logo"
                 >
                   {company?.logo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={company.logo_url}
                       alt={company.name}

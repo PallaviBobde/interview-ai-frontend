@@ -148,6 +148,6 @@ Rules:
     return jsonOk({ description });
   } catch (err) {
     console.error("JD generation error:", err);
-    return jsonError("Failed to generate job description", 500, err.message);
+    return jsonError("Failed to generate job description", 500);
   }
 }

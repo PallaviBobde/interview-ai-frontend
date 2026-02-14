@@ -116,6 +116,7 @@ export async function POST(request: Request) {
 
     return jsonOk({ success: true, interview: data });
   } catch (err) {
-    return jsonError("Internal server error", 500, err.message);
+    console.error("Job interview create error:", err);
+    return jsonError("Internal server error", 500);
   }
 }

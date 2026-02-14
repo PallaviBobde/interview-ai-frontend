@@ -463,6 +463,7 @@ export default function CandidateApplicationsPage() {
                               <div className="flex-shrink-0">
                                 {job.company?.logo_url ? (
                                   <div className="h-10 w-10 rounded-lg border border-gray-200 bg-white overflow-hidden">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                       src={job.company.logo_url}
                                       alt={job.company.name}

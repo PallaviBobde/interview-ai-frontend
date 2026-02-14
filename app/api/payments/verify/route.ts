@@ -103,27 +103,41 @@ export async function POST(req: Request) {
       return jsonError("Payment verification failed", 400);
     }
 
-    // Prevent double credit
-    if (payment.status === "paid") {
-      return jsonOk({ success: true });
+    const creditsToAdd = Number(payment.credits);
+    if (!Number.isInteger(creditsToAdd) || creditsToAdd <= 0) {
+      return jsonError("Payment metadata invalid", 400);
     }
 
-    // 3️⃣ Mark payment as paid
-    await supabaseAdmin
+    // 3️⃣ Mark payment as paid atomically.
+    // Only one request can transition status from non-paid -> paid.
+    const { data: paidRow, error: paidUpdateError } = await supabaseAdmin
       .from("payments")
       .update({
         razorpay_payment_id,
         razorpay_signature,
         status: "paid",
-        paid_at: new Date(),
+        paid_at: new Date().toISOString(),
       })
-      .eq("id", payment.id);
+      .eq("id", payment.id)
+      .neq("status", "paid")
+      .select("id, user_id, credits")
+      .maybeSingle();
+
+    if (paidUpdateError) {
+      console.error("Payment update failed:", paidUpdateError);
+      return jsonError("Failed to update payment", 500);
+    }
+
+    // Another request has already processed this payment.
+    if (!paidRow) {
+      return jsonOk({ success: true });
+    }
 
     // 4️⃣ Fetch recruiter profile
     const { data: recruiter, error: recruiterError } = await supabaseAdmin
       .from("recruiter_profile")
       .select("credits_balance, total_credits_added")
-      .eq("user_id", payment.user_id)
+      .eq("user_id", paidRow.user_id)
       .single();
 
     if (recruiterError || !recruiter) {
@@ -134,12 +148,12 @@ export async function POST(req: Request) {
     const { error: creditUpdateError } = await supabaseAdmin
       .from("recruiter_profile")
       .update({
-        credits_balance: (recruiter.credits_balance || 0) + payment.credits,
+        credits_balance: (recruiter.credits_balance || 0) + creditsToAdd,
         total_credits_added:
-          (recruiter.total_credits_added || 0) + payment.credits,
+          (recruiter.total_credits_added || 0) + creditsToAdd,
         updated_at: new Date(),
       })
-      .eq("user_id", payment.user_id);
+      .eq("user_id", paidRow.user_id);
 
     if (creditUpdateError) {
       console.error("Credit update failed:", creditUpdateError);
@@ -149,6 +163,6 @@ export async function POST(req: Request) {
     return jsonOk({ success: true });
   } catch (err) {
     console.error("VERIFY ERROR:", err);
-    return jsonError("Internal server error", 500, String(err));
+    return jsonError("Internal server error", 500);
   }
 }

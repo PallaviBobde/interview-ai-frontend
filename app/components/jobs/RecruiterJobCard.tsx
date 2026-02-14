@@ -31,7 +31,7 @@ const STATUS_MAP = {
 
 const getPublicInterviewUrl = (interviewId) => {
   if (typeof window === "undefined") return "";
-  return `${window.location.origin}/interview/${interviewId}`;
+  return `${window.location.origin}/interviews/${interviewId}`;
 };
 
 const formatLPA = (amount, period) => {

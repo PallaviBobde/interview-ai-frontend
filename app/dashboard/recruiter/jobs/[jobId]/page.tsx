@@ -201,7 +201,7 @@ export default function JobDetailPage() {
             Job not found
           </h3>
           <p className="text-sm text-gray-500 mb-4">
-            The job posting you're looking for doesn't exist.
+            The job posting you&apos;re looking for doesn&apos;t exist.
           </p>
           <Button
             onClick={() => router.push("/dashboard/recruiter/jobs")}

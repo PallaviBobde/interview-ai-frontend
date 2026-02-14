@@ -294,7 +294,7 @@ const RecruiterCard = ({ recruiter, onEdit }) => {
 /* ---------------- CREATE COMPANY MODAL ---------------- */
 const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving }) => {
   const [form, setForm] = useState({
-    name: initialName,
+    name: initialName || "",
     website: "",
     industry: "",
     company_size: "",
@@ -303,12 +303,6 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
     description: "",
     logo_url: "",
   });
-
-  useEffect(() => {
-    if (isOpen) {
-      setForm(prev => ({ ...prev, name: initialName }));
-    }
-  }, [isOpen, initialName]);
 
   if (!isOpen) return null;
 
@@ -504,10 +498,11 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const canSearch = Boolean(query && query.length >= 2);
+  const visibleResults = canSearch ? results : [];
 
   useEffect(() => {
-    if (!query || query.length < 2) {
-      setResults([]);
+    if (!canSearch) {
       return;
     }
 
@@ -525,7 +520,7 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
 
     const timer = setTimeout(search, 300);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, canSearch]);
 
   return (
     <div className="space-y-4">
@@ -543,11 +538,11 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
       </div>
 
       {/* Results */}
-      {results.length > 0 && (
+      {visibleResults.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-gray-500">Select your company</p>
           <div className="space-y-2">
-            {results.map((company) => (
+            {visibleResults.map((company) => (
               <button
                 key={company.id}
                 onClick={() => onSelect(company)}
@@ -591,7 +586,7 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
       )}
 
       {/* No results - Create new */}
-      {query.length >= 2 && results.length === 0 && !searching && (
+      {canSearch && visibleResults.length === 0 && !searching && (
         <div className="text-center py-6 bg-gray-50 rounded-xl border border-dashed border-gray-200">
           <BuildingOffice2Icon className="w-10 h-10 mx-auto text-gray-400 mb-3" />
           <p className="text-sm font-medium text-gray-900 mb-1">Company not found</p>

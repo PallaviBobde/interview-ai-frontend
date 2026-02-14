@@ -680,7 +680,7 @@ export default function JobDetailPage() {
                 </div>
                 <p className="text-xs text-gray-500 mt-4 flex items-center gap-1.5">
                   <ShieldCheckIcon className="w-4 h-4 text-gray-400" />
-                  You'll answer these questions during application
+                  You&apos;ll answer these questions during application
                 </p>
               </div>
             )}

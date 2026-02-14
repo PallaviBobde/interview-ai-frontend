@@ -308,7 +308,7 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("Start/resume error:", err);
-    return jsonError("Internal server error", 500, err.message);
+    return jsonError("Internal server error", 500);
   }
 }
 

@@ -9,9 +9,17 @@ const ALLOWED_PLANS = {
 };
 
 const MIN_CUSTOM_CREDITS = 35;
+const ADMIN_SECRET_HEADER = "x-admin-credit-secret";
 
 export async function POST(req: Request) {
   try {
+    const configuredSecret = process.env.ADMIN_CREDIT_GRANT_SECRET;
+    const providedSecret = req.headers.get(ADMIN_SECRET_HEADER);
+
+    if (!configuredSecret || providedSecret !== configuredSecret) {
+      return jsonError("Forbidden", 403);
+    }
+
     const authHeader = req.headers.get("authorization");
 
     if (!authHeader) {
@@ -75,12 +83,13 @@ export async function POST(req: Request) {
     });
 
     if (error) {
-      return jsonError(error.message, 500, error.message);
+      console.error("Add credits rpc error:", error);
+      return jsonError("Failed to add credits", 500);
     }
 
     return jsonOk({ success: true });
   } catch (err: any) {
     console.error("Add credits error:", err);
-    return jsonError("Internal server error", 500, err.message);
+    return jsonError("Internal server error", 500);
   }
 }

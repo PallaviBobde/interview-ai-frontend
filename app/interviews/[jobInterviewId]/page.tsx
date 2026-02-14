@@ -1879,6 +1879,36 @@ const FinalizingStage = (): JSX.Element => {
   );
 };
 
+const InterviewLockedScreen = (): JSX.Element => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-sm p-6 text-center space-y-6">
+        <div className="mx-auto h-14 w-14 rounded-full bg-amber-50 flex items-center justify-center">
+          <ShieldCheckIcon className="h-7 w-7 text-amber-600" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Interview Locked
+          </h2>
+          <p className="text-sm text-gray-600">
+            This interview becomes available once your application is
+            shortlisted.
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() =>
+            (window.location.href = "/dashboard/candidate/interviews")
+          }
+        >
+          Back to Interviews
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 const InterviewAccessErrorScreen = ({
   title,
   message,

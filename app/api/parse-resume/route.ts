@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       }
     } catch (extractError) {
       console.error("Text extraction error:", extractError);
-      return jsonError("Failed to read file", 500, extractError.message);
+      return jsonError("Failed to read file", 500);
     }
 
     // Ensure resumeText is a string and has content
@@ -167,6 +167,6 @@ Required JSON format:
     return jsonOk(parsedData);
   } catch (error) {
     console.error("Resume parsing error:", error);
-    return jsonError("Failed to parse resume", 500, error.message);
+    return jsonError("Failed to parse resume", 500);
   }
 }

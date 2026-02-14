@@ -10,7 +10,7 @@ export default function ShareInterviewModal({ interviewId, onClose }) {
 
   const interviewUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}/interview/${interviewId}`
+      ? `${window.location.origin}/interviews/${interviewId}`
       : "";
 
   const copyLink = async () => {

@@ -27,7 +27,7 @@ export default function JobInterviewPage() {
   const [copied, setCopied] = useState(false);
 
   const shareInterviewLink = async () => {
-    const link = `${window.location.origin}/interviews/${interview.job_posting_id}`;
+    const link = `${window.location.origin}/interviews/${interview.id}`;
     await navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

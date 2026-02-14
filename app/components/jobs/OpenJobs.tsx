@@ -707,6 +707,7 @@ export default function OpenJobsPage() {
     filters.salary_period,
     filters.featured_only,
     filters.min_exp,
+    filters.max_exp,
   ]);
 
   /* ---------------- FILTER & SORT JOBS ---------------- */
@@ -1048,7 +1049,6 @@ export default function OpenJobsPage() {
           </div>
         )}
 
-        {!loading && /* LIST VIEW */}
         {!loading && view === "list" && visibleJobs.length > 0 && (
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mt-6">
             <div className="overflow-x-auto">
