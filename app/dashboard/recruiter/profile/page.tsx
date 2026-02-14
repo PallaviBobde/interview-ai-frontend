@@ -69,11 +69,13 @@ const DESIGNATIONS = [
 /* ---------------- STATUS BADGE ---------------- */
 const StatusBadge = ({ completed }) => {
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border ${
-      completed 
-        ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
-        : 'bg-amber-50 text-amber-700 border-amber-100'
-    }`}>
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border ${
+        completed
+          ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+          : "bg-amber-50 text-amber-700 border-amber-100"
+      }`}
+    >
       {completed ? (
         <>
           <CheckCircleIcon className="w-3.5 h-3.5" />
@@ -90,7 +92,7 @@ const StatusBadge = ({ completed }) => {
 };
 
 /* ---------------- SECTION CARD ---------------- */
-const SectionCard = ({ title, icon: Icon, children, action=null }) => {
+const SectionCard = ({ title, icon: Icon, children, action = null }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
       <div className="px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
@@ -110,9 +112,9 @@ const SectionCard = ({ title, icon: Icon, children, action=null }) => {
 };
 
 /* ---------------- INFO ROW ---------------- */
-const InfoRow = ({ icon: Icon, label, value, href=null}) => {
+const InfoRow = ({ icon: Icon, label, value, href = null }) => {
   if (!value) return null;
-  
+
   const content = (
     <div className="flex items-start gap-3 text-sm">
       <div className="flex-shrink-0 mt-0.5">
@@ -172,7 +174,7 @@ const CompanyCard = ({ company, onEdit }) => {
               <h4 className="text-lg font-semibold text-gray-900 mb-1">
                 {company.name}
               </h4>
-              
+
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 {company.industry && (
                   <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
@@ -191,7 +193,7 @@ const CompanyCard = ({ company, onEdit }) => {
                 )}
               </div>
             </div>
-            
+
             {onEdit && (
               <button
                 onClick={onEdit}
@@ -205,14 +207,22 @@ const CompanyCard = ({ company, onEdit }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
             {company.location && (
-              <InfoRow icon={MapPinIcon} label="Location" value={company.location} />
+              <InfoRow
+                icon={MapPinIcon}
+                label="Location"
+                value={company.location}
+              />
             )}
             {company.website && (
-              <InfoRow 
-                icon={GlobeAltIcon} 
-                label="Website" 
-                value={company.website.replace(/^https?:\/\//, '')} 
-                href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
+              <InfoRow
+                icon={GlobeAltIcon}
+                label="Website"
+                value={company.website.replace(/^https?:\/\//, "")}
+                href={
+                  company.website.startsWith("http")
+                    ? company.website
+                    : `https://${company.website}`
+                }
               />
             )}
           </div>
@@ -236,9 +246,9 @@ const RecruiterCard = ({ recruiter, onEdit }) => {
   if (!recruiter.full_name) return null;
 
   const initials = recruiter.full_name
-    .split(' ')
-    .map(n => n[0])
-    .join('')
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
     .toUpperCase()
     .slice(0, 2);
 
@@ -248,7 +258,7 @@ const RecruiterCard = ({ recruiter, onEdit }) => {
         {/* Avatar */}
         <div className="flex-shrink-0">
           <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-[#39b7fb] to-[#2aaae9] flex items-center justify-center text-white font-bold text-2xl shadow-sm">
-            {initials || 'RC'}
+            {initials || "RC"}
           </div>
         </div>
 
@@ -260,10 +270,12 @@ const RecruiterCard = ({ recruiter, onEdit }) => {
                 {recruiter.full_name}
               </h4>
               {recruiter.designation && (
-                <p className="text-sm text-gray-600 mb-3">{recruiter.designation}</p>
+                <p className="text-sm text-gray-600 mb-3">
+                  {recruiter.designation}
+                </p>
               )}
             </div>
-            
+
             {onEdit && (
               <button
                 onClick={onEdit}
@@ -276,12 +288,23 @@ const RecruiterCard = ({ recruiter, onEdit }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-            <InfoRow icon={EnvelopeIcon} label="Email" value={recruiter.email} />
-            <InfoRow icon={PhoneIcon} label="Phone" value={recruiter.phone_no} />
-            <InfoRow 
-              icon={LinkIcon} 
-              label="LinkedIn" 
-              value={recruiter.linkedin_url?.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//, '')} 
+            <InfoRow
+              icon={EnvelopeIcon}
+              label="Email"
+              value={recruiter.email}
+            />
+            <InfoRow
+              icon={PhoneIcon}
+              label="Phone"
+              value={recruiter.phone_no}
+            />
+            <InfoRow
+              icon={LinkIcon}
+              label="LinkedIn"
+              value={recruiter.linkedin_url?.replace(
+                /^https?:\/\/(www\.)?linkedin\.com\/in\//,
+                "",
+              )}
               href={recruiter.linkedin_url}
             />
           </div>
@@ -292,7 +315,13 @@ const RecruiterCard = ({ recruiter, onEdit }) => {
 };
 
 /* ---------------- CREATE COMPANY MODAL ---------------- */
-const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving }) => {
+const CreateCompanyModal = ({
+  isOpen,
+  onClose,
+  onSave,
+  initialName = "",
+  saving,
+}) => {
   const [form, setForm] = useState({
     name: initialName,
     website: "",
@@ -306,7 +335,7 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
 
   useEffect(() => {
     if (isOpen) {
-      setForm(prev => ({ ...prev, name: initialName }));
+      setForm((prev) => ({ ...prev, name: initialName }));
     }
   }, [isOpen, initialName]);
 
@@ -316,7 +345,7 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-full items-center justify-center p-4">
         {/* Backdrop */}
-        <div 
+        <div
           className="fixed inset-0 bg-black/25 backdrop-blur-sm transition-opacity"
           onClick={onClose}
         />
@@ -366,13 +395,17 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
 
               {/* Website */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700">Website</label>
+                <label className="text-sm font-medium text-gray-700">
+                  Website
+                </label>
                 <div className="relative">
                   <GlobeAltIcon className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
                   <input
                     placeholder="acme.com"
                     value={form.website}
-                    onChange={(e) => setForm({ ...form, website: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, website: e.target.value })
+                    }
                     className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl
                       focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                       transition-shadow"
@@ -383,33 +416,45 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
               {/* Industry & Size */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Industry</label>
+                  <label className="text-sm font-medium text-gray-700">
+                    Industry
+                  </label>
                   <select
                     value={form.industry}
-                    onChange={(e) => setForm({ ...form, industry: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, industry: e.target.value })
+                    }
                     className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl
                       focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                       bg-white"
                   >
                     <option value="">Select industry</option>
                     {INDUSTRIES.map((i) => (
-                      <option key={i} value={i}>{i}</option>
+                      <option key={i} value={i}>
+                        {i}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Company size</label>
+                  <label className="text-sm font-medium text-gray-700">
+                    Company size
+                  </label>
                   <select
                     value={form.company_size}
-                    onChange={(e) => setForm({ ...form, company_size: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, company_size: e.target.value })
+                    }
                     className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl
                       focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                       bg-white"
                   >
                     <option value="">Select size</option>
                     {COMPANY_SIZES.map((s) => (
-                      <option key={s} value={s}>{s} employees</option>
+                      <option key={s} value={s}>
+                        {s} employees
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -418,13 +463,17 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
               {/* Location & Work Mode */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Location</label>
+                  <label className="text-sm font-medium text-gray-700">
+                    Location
+                  </label>
                   <div className="relative">
                     <MapPinIcon className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
                     <input
                       placeholder="City, Country"
                       value={form.location}
-                      onChange={(e) => setForm({ ...form, location: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, location: e.target.value })
+                      }
                       className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl
                         focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                         transition-shadow"
@@ -433,17 +482,23 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Work mode</label>
+                  <label className="text-sm font-medium text-gray-700">
+                    Work mode
+                  </label>
                   <select
                     value={form.work_mode}
-                    onChange={(e) => setForm({ ...form, work_mode: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, work_mode: e.target.value })
+                    }
                     className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl
                       focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                       bg-white"
                   >
                     <option value="">Select work mode</option>
                     {WORK_MODES.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -451,12 +506,16 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
 
               {/* Description */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700">Company description</label>
+                <label className="text-sm font-medium text-gray-700">
+                  Company description
+                </label>
                 <textarea
                   rows={4}
                   placeholder="Tell candidates about your company, culture, and mission..."
                   value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
                   className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl
                     focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                     resize-none transition-shadow"
@@ -465,11 +524,15 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
 
               {/* Logo URL */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700">Logo URL</label>
+                <label className="text-sm font-medium text-gray-700">
+                  Logo URL
+                </label>
                 <input
                   placeholder="https://example.com/logo.png"
                   value={form.logo_url}
-                  onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, logo_url: e.target.value })
+                  }
                   className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl
                     focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
                     transition-shadow"
@@ -486,11 +549,11 @@ const CreateCompanyModal = ({ isOpen, onClose, onSave, initialName = "", saving 
             <Button variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button 
-              onClick={() => onSave(form)} 
+            <Button
+              onClick={() => onSave(form)}
               disabled={!form.name.trim() || saving}
             >
-              {saving ? 'Creating...' : 'Create Company'}
+              {saving ? "Creating..." : "Create Company"}
             </Button>
           </div>
         </div>
@@ -518,7 +581,7 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
         .select("id, name, industry, location, logo_url")
         .ilike("name", `%${query}%`)
         .limit(5);
-      
+
       setResults(data || []);
       setSearching(false);
     };
@@ -538,14 +601,16 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
           placeholder="Search for your company..."
           className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl
             focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
-            transition-shadow"
+            transition-shadow text-gray-700"
         />
       </div>
 
       {/* Results */}
       {results.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-medium text-gray-500">Select your company</p>
+          <p className="text-xs font-medium text-gray-500">
+            Select your company
+          </p>
           <div className="space-y-2">
             {results.map((company) => (
               <button
@@ -579,7 +644,9 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
                     {company.name}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    {[company.industry, company.location].filter(Boolean).join(' · ')}
+                    {[company.industry, company.location]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
 
@@ -594,7 +661,9 @@ const CompanySearch = ({ onSelect, onCreateNew }) => {
       {query.length >= 2 && results.length === 0 && !searching && (
         <div className="text-center py-6 bg-gray-50 rounded-xl border border-dashed border-gray-200">
           <BuildingOffice2Icon className="w-10 h-10 mx-auto text-gray-400 mb-3" />
-          <p className="text-sm font-medium text-gray-900 mb-1">Company not found</p>
+          <p className="text-sm font-medium text-gray-900 mb-1">
+            Company not found
+          </p>
           <p className="text-xs text-gray-500 mb-4">
             Don&apos;t see your company? Create a new profile
           </p>
@@ -619,6 +688,7 @@ export default function RecruiterProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  const [originalProfile, setOriginalProfile] = useState(null);
 
   /* -------- Recruiter -------- */
   const [recruiterForm, setRecruiterForm] = useState({
@@ -636,6 +706,8 @@ export default function RecruiterProfilePage() {
 
   /* -------- Custom Designation -------- */
   const [isCustomDesignation, setIsCustomDesignation] = useState(false);
+  const [newCompanyName, setNewCompanyName] = useState("");
+
 
   /* ---------------- FETCH PROFILE ---------------- */
   useEffect(() => {
@@ -648,9 +720,25 @@ export default function RecruiterProfilePage() {
         .from("recruiter_profile")
         .select(`*, company:companies (*)`)
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
+
+      if (!profile) {
+  setCompanySearchOpen(true);
+}
+
 
       if (profile) {
+        const formData = {
+          full_name: profile.full_name ?? "",
+          designation: profile.designation ?? "",
+          phone_no: profile.phone_no ?? "",
+          linkedin_url: profile.linkedin_url ?? "",
+          email: user.email ?? "",
+        };
+
+        setRecruiterForm(formData);
+        setOriginalProfile(formData);
+
         setRecruiterForm({
           full_name: profile.full_name ?? "",
           designation: profile.designation ?? "",
@@ -659,7 +747,10 @@ export default function RecruiterProfilePage() {
           email: user.email ?? "",
         });
 
-        if (profile.designation && !DESIGNATIONS.includes(profile.designation)) {
+        if (
+          profile.designation &&
+          !DESIGNATIONS.includes(profile.designation)
+        ) {
           setIsCustomDesignation(true);
         }
 
@@ -677,9 +768,25 @@ export default function RecruiterProfilePage() {
   }, [user]);
 
   /* ---------------- ACTIONS ---------------- */
-  const handleSelectCompany = (company) => {
+  const handleSelectCompany = async (company) => {
+    setSaving(true);
+
+    // Add user to company_members
+    await supabase.from("company_members").insert({
+      company_id: company.id,
+      user_id: user.id,
+      role: "admin",
+    });
+
+    // Update recruiter_profile
+    await supabase
+      .from("recruiter_profile")
+      .update({ company_id: company.id })
+      .eq("user_id", user.id);
+
     setSelectedCompany(company);
     setCompanySearchOpen(false);
+    setSaving(false);
   };
 
   const handleCreateCompany = async (formData) => {
@@ -755,7 +862,8 @@ export default function RecruiterProfilePage() {
                 <StatusBadge completed={profileComplete} />
               </div>
               <p className="text-sm text-gray-500">
-                This information will be visible to candidates during applications and interviews
+                This information will be visible to candidates during
+                applications and interviews
               </p>
             </div>
           </div>
@@ -774,22 +882,25 @@ export default function RecruiterProfilePage() {
 
         {/* COMPANY SECTION */}
         <div className="mb-6">
-          <SectionCard 
-            title="Company Information" 
+          <SectionCard
+            title="Company Information"
             icon={BuildingOffice2Icon}
-            action={selectedCompany && editMode && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setCompanySearchOpen(true)}
-              >
-                Change Company
-              </Button>
-            )}
+            action={
+              selectedCompany &&
+              editMode && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCompanySearchOpen(true)}
+                >
+                  Change Company
+                </Button>
+              )
+            }
           >
             {selectedCompany ? (
-              <CompanyCard 
-                company={selectedCompany} 
+              <CompanyCard
+                company={selectedCompany}
                 onEdit={editMode ? () => setCompanySearchOpen(true) : null}
               />
             ) : (
@@ -801,7 +912,8 @@ export default function RecruiterProfilePage() {
                   No company selected
                 </h3>
                 <p className="text-sm text-gray-500 mb-6 max-w-md mx-auto">
-                  Connect your company profile to start posting jobs and receiving applications
+                  Connect your company profile to start posting jobs and
+                  receiving applications
                 </p>
                 <Button
                   onClick={() => setCompanySearchOpen(true)}
@@ -821,8 +933,8 @@ export default function RecruiterProfilePage() {
             {!editMode ? (
               /* READ MODE */
               recruiterForm.full_name ? (
-                <RecruiterCard 
-                  recruiter={recruiterForm} 
+                <RecruiterCard
+                  recruiter={recruiterForm}
                   onEdit={() => setEditMode(true)}
                 />
               ) : (
@@ -834,7 +946,8 @@ export default function RecruiterProfilePage() {
                     Complete your profile
                   </h3>
                   <p className="text-sm text-gray-500 mb-6">
-                    Add your name and contact information to appear professional to candidates
+                    Add your name and contact information to appear professional
+                    to candidates
                   </p>
                   <Button
                     onClick={() => setEditMode(true)}
@@ -856,7 +969,10 @@ export default function RecruiterProfilePage() {
                     placeholder="John Doe"
                     value={recruiterForm.full_name}
                     onChange={(e) =>
-                      setRecruiterForm({ ...recruiterForm, full_name: e.target.value })
+                      setRecruiterForm({
+                        ...recruiterForm,
+                        full_name: e.target.value,
+                      })
                     }
                     className="w-full px-4 py-2.5 text-sm text-gray-700 border border-gray-200 rounded-xl
                       focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
@@ -870,7 +986,11 @@ export default function RecruiterProfilePage() {
                     Designation
                   </label>
                   <select
-                    value={isCustomDesignation ? "Other" : recruiterForm.designation || ""}
+                    value={
+                      isCustomDesignation
+                        ? "Other"
+                        : recruiterForm.designation || ""
+                    }
                     onChange={(e) => {
                       const value = e.target.value;
                       if (value === "Other") {
@@ -878,7 +998,10 @@ export default function RecruiterProfilePage() {
                         setRecruiterForm({ ...recruiterForm, designation: "" });
                       } else {
                         setIsCustomDesignation(false);
-                        setRecruiterForm({ ...recruiterForm, designation: value });
+                        setRecruiterForm({
+                          ...recruiterForm,
+                          designation: value,
+                        });
                       }
                     }}
                     className="w-full px-4 py-2.5 text-sm text-gray-700 border border-gray-200 rounded-xl
@@ -887,7 +1010,9 @@ export default function RecruiterProfilePage() {
                   >
                     <option value="">Select designation</option>
                     {DESIGNATIONS.map((d) => (
-                      <option key={d} value={d}>{d}</option>
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
                     ))}
                   </select>
 
@@ -896,7 +1021,10 @@ export default function RecruiterProfilePage() {
                       placeholder="Enter your designation"
                       value={recruiterForm.designation}
                       onChange={(e) =>
-                        setRecruiterForm({ ...recruiterForm, designation: e.target.value })
+                        setRecruiterForm({
+                          ...recruiterForm,
+                          designation: e.target.value,
+                        })
                       }
                       className="w-full px-4 py-2.5 text-sm text-gray-700 border border-gray-200 rounded-xl mt-2
                         focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
@@ -916,7 +1044,10 @@ export default function RecruiterProfilePage() {
                       placeholder="+1 234 567 8900"
                       value={recruiterForm.phone_no}
                       onChange={(e) =>
-                        setRecruiterForm({ ...recruiterForm, phone_no: e.target.value })
+                        setRecruiterForm({
+                          ...recruiterForm,
+                          phone_no: e.target.value,
+                        })
                       }
                       className="w-full pl-10 pr-4 py-2.5 text-sm text-gray-700 border border-gray-200 rounded-xl
                         focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
@@ -936,7 +1067,10 @@ export default function RecruiterProfilePage() {
                       placeholder="linkedin.com/in/username"
                       value={recruiterForm.linkedin_url}
                       onChange={(e) =>
-                        setRecruiterForm({ ...recruiterForm, linkedin_url: e.target.value })
+                        setRecruiterForm({
+                          ...recruiterForm,
+                          linkedin_url: e.target.value,
+                        })
                       }
                       className="w-full pl-10 pr-4 py-2.5 text-sm text-gray-700 border border-gray-200 rounded-xl
                         focus:outline-none focus:ring-2 focus:ring-[#39b7fb]/30 focus:border-[#39b7fb]
@@ -950,8 +1084,8 @@ export default function RecruiterProfilePage() {
                   <Button
                     variant="secondary"
                     onClick={() => {
+                      setRecruiterForm(originalProfile);
                       setEditMode(false);
-                      // Reset form to original values
                     }}
                   >
                     Cancel
@@ -960,7 +1094,7 @@ export default function RecruiterProfilePage() {
                     onClick={saveProfile}
                     disabled={saving || !recruiterForm.full_name}
                   >
-                    {saving ? 'Saving...' : 'Save Profile'}
+                    {saving ? "Saving..." : "Save Profile"}
                   </Button>
                 </div>
               </div>
@@ -972,11 +1106,11 @@ export default function RecruiterProfilePage() {
         {companySearchOpen && (
           <div className="fixed inset-0 z-50 overflow-y-auto">
             <div className="flex min-h-full items-center justify-center p-4">
-              <div 
+              <div
                 className="fixed inset-0 bg-black/25 backdrop-blur-sm transition-opacity"
                 onClick={() => setCompanySearchOpen(false)}
               />
-              
+
               <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl transform transition-all">
                 <div className="px-6 py-5 border-b border-gray-100">
                   <div className="flex items-center justify-between">
@@ -1006,6 +1140,7 @@ export default function RecruiterProfilePage() {
                   <CompanySearch
                     onSelect={handleSelectCompany}
                     onCreateNew={(name) => {
+                      setNewCompanyName(name);
                       setCompanySearchOpen(false);
                       setCreatingCompany(true);
                     }}
@@ -1021,7 +1156,7 @@ export default function RecruiterProfilePage() {
           isOpen={creatingCompany}
           onClose={() => setCreatingCompany(false)}
           onSave={handleCreateCompany}
-          initialName={companySearchOpen ? '' : ''}
+          initialName={companySearchOpen ? "" : ""}
           saving={saving}
         />
 
@@ -1037,7 +1172,8 @@ export default function RecruiterProfilePage() {
                   Complete your profile to start hiring
                 </p>
                 <p className="text-sm text-amber-700">
-                  Add your company information and personal details to appear professional and build trust with candidates.
+                  Add your company information and personal details to appear
+                  professional and build trust with candidates.
                 </p>
               </div>
               <Button
@@ -1049,7 +1185,7 @@ export default function RecruiterProfilePage() {
                 size="sm"
                 className="flex-shrink-0 bg-white border-amber-200 text-amber-700 hover:bg-amber-50"
               >
-                {!selectedCompany ? 'Add Company' : 'Complete Profile'}
+                {!selectedCompany ? "Add Company" : "Complete Profile"}
               </Button>
             </div>
           </div>

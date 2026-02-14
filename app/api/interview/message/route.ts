@@ -13,7 +13,6 @@ import type { ChatCompletionMessageParam } from "openai/resources/chat/completio
 
 export async function POST(request: Request) {
   try {
-    // ENFORCE REAL AUTHENTICATION
     const user = await getAuthenticatedUser(request);
     if (!user) {
       return jsonError("Unauthorized", 401);
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
         .object({
           candidate_id: z.union([z.string().min(1), z.number()]),
           job_interview_id: z.union([z.string().min(1), z.number()]),
-          message: z.string(),
+          message: z.string().min(1),
         })
         .passthrough(),
     );
@@ -40,7 +39,6 @@ export async function POST(request: Request) {
 
     const { candidate_id, job_interview_id, message } = body.data;
 
-    // Enhanced input validation
     const validationError = validateRequestInput(
       { candidate_id, job_interview_id, message },
       ["candidate_id", "job_interview_id", "message"],
@@ -49,45 +47,39 @@ export async function POST(request: Request) {
       return jsonError(validationError, 400);
     }
 
-    if (message.length > 2000) {
-      return jsonError("Message too long (max 2000 chars)", 400);
-    }
-
-    // VERIFY OWNERSHIP
     if (user.id !== candidate_id) {
       return jsonError("Forbidden", 403);
     }
 
-    // CREATE REQUEST-SCOPED CLIENT WITH JWT (for RLS)
     const token = request.headers.get("authorization")?.replace("Bearer ", "");
     const supabase = createSupabaseClientWithAuth(token);
 
+    // Get interview attempt
     const { data: attempt } = await supabase
       .from("interview_attempt")
-      .select("id, status, candidate_id")
+      .select("id, status, job_interview_id")
       .eq("candidate_id", candidate_id)
       .eq("job_interview_id", job_interview_id)
-      .maybeSingle();
+      .single();
 
-    if (!attempt) {
-      return jsonError("Interview not started", 404);
-    }
-
-    // Verify ownership (defense in depth)
-    if (attempt.candidate_id !== candidate_id) {
-      return jsonError("Forbidden", 403);
-    }
-
-    // 🔒 HARD STATE GUARD
-    const isActiveAttempt =
-      attempt.status === "started" || attempt.status === "in_progress";
-    if (!isActiveAttempt) {
+    if (!attempt || attempt.status !== "started") {
       return jsonError("Interview not active", 400);
     }
 
+    // Get interview config
     const { data: interview } = await supabase
       .from("job_interview")
-      .select("ai_persona, interview_type, difficulty_level, total_questions")
+      .select(
+        `
+        *,
+        job_posting (
+          id,
+          title,
+          description,
+          skills_required
+        )
+      `,
+      )
       .eq("id", job_interview_id)
       .single();
 
@@ -95,129 +87,167 @@ export async function POST(request: Request) {
       return jsonError("Interview not found", 404);
     }
 
-    const { data: historyDesc } = await supabase
+    // Get message history
+    const { data: history } = await supabase
       .from("interview_message")
-      .select("id, role, content, sequence_no")
+      .select("role, content, sequence_no")
       .eq("interview_attempt_id", attempt.id)
-      .order("sequence_no", { ascending: false })
-      .limit(12);
+      .order("sequence_no");
 
-    const history = (historyDesc || []).reverse();
+    const nextSequence = (history?.length || 0) + 1;
 
-    const { count: answeredCount } = await supabase
-      .from("interview_message")
-      .select("id", { count: "exact", head: true })
-      .eq("interview_attempt_id", attempt.id)
-      .eq("role", "candidate");
+    // Save candidate message
+    await supabase.from("interview_message").insert({
+      interview_attempt_id: attempt.id,
+      role: "candidate",
+      content: message,
+      sequence_no: nextSequence,
+    });
 
-    // MESSAGE IDEMPOTENCY CHECK
-    const lastCandidateMessage = history
-      .filter((m) => m.role === "candidate")
-      .pop();
+    // Check if interview should complete
+    const aiMessageCount = history?.filter((m) => m.role === "ai").length || 0;
+    const shouldComplete = aiMessageCount >= interview.total_questions;
 
-    if (lastCandidateMessage && lastCandidateMessage.content === message) {
-      const nextSeq = lastCandidateMessage.sequence_no + 1;
-      const existingReply = history.find(
-        (m) => m.sequence_no === nextSeq && m.role === "ai",
-      );
+    if (shouldComplete) {
+      await supabase
+        .from("interview_attempt")
+        .update({ status: "completed", end_time: new Date() })
+        .eq("id", attempt.id);
 
-      if (existingReply) {
-        return jsonOk({ reply: existingReply.content });
-      }
-    }
-
-    // ✅ CRITICAL FIX: count candidate answers, not AI messages
-    const totalAnswered = answeredCount ?? 0;
-
-    if (totalAnswered >= interview.total_questions) {
       return jsonOk({
-        reply: "Thank you. This concludes the interview.",
         completed: true,
+        reply: "Thank you for completing the interview.",
       });
     }
 
-    // FIXED HISTORY BOUNDING: Preserve message pairs
-    const boundedHistory = history.slice(-12);
-
-    // Build conversation for OpenAI
-    const conversationMessages: ChatCompletionMessageParam[] =
-      boundedHistory.map((m) => ({
-        role: m.role === "candidate" ? "user" : "assistant",
-        content: String(m.content),
-      }));
-
-    // Add current user message
-    conversationMessages.push({ role: "user", content: message });
-
-    const systemPrompt = buildSystemPrompt(interview, totalAnswered + 1);
-
-    // OpenAI API with proper input format
-    let reply;
-    let retryCount = 0;
-    const maxRetries = 1;
-    let model = "gpt-4o-mini";
-
-    while (retryCount <= maxRetries) {
-      try {
-        const completion = await openai.chat.completions.create(
-          {
-            model,
-            messages: [
-              { role: "system", content: systemPrompt },
-              ...conversationMessages,
-            ],
-            max_tokens: 220,
-          },
-          {
-            signal: AbortSignal.timeout(12000),
-          },
-        );
-
-        reply = completion.choices[0].message.content;
-        validateOpenAIResponse({ output_text: reply });
-        break;
-      } catch (err) {
-        retryCount++;
-        if (retryCount > maxRetries) {
-          throw new Error(`OpenAI failed: ${err.message}`);
-        }
-        model = "gpt-3.5-turbo";
-      }
-    }
-
-    // TRANSACTIONAL INSERT using SQL function
-    const { error: insertError } = await supabase.rpc(
-      "insert_interview_messages_safe",
+    // Build conversation history for OpenAI
+    const messages = [
       {
-        p_attempt_id: attempt.id,
-        p_candidate_message: message,
-        p_ai_message: reply,
+        role: "system" as const,
+        content: buildSystemPrompt(
+          interview,
+          aiMessageCount + 1,
+          interview.job_posting,
+        ),
       },
-    );
+      ...(history?.map((m) => ({
+        role: m.role === "ai" ? ("assistant" as const) : ("user" as const),
+        content: m.content,
+      })) || []),
+      {
+        role: "user" as const,
+        content: message,
+      },
+    ];
 
-    if (insertError) {
-      if (insertError.code === "23505") {
-        const { data: latestHistory } = await supabase
-          .from("interview_message")
-          .select("id, role, content, sequence_no")
-          .eq("interview_attempt_id", attempt.id)
-          .order("sequence_no", { ascending: false })
-          .limit(1);
+    // **STREAMING RESPONSE**
+    const encoder = new TextEncoder();
+    let fullReply = "";
 
-        if (
-          latestHistory &&
-          latestHistory.length > 0 &&
-          latestHistory[0].role === "ai"
-        ) {
-          return jsonOk({ reply: latestHistory[0].content });
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          const completion = await openai.chat.completions.create({
+            model: "gpt-4o-mini",
+            messages,
+            temperature: 0.7,
+            max_tokens: 250,
+            stream: true,
+          });
+
+          for await (const chunk of completion) {
+            const content = chunk.choices[0]?.delta?.content || "";
+            if (content) {
+              fullReply += content;
+              // Send chunk to frontend
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({ chunk: content })}\n\n`,
+                ),
+              );
+            }
+          }
+
+          // Validate complete response
+          validateOpenAIResponse({ output_text: fullReply });
+          validateInterviewerResponse(fullReply);
+
+          // Save AI response to database
+          await supabase.from("interview_message").insert({
+            interview_attempt_id: attempt.id,
+            role: "ai",
+            content: fullReply,
+            sequence_no: nextSequence + 1,
+          });
+
+          // Check again if we've now completed all questions
+          const newAiCount = aiMessageCount + 1;
+          const nowComplete = newAiCount >= interview.total_questions;
+
+          // Send completion signal with completed status
+          controller.enqueue(
+            encoder.encode(
+              `data: ${JSON.stringify({
+                done: true,
+                fullReply,
+                completed: nowComplete,
+              })}\n\n`,
+            ),
+          );
+          controller.close();
+        } catch (error) {
+          controller.enqueue(
+            encoder.encode(
+              `data: ${JSON.stringify({ error: error.message })}\n\n`,
+            ),
+          );
+          controller.close();
         }
-      }
-      throw insertError;
-    }
+      },
+    });
 
-    return jsonOk({ reply });
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
+    });
   } catch (err) {
     console.error("Message error:", err);
     return jsonError("Internal server error", 500, err.message);
+  }
+}
+
+function validateInterviewerResponse(text: string): void {
+  if (!text || typeof text !== "string") {
+    throw new Error("Invalid interviewer response format");
+  }
+
+  const roboticPhrases = [
+    "as an ai",
+    "i cannot",
+    "i'm just a",
+    "my purpose is",
+    "i am programmed",
+    "i don't have personal",
+    /question \d+ of \d+/i,
+    /\d+\/\d+ questions?/i,
+  ];
+
+  const lowerText = text.toLowerCase();
+  const hasRoboticLanguage = roboticPhrases.some((phrase) => {
+    if (phrase instanceof RegExp) {
+      return phrase.test(lowerText);
+    }
+    return lowerText.includes(phrase);
+  });
+
+  if (hasRoboticLanguage) {
+    throw new Error("AI response contained robotic language");
+  }
+
+  if (!text.includes("?")) {
+    throw new Error("AI response must contain a question");
   }
 }

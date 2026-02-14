@@ -157,7 +157,8 @@ export async function POST(request: Request) {
               max_tokens: 250,
             },
             {
-              signal: AbortSignal.timeout(12000),
+              // signal: AbortSignal.timeout(12000),
+              signal: AbortSignal.timeout(8000),
             },
           );
 
