@@ -33,6 +33,7 @@ import { supabase } from "../../../lib/supabaseClient";
 import InterviewShell from "../../components/interview/InterviewShell";
 import { AIAvatar, DesktopOnlyGate, StageWrapper } from "./InterviewUI";
 import { getSpeechRecognition, isDesktopDevice } from "./interviewUtils";
+import InterviewAccessBlocked from "@/app/components/interview/InterviewAccessBlocked";
 
 type Stage = "permission" | "instructions" | "interview" | "finalizing";
 
@@ -173,105 +174,105 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     [voice],
   );
 
- const playAI = useCallback(
-  async (text: string, onEnd?: () => void, forcePlay = false) => {
-    if (!text) return;
+  const playAI = useCallback(
+    async (text: string, onEnd?: () => void, forcePlay = false) => {
+      if (!text) return;
 
-    const audioKey = `${voice}::${text}`;
+      const audioKey = `${voice}::${text}`;
 
-    // 🚫 Do not replay same audio (text + voice) UNLESS forced
-    if (!forcePlay && lastSpokenRef.current === audioKey) return;
+      // 🚫 Do not replay same audio (text + voice) UNLESS forced
+      if (!forcePlay && lastSpokenRef.current === audioKey) return;
 
-    // 🚫 Do not interrupt ongoing speech
-    if (isSpeakingRef.current) return;
+      // 🚫 Do not interrupt ongoing speech
+      if (isSpeakingRef.current) return;
 
-    lastSpokenRef.current = audioKey;
-    isSpeakingRef.current = true;
+      lastSpokenRef.current = audioKey;
+      isSpeakingRef.current = true;
 
-    const clearSpeaking = () => {
-      aiAudioRef.current = null;
-      isSpeakingRef.current = false;
-    };
+      const clearSpeaking = () => {
+        aiAudioRef.current = null;
+        isSpeakingRef.current = false;
+      };
 
-    try {
-      const cachedUrl = prefetchedAudioMapRef.current.get(audioKey);
-      if (cachedUrl) {
-        const cachedAudio = new Audio(cachedUrl);
-        aiAudioRef.current = cachedAudio;
-        cachedAudio.onended = () => {
+      try {
+        const cachedUrl = prefetchedAudioMapRef.current.get(audioKey);
+        if (cachedUrl) {
+          const cachedAudio = new Audio(cachedUrl);
+          aiAudioRef.current = cachedAudio;
+          cachedAudio.onended = () => {
+            clearSpeaking();
+            onEnd?.();
+          };
+          cachedAudio.onerror = () => {
+            clearSpeaking();
+            fallbackSpeak(text, onEnd);
+          };
+          await cachedAudio.play();
+          return;
+        }
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
+
+        if (!token) {
+          fallbackSpeak(text, onEnd);
+          return;
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        let res: Response;
+        try {
+          res = await fetch("/api/tts", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ text, voice }),
+            signal: controller.signal,
+          });
+        } finally {
+          clearTimeout(timeout);
+        }
+
+        if (!res.ok) {
+          fallbackSpeak(text, onEnd);
+          return;
+        }
+
+        const blob = await res.blob();
+        if (!blob.size) {
+          fallbackSpeak(text, onEnd);
+          return;
+        }
+
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        aiAudioRef.current = audio;
+
+        audio.onended = () => {
+          URL.revokeObjectURL(audioUrl);
           clearSpeaking();
           onEnd?.();
         };
-        cachedAudio.onerror = () => {
+
+        audio.onerror = () => {
+          URL.revokeObjectURL(audioUrl);
           clearSpeaking();
           fallbackSpeak(text, onEnd);
         };
-        await cachedAudio.play();
-        return;
-      }
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
-
-      if (!token) {
-        fallbackSpeak(text, onEnd);
-        return;
-      }
-
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      let res: Response;
-      try {
-        res = await fetch("/api/tts", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ text, voice }),
-          signal: controller.signal,
-        });
-      } finally {
-        clearTimeout(timeout);
-      }
-
-      if (!res.ok) {
-        fallbackSpeak(text, onEnd);
-        return;
-      }
-
-      const blob = await res.blob();
-      if (!blob.size) {
-        fallbackSpeak(text, onEnd);
-        return;
-      }
-
-      const audioUrl = URL.createObjectURL(blob);
-      const audio = new Audio(audioUrl);
-      aiAudioRef.current = audio;
-
-      audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        clearSpeaking();
-        onEnd?.();
-      };
-
-      audio.onerror = () => {
-        URL.revokeObjectURL(audioUrl);
+        await audio.play();
+      } catch {
         clearSpeaking();
         fallbackSpeak(text, onEnd);
-      };
-
-      await audio.play();
-    } catch {
-      clearSpeaking();
-      fallbackSpeak(text, onEnd);
-    }
-  },
-  [voice, fallbackSpeak],
-);
+      }
+    },
+    [voice, fallbackSpeak],
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -722,144 +723,149 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
 
   // Send candidate answer to backend
   const sendAnswer = useCallback(
-  async (answer: string): Promise<void> => {
-    if (interviewEndedRef.current) return;
-    if (!interviewStartedRef.current) return;
-    if (status === "FINALIZING" || status === "COMPLETED") return;
+    async (answer: string): Promise<void> => {
+      if (interviewEndedRef.current) return;
+      if (!interviewStartedRef.current) return;
+      if (status === "FINALIZING" || status === "COMPLETED") return;
 
-    recognitionRef.current?.abort();
-    recognitionRef.current = null;
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
 
-    setMessages((prev) => [...prev, { role: "candidate", content: answer }]);
-    setStatus("AI_THINKING");
+      setMessages((prev) => [...prev, { role: "candidate", content: answer }]);
+      setStatus("AI_THINKING");
 
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
-      const candidateId = session?.user?.id;
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        const candidateId = session?.user?.id;
 
-      if (!token) throw new Error("No auth token");
+        if (!token) throw new Error("No auth token");
 
-      const response = await fetch("/api/interview/message", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          candidate_id: candidateId,
-          job_interview_id: Number(jobInterviewId),
-          message: answer,
-        }),
-      });
+        const response = await fetch("/api/interview/message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            candidate_id: candidateId,
+            job_interview_id: Number(jobInterviewId),
+            message: answer,
+          }),
+        });
 
-      if (!response.ok) {
-        let detail = "Failed to send answer";
-        try {
-          const err = await response.json();
-          detail = err?.error || detail;
-        } catch {}
+        if (!response.ok) {
+          let detail = "Failed to send answer";
+          try {
+            const err = await response.json();
+            detail = err?.error || detail;
+          } catch {}
 
-        if (
-          response.status === 400 &&
-          detail.toLowerCase().includes("interview not active")
-        ) {
-          interviewEndedRef.current = true;
-          endingRef.current = true;
-          setStatus("FINALIZING");
-          router.replace("/dashboard/candidate/interviews");
-          return;
+          if (
+            response.status === 400 &&
+            detail.toLowerCase().includes("interview not active")
+          ) {
+            interviewEndedRef.current = true;
+            endingRef.current = true;
+            setStatus("FINALIZING");
+            router.replace("/dashboard/candidate/interviews");
+            return;
+          }
+
+          throw new Error(detail);
         }
 
-        throw new Error(detail);
-      }
+        // **HANDLE STREAMING RESPONSE**
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+        let streamedReply = "";
 
-      // **HANDLE STREAMING RESPONSE**
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      let streamedReply = "";
+        if (!reader) throw new Error("No response stream");
 
-      if (!reader) throw new Error("No response stream");
+        setStatus("AI_SPEAKING");
 
-      setStatus("AI_SPEAKING");
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+          const chunk = decoder.decode(value);
+          const lines = chunk.split("\n\n");
 
-        const chunk = decoder.decode(value);
-        const lines = chunk.split("\n\n");
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              try {
+                const data = JSON.parse(line.slice(6));
 
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            try {
-              const data = JSON.parse(line.slice(6));
+                if (data.error) {
+                  throw new Error(data.error);
+                }
 
-              if (data.error) {
-                throw new Error(data.error);
-              }
+                if (data.chunk) {
+                  streamedReply += data.chunk;
 
-              if (data.chunk) {
-                streamedReply += data.chunk;
+                  // Update UI with streaming text in real-time
+                  setMessages((prev) => {
+                    const lastMsg = prev[prev.length - 1];
+                    if (lastMsg?.role === "ai") {
+                      return [
+                        ...prev.slice(0, -1),
+                        { role: "ai", content: streamedReply },
+                      ];
+                    } else {
+                      return [...prev, { role: "ai", content: streamedReply }];
+                    }
+                  });
+                }
 
-                // Update UI with streaming text in real-time
-                setMessages((prev) => {
-                  const lastMsg = prev[prev.length - 1];
-                  if (lastMsg?.role === "ai") {
-                    return [
-                      ...prev.slice(0, -1),
-                      { role: "ai", content: streamedReply },
-                    ];
-                  } else {
-                    return [...prev, { role: "ai", content: streamedReply }];
+                if (data.done) {
+                  if (endingRef.current || interviewEndedRef.current) {
+                    return;
                   }
-                });
-              }
 
-              if (data.done) {
-                if (endingRef.current || interviewEndedRef.current) {
-                  return;
+                  activeQuestionRef.current = streamedReply;
+
+                  // Check if interview completed
+                  if (data.completed) {
+                    setStatus("FINALIZING");
+                    await endInterviewFlow();
+                    router.replace("/dashboard/candidate/interviews");
+                    return;
+                  }
+
+                  // Speak the FULL response once streaming is complete
+                  // Use forcePlay=true to bypass the duplicate check
+                  playAI(
+                    streamedReply,
+                    () => {
+                      if (endingRef.current || interviewEndedRef.current)
+                        return;
+                      sendingAnswerRef.current = false;
+                      setStatus("READY_TO_LISTEN");
+                    },
+                    true,
+                  ); // Force play even if it's the same text
                 }
-
-                activeQuestionRef.current = streamedReply;
-
-                // Check if interview completed
-                if (data.completed) {
-                  setStatus("FINALIZING");
-                  await endInterviewFlow();
-                  router.replace("/dashboard/candidate/interviews");
-                  return;
-                }
-
-                // Speak the FULL response once streaming is complete
-                // Use forcePlay=true to bypass the duplicate check
-                playAI(streamedReply, () => {
-                  if (endingRef.current || interviewEndedRef.current) return;
-                  sendingAnswerRef.current = false;
-                  setStatus("READY_TO_LISTEN");
-                }, true); // Force play even if it's the same text
+              } catch (parseError) {
+                console.error("Parse error:", parseError);
               }
-            } catch (parseError) {
-              console.error("Parse error:", parseError);
             }
           }
         }
+      } catch (error) {
+        sendingAnswerRef.current = false;
+        console.error("Send answer error:", error);
+        setStatus("IDLE");
+        setInfoModal({
+          title: "Connection Interrupted",
+          message:
+            "We could not send your answer. Please check your internet and continue.",
+        });
       }
-    } catch (error) {
-      sendingAnswerRef.current = false;
-      console.error("Send answer error:", error);
-      setStatus("IDLE");
-      setInfoModal({
-        title: "Connection Interrupted",
-        message:
-          "We could not send your answer. Please check your internet and continue.",
-      });
-    }
-  },
-  [jobInterviewId, router, endInterviewFlow, playAI, status],
-);
+    },
+    [jobInterviewId, router, endInterviewFlow, playAI, status],
+  );
 
   // Speech recognition setup
   const startListening = useCallback((): void => {
@@ -1243,8 +1249,13 @@ export default function InterviewAttemptPage({}: InterviewAttemptPageProps) {
     );
   }
 
-  if (accessBlocked === "not_shortlisted") {
-    return <InterviewLockedScreen />;
+  if (accessBlocked) {
+    return (
+      <InterviewAccessBlocked
+        reason={accessBlocked}
+        customMessage={accessMessage}
+      />
+    );
   }
 
   if (accessBlocked === "invalid" || accessBlocked === "forbidden_role") {
