@@ -43,6 +43,7 @@ const MIN_CONCLUSION_PLAYBACK_MS = 3200;
 const MAX_CONCLUSION_PLAYBACK_MS = 9000;
 const DUPLICATE_TRANSCRIPT_WINDOW_MS = 1600;
 const FIRST_QUESTION_SPEECH_TIMEOUT_MS = 6500;
+const MAX_FINAL_QUESTION_CLARIFY_ATTEMPTS = 1;
 
 type AccessBlockReason = "not_shortlisted" | "invalid" | "forbidden_role" | null;
 type Role = "ai" | "candidate";
@@ -328,6 +329,7 @@ export default function InterviewAttemptPage() {
   const followupAskedRef = useRef(false);
   const conclusionAttemptsRef = useRef(0);
   const conclusionRequestedRef = useRef(false);
+  const finalQuestionClarifyAttemptsRef = useRef(0);
 
   const aiResponseBufferRef = useRef("");
   const aiResponseActiveRef = useRef<
@@ -536,6 +538,7 @@ export default function InterviewAttemptPage() {
     conclusionReadyAtRef.current = 0;
     conclusionAttemptsRef.current = 0;
     conclusionRequestedRef.current = false;
+    finalQuestionClarifyAttemptsRef.current = 0;
     firstQuestionAudioStartedRef.current = false;
     followupPendingRef.current = false;
     followupAskedRef.current = false;
@@ -756,7 +759,7 @@ export default function InterviewAttemptPage() {
         throw new Error("Audio playback is blocked by browser settings.");
       }
     } finally {
-      await ctx.close().catch(() => {});
+      await ctx.close().catch(() => { });
     }
   }, []);
 
@@ -770,12 +773,16 @@ export default function InterviewAttemptPage() {
         interviewMeta?.totalQuestions,
         interviewQuestionTargetRef.current,
       );
-      if (
+      // Hard gate: once the question limit is reached, only "conclusion" and
+      // "clarify" (re-ask same question) are allowed through. Everything else
+      // — including followups and new questions — is blocked.
+      const isOverLimit =
         interviewQuestionTargetRef.current > 0 &&
-        aiQuestionCountRef.current >= questionTarget &&
-        aiResponseActiveRef.current !== "conclusion" &&
-        aiResponseActiveRef.current !== "clarify"
-      ) {
+        aiQuestionCountRef.current >= questionTarget;
+      const isAllowedPastLimit =
+        aiResponseActiveRef.current === "conclusion" ||
+        aiResponseActiveRef.current === "clarify";
+      if (isOverLimit && !isAllowedPastLimit) {
         return false;
       }
       if (responseInFlightRef.current || aiTurnLockedRef.current) return false;
@@ -828,6 +835,28 @@ export default function InterviewAttemptPage() {
     [interviewMeta?.totalQuestions, safeSetPhase, sendRealtimeEvent],
   );
 
+  /**
+   * Sends a session.update to override the AI model's instructions with
+   * "interview is over — do not ask any more questions". This is the only
+   * reliable way to stop the model from autonomously generating new questions
+   * after the limit is reached, since client-side guards only block our own
+   * sendResponseCreate calls.
+   */
+  const lockSessionToConclusion = useCallback(() => {
+    sendRealtimeEvent({
+      type: "session.update",
+      session: {
+        instructions: [
+          "The interview is now complete. All questions have been asked.",
+          "Do NOT ask any more interview questions under any circumstances.",
+          "Do NOT continue the interview.",
+          "Wait silently. You will be given an explicit instruction to deliver a closing statement.",
+        ].join(" "),
+      },
+    });
+  }, [sendRealtimeEvent]);
+
+
   const requestConclusionStatement = useCallback(() => {
     if (endedRef.current || finalizingRef.current) return false;
     if (
@@ -855,6 +884,18 @@ export default function InterviewAttemptPage() {
 
   const requestDepthFollowup = useCallback(
     (candidateAnswer: string) => {
+      // Hard limit check — second line of defense independent of sendResponseCreate.
+      const questionTarget = resolveQuestionTarget(
+        interviewMeta?.totalQuestions,
+        interviewQuestionTargetRef.current,
+      );
+      if (
+        interviewQuestionTargetRef.current > 0 &&
+        aiQuestionCountRef.current >= questionTarget
+      ) {
+        // Limit already reached — request conclusion instead of followup.
+        return requestConclusionStatement();
+      }
       aiResponseActiveRef.current = "followup";
       const sent = sendResponseCreate(
         `${HARD_INTERVIEWER_MODE} Candidate answer: "${candidateAnswer}". Previous question: "${currentQuestion || ""}". Ask exactly one concise in-depth follow-up that probes specifics, impact, trade-offs, or decisions from this exact answer. Do not change topic.`,
@@ -865,7 +906,7 @@ export default function InterviewAttemptPage() {
       }
       return true;
     },
-    [currentQuestion, sendResponseCreate],
+    [currentQuestion, interviewMeta?.totalQuestions, requestConclusionStatement, sendResponseCreate],
   );
 
   const askForClarifiedAnswer = useCallback(
@@ -917,7 +958,31 @@ export default function InterviewAttemptPage() {
       handlingCandidateTranscriptRef.current = true;
 
       try {
+        const questionTarget = resolveQuestionTarget(
+          interviewMeta?.totalQuestions,
+          interviewQuestionTargetRef.current,
+        );
+        const inFinalQuestionGate =
+          aiQuestionCountRef.current >= questionTarget || waitingFinalAnswerRef.current;
+
         if (!normalized) {
+          if (inFinalQuestionGate) {
+            if (
+              finalQuestionClarifyAttemptsRef.current < MAX_FINAL_QUESTION_CLARIFY_ATTEMPTS
+            ) {
+              finalQuestionClarifyAttemptsRef.current += 1;
+              askForClarifiedAnswer("no usable speech detected");
+            } else {
+              awaitingCandidateTranscriptRef.current = false;
+              if (transcriptTimeoutRef.current) {
+                clearTimeout(transcriptTimeoutRef.current);
+                transcriptTimeoutRef.current = null;
+              }
+              const sent = requestConclusionStatement();
+              if (!sent) return;
+            }
+            return;
+          }
           if (awaitingCandidateTranscriptRef.current || waitingFinalAnswerRef.current) {
             askForClarifiedAnswer("no usable speech detected");
           }
@@ -931,6 +996,23 @@ export default function InterviewAttemptPage() {
         const meaningful = isMeaningfulAnswer(normalized);
         const strongAnswer = meaningful && normalized.length > 80;
         if (!meaningful) {
+          if (inFinalQuestionGate) {
+            if (
+              finalQuestionClarifyAttemptsRef.current < MAX_FINAL_QUESTION_CLARIFY_ATTEMPTS
+            ) {
+              finalQuestionClarifyAttemptsRef.current += 1;
+              askForClarifiedAnswer("answer too brief or unclear");
+            } else {
+              awaitingCandidateTranscriptRef.current = false;
+              if (transcriptTimeoutRef.current) {
+                clearTimeout(transcriptTimeoutRef.current);
+                transcriptTimeoutRef.current = null;
+              }
+              const sent = requestConclusionStatement();
+              if (!sent) return;
+            }
+            return;
+          }
           if (awaitingCandidateTranscriptRef.current || waitingFinalAnswerRef.current) {
             askForClarifiedAnswer("answer too brief or unclear");
           }
@@ -943,12 +1025,12 @@ export default function InterviewAttemptPage() {
           transcriptTimeoutRef.current = null;
         }
 
-        const questionTarget = resolveQuestionTarget(
-          interviewMeta?.totalQuestions,
-          interviewQuestionTargetRef.current,
-        );
-
-        if (aiQuestionCountRef.current >= questionTarget || waitingFinalAnswerRef.current) {
+        // Always check conclusion FIRST — before any followup logic.
+        // This ensures the last answer always ends the interview, not triggers a followup.
+        if (inFinalQuestionGate) {
+          finalQuestionClarifyAttemptsRef.current = 0;
+          followupPendingRef.current = false;
+          followupAskedRef.current = false;
           const sent = requestConclusionStatement();
           if (!sent) return;
           return;
@@ -1061,14 +1143,14 @@ export default function InterviewAttemptPage() {
         });
 
         if (aiQuestionCountRef.current === 0) {
-        aiQuestionCountRef.current = 1;
-      }
-      aiRepairCountRef.current = 0;
-      followupPendingRef.current = true;
-      followupAskedRef.current = false;
-      aiResponseActiveRef.current = null;
-      aiResponseBufferRef.current = "";
-      return;
+          aiQuestionCountRef.current = 1;
+        }
+        aiRepairCountRef.current = 0;
+        followupPendingRef.current = true;
+        followupAskedRef.current = false;
+        aiResponseActiveRef.current = null;
+        aiResponseBufferRef.current = "";
+        return;
       }
 
       if (aiResponseActiveRef.current === "conclusion") {
@@ -1136,13 +1218,21 @@ export default function InterviewAttemptPage() {
         appendMessage("ai", fallback);
         if (countAsMainQuestion) {
           aiQuestionCountRef.current += 1;
+          finalQuestionClarifyAttemptsRef.current = 0;
         }
-        if (countAsMainQuestion) {
-          followupPendingRef.current = true;
+        // Check limit AFTER incrementing — same pattern as the happy path below.
+        if (aiQuestionCountRef.current >= questionTarget) {
+          waitingFinalAnswerRef.current = true;
+          followupPendingRef.current = false;
           followupAskedRef.current = false;
-        } else if (countAsFollowup) {
-          followupPendingRef.current = true;
-          followupAskedRef.current = true;
+        } else {
+          if (countAsMainQuestion) {
+            followupPendingRef.current = true;
+            followupAskedRef.current = false;
+          } else if (countAsFollowup) {
+            followupPendingRef.current = true;
+            followupAskedRef.current = true;
+          }
         }
         await persistMirrorTurn("ai", fallback);
         aiResponseBufferRef.current = "";
@@ -1153,18 +1243,26 @@ export default function InterviewAttemptPage() {
       appendMessage("ai", raw);
       if (countAsMainQuestion) {
         aiQuestionCountRef.current += 1;
+        finalQuestionClarifyAttemptsRef.current = 0;
       }
       if (aiQuestionCountRef.current >= questionTarget) {
+        // Limit reached — immediately lock the AI model via session.update so it
+        // cannot autonomously generate more questions. This is the critical fix:
+        // client-side guards only block our sendResponseCreate calls, but the
+        // model can still respond on its own without this lock.
+        lockSessionToConclusion();
         waitingFinalAnswerRef.current = true;
         followupPendingRef.current = false;
         followupAskedRef.current = false;
-      }
-      if (countAsMainQuestion) {
-        followupPendingRef.current = true;
-        followupAskedRef.current = false;
-      } else if (countAsFollowup) {
-        followupPendingRef.current = true;
-        followupAskedRef.current = true;
+      } else {
+        // Limit not yet reached — allow followup on the next candidate answer.
+        if (countAsMainQuestion) {
+          followupPendingRef.current = true;
+          followupAskedRef.current = false;
+        } else if (countAsFollowup) {
+          followupPendingRef.current = true;
+          followupAskedRef.current = true;
+        }
       }
       await persistMirrorTurn("ai", raw);
 
@@ -1183,6 +1281,7 @@ export default function InterviewAttemptPage() {
     endInterviewFlow,
     interviewMeta?.jobTitle,
     interviewMeta?.totalQuestions,
+    lockSessionToConclusion,
     persistMirrorTurn,
     requestConclusionStatement,
     sendResponseCreate,
@@ -1807,6 +1906,7 @@ export default function InterviewAttemptPage() {
       interviewEndingRef.current = false;
       finalizeAfterConclusionRef.current = false;
       conclusionRequestedRef.current = false;
+      finalQuestionClarifyAttemptsRef.current = 0;
       conclusionReadyAtRef.current = 0;
       conclusionAttemptsRef.current = 0;
       if (conclusionForceEndTimeoutRef.current) {
@@ -1818,7 +1918,7 @@ export default function InterviewAttemptPage() {
 
       if (liveVideoRef.current && streamRef.current) {
         liveVideoRef.current.srcObject = streamRef.current;
-        await liveVideoRef.current.play().catch(() => {});
+        await liveVideoRef.current.play().catch(() => { });
       }
 
       const lastAiQuestion = [...history].reverse().find((m) => m.role === "ai");
@@ -1972,12 +2072,12 @@ export default function InterviewAttemptPage() {
 
     if (stage === "instructions" && instructionVideoRef.current) {
       instructionVideoRef.current.srcObject = streamRef.current;
-      void instructionVideoRef.current.play().catch(() => {});
+      void instructionVideoRef.current.play().catch(() => { });
     }
 
     if (stage === "interview" && liveVideoRef.current) {
       liveVideoRef.current.srcObject = streamRef.current;
-      void liveVideoRef.current.play().catch(() => {});
+      void liveVideoRef.current.play().catch(() => { });
     }
   }, [stage]);
 
