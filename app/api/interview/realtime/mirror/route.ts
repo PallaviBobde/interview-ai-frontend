@@ -2,6 +2,7 @@ import { jsonError, jsonOk } from "@/lib/http";
 import { parseBody } from "@/lib/validation";
 import { z } from "zod";
 import { createSupabaseClientWithAuth } from "@/lib/supabase";
+import { rateLimit } from "@/lib/rate-limit";
 import {
   getAuthenticatedUser,
   validateRequestInput,
@@ -61,6 +62,17 @@ export async function POST(request: Request) {
       content,
       sequence_no,
     } = body.data;
+    const candidateId = String(candidate_id);
+    const jobInterviewId = Number(job_interview_id);
+    const jobApplicationId = Number(job_application_id);
+
+    if (
+      !candidateId ||
+      !Number.isFinite(jobInterviewId) ||
+      !Number.isFinite(jobApplicationId)
+    ) {
+      return jsonError("Invalid request identifiers", 400);
+    }
 
     const normalizedContent = normalizeContent(content);
     if (!normalizedContent) {
@@ -72,9 +84,9 @@ export async function POST(request: Request) {
 
     const validationError = validateRequestInput(
       {
-        candidate_id,
-        job_interview_id,
-        job_application_id,
+        candidate_id: candidateId,
+        job_interview_id: jobInterviewId,
+        job_application_id: jobApplicationId,
         role,
         content: normalizedContent,
         sequence_no,
@@ -93,7 +105,7 @@ export async function POST(request: Request) {
       return jsonError(validationError, 400);
     }
 
-    if (user.id !== candidate_id) {
+    if (user.id !== candidateId) {
       return jsonError("Forbidden", 403);
     }
 
@@ -103,13 +115,25 @@ export async function POST(request: Request) {
     const { data: attempt } = await supabase
       .from("interview_attempt")
       .select("id, status")
-      .eq("candidate_id", candidate_id)
-      .eq("job_interview_id", job_interview_id)
-      .eq("job_application_id", job_application_id)
+      .eq("candidate_id", candidateId)
+      .eq("job_interview_id", jobInterviewId)
+      .eq("job_application_id", jobApplicationId)
       .maybeSingle();
 
     if (!attempt) {
       return jsonError("Interview attempt not found", 404);
+    }
+    if (!["started", "in_progress"].includes(attempt.status)) {
+      return jsonError("Interview attempt is not active", 409);
+    }
+
+    const rl = rateLimit({
+      key: `mirror:${candidateId}:${attempt.id}`,
+      limit: 120,
+      windowMs: 60_000,
+    });
+    if (!rl.ok) {
+      return jsonError("Too many mirror writes", 429);
     }
 
     const { data: existing } = await supabase
@@ -123,18 +147,7 @@ export async function POST(request: Request) {
       if (existing.role === role && existing.content === normalizedContent) {
         return jsonOk({ success: true, idempotent: true, message_id: existing.id });
       }
-
-      const { error: updateError } = await supabase
-        .from("interview_message")
-        .update({
-          role,
-          content: normalizedContent,
-        })
-        .eq("id", existing.id);
-
-      if (updateError) throw updateError;
-
-      return jsonOk({ success: true, updated: true, message_id: existing.id });
+      return jsonError("Sequence collision detected", 409);
     }
 
     const { data: inserted, error: insertError } = await supabase

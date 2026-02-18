@@ -6,6 +6,7 @@ import openai from "../../../../lib/openai";
 import {
   buildSystemPrompt,
   getAuthenticatedUser,
+  validateInterviewerResponse,
   validateRequestInput,
   validateOpenAIResponse,
 } from "../../../../lib/interview-helpers";
@@ -46,10 +47,25 @@ export async function POST(request: Request) {
       mode = "start",
       seed_question,
     } = body.data;
+    const candidateId = String(candidate_id);
+    const jobInterviewId = Number(job_interview_id);
+    const jobApplicationId = Number(job_application_id);
+
+    if (
+      !candidateId ||
+      !Number.isFinite(jobInterviewId) ||
+      !Number.isFinite(jobApplicationId)
+    ) {
+      return jsonError("Invalid request identifiers", 400);
+    }
 
     // Input validation
     const validationError = validateRequestInput(
-      { candidate_id, job_interview_id, job_application_id },
+      {
+        candidate_id: candidateId,
+        job_interview_id: jobInterviewId,
+        job_application_id: jobApplicationId,
+      },
       ["candidate_id", "job_interview_id", "job_application_id"],
     );
     if (validationError) {
@@ -57,7 +73,7 @@ export async function POST(request: Request) {
     }
 
     // VERIFY OWNERSHIP
-    if (user.id !== candidate_id) {
+    if (user.id !== candidateId) {
       return jsonError("Forbidden", 403);
     }
 
@@ -82,7 +98,7 @@ export async function POST(request: Request) {
         )
       `,
       )
-      .eq("id", job_application_id)
+      .eq("id", jobApplicationId)
       .single();
 
     if (applicationError || !application) {
@@ -90,16 +106,17 @@ export async function POST(request: Request) {
     }
 
     // ❌ Ownership check (extra safety)
-    if (application.candidate_id !== candidate_id) {
+    if (application.candidate_id !== candidateId) {
       return jsonError("Unauthorized application access", 403);
     }
 
     // ❌ Interview mismatch
-    const jobPosting = application.job_posting;
+    const postingRaw = application.job_posting;
+    const jobPosting = Array.isArray(postingRaw) ? postingRaw[0] : postingRaw;
     // @ts-ignore
     const interviewIdFromApplication = jobPosting?.job_interview?.id;
 
-    if (interviewIdFromApplication !== job_interview_id) {
+    if (Number(interviewIdFromApplication) !== jobInterviewId) {
       return jsonError("Interview does not belong to this application", 403);
     }
 
@@ -113,8 +130,10 @@ export async function POST(request: Request) {
 
     const { data: interview } = await supabase
       .from("job_interview")
-      .select("*")
-      .eq("id", job_interview_id)
+      .select(
+        "id,title,interview_type,difficulty_level,total_questions,time_limit_min",
+      )
+      .eq("id", jobInterviewId)
       .single();
 
     if (!interview) {
@@ -182,9 +201,9 @@ export async function POST(request: Request) {
       const { data: existingAttempt } = await supabase
         .from("interview_attempt")
         .select("id, status, start_time")
-        .eq("candidate_id", candidate_id)
-        .eq("job_interview_id", job_interview_id)
-        .eq("job_application_id", job_application_id)
+        .eq("candidate_id", candidateId)
+        .eq("job_interview_id", jobInterviewId)
+        .eq("job_application_id", jobApplicationId)
         .maybeSingle();
 
       if (existingAttempt) {
@@ -216,24 +235,56 @@ export async function POST(request: Request) {
     const { data: existingAttempt } = await supabase
       .from("interview_attempt")
       .select("id, status, start_time")
-      .eq("candidate_id", candidate_id)
-      .eq("job_interview_id", job_interview_id)
-      .eq("job_application_id", job_application_id)
+      .eq("candidate_id", candidateId)
+      .eq("job_interview_id", jobInterviewId)
+      .eq("job_application_id", jobApplicationId)
       .maybeSingle();
 
     let attempt;
     if (existingAttempt) {
+      let startTime = existingAttempt.start_time;
+      if (!startTime && ["started", "in_progress"].includes(existingAttempt.status)) {
+        startTime = new Date().toISOString();
+        await supabase
+          .from("interview_attempt")
+          .update({
+            start_time: startTime,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", existingAttempt.id);
+      }
+
+      if (startTime && Number(interview.time_limit_min) > 0) {
+        const expiryTs =
+          new Date(startTime).getTime() + Number(interview.time_limit_min) * 60 * 1000;
+        if (
+          Number.isFinite(expiryTs) &&
+          Date.now() > expiryTs &&
+          ["started", "in_progress"].includes(existingAttempt.status)
+        ) {
+          await supabase
+            .from("interview_attempt")
+            .update({
+              status: "completed",
+              end_time: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", existingAttempt.id);
+          return jsonError("Interview attempt has expired", 409);
+        }
+      }
+
       if (existingAttempt.status === "completed") {
         return jsonError("Interview already completed", 409);
       }
-      attempt = existingAttempt;
+      attempt = { ...existingAttempt, start_time: startTime };
     } else {
       const { data: newAttempt } = await supabase
         .from("interview_attempt")
         .insert({
-          candidate_id,
-          job_interview_id,
-          job_application_id,
+          candidate_id: candidateId,
+          job_interview_id: jobInterviewId,
+          job_application_id: jobApplicationId,
           status: "started",
           start_time: new Date(),
         })
@@ -310,42 +361,5 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Start/resume error:", err);
     return jsonError("Internal server error", 500, err.message);
-  }
-}
-
-/**
- * Validates that the AI response doesn't contain robotic language
- */
-function validateInterviewerResponse(text: string): void {
-  if (!text || typeof text !== "string") {
-    throw new Error("Invalid interviewer response format");
-  }
-
-  const roboticPhrases = [
-    "as an ai",
-    "i cannot",
-    "i'm just a",
-    "my purpose is",
-    "i am programmed",
-    "i don't have personal",
-    /question \d+ of \d+/i,
-    /\d+\/\d+ questions?/i,
-  ];
-
-  const lowerText = text.toLowerCase();
-  const hasRoboticLanguage = roboticPhrases.some((phrase) => {
-    if (phrase instanceof RegExp) {
-      return phrase.test(lowerText);
-    }
-    return lowerText.includes(phrase);
-  });
-
-  if (hasRoboticLanguage) {
-    throw new Error("AI response contained robotic language - regenerating");
-  }
-
-  // Ensure it's asking a question
-  if (!text.includes("?")) {
-    throw new Error("AI response must contain a question");
   }
 }

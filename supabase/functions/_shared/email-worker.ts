@@ -1,4 +1,11 @@
+// @ts-expect-error Deno edge functions use npm: specifiers that Next.js TypeScript cannot resolve.
 import { createClient } from "npm:@supabase/supabase-js@2";
+
+declare const Deno: {
+  env: {
+    get: (name: string) => string | undefined;
+  };
+};
 
 type QueueRow = {
   id: number;

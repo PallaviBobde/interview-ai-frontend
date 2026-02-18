@@ -6,16 +6,13 @@ import { useAuth } from "../../../../providers/AuthProvider";
 import {
   Squares2X2Icon,
   Bars3BottomLeftIcon,
-  ClockIcon,
   SparklesIcon,
-  CheckCircleIcon,
   XCircleIcon,
   BriefcaseIcon,
   ChevronRightIcon,
 } from "@heroicons/react/24/outline";
 import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
 import Button from "../../../components/ui/Button";
-import Link from "next/link";
 
 /* ---------------- STATUS MAP (EXACT STYLE AS RECRUITER JOB CARD) ---------------- */
 const STATUS_MAP = {
@@ -48,6 +45,28 @@ const STATUS_PRIORITY = {
   completed: 2,
   expired: 2,
 };
+
+function getLatestAttempt(row) {
+  const attempts = Array.isArray(row?.interview_attempt) ? row.interview_attempt : [];
+  if (attempts.length === 0) return null;
+
+  return [...attempts].sort((a, b) => {
+    const aTs = new Date(a.updated_at || a.end_time || a.start_time || 0).getTime();
+    const bTs = new Date(b.updated_at || b.end_time || b.start_time || 0).getTime();
+    return bTs - aTs;
+  })[0];
+}
+
+function isAttemptExpiredForRow(row, nowTs) {
+  const attempt = getLatestAttempt(row);
+  if (!attempt || attempt.status === "completed") return false;
+  if (!attempt.start_time) return false;
+  const limit = row.job_posting?.job_interview?.time_limit_min;
+  if (!limit) return false;
+  const startedAt = new Date(attempt.start_time).getTime();
+  if (Number.isNaN(startedAt)) return false;
+  return nowTs - startedAt > limit * 60 * 1000;
+}
 
 export default function CandidateInterviewsPage() {
   const { user } = useAuth();
@@ -86,7 +105,9 @@ export default function CandidateInterviewsPage() {
             id,
             status,
             job_interview_id,
-            start_time
+            start_time,
+            end_time,
+            updated_at
           )
         `,
         )
@@ -99,7 +120,7 @@ export default function CandidateInterviewsPage() {
       const withInterviews = (data || []).filter((row) => {
         // @ts-ignore
         const interview = row.job_posting.job_interview;;
-        const attemptStatus = row.interview_attempt?.[0]?.status;
+        const attemptStatus = getLatestAttempt(row)?.status;
         const isResumableOrDone =
           attemptStatus === "started" ||
           attemptStatus === "in_progress" ||
@@ -113,10 +134,8 @@ export default function CandidateInterviewsPage() {
       });
 
       const sorted = [...withInterviews].sort((a, b) => {
-        // @ts-ignore
-        const aStatus = a.interview_attempt?.status || "not_started";
-        // @ts-ignore
-        const bStatus = b.interview_attempt?.status || "not_started";
+        const aStatus = getLatestAttempt(a)?.status || "not_started";
+        const bStatus = getLatestAttempt(b)?.status || "not_started";
         return STATUS_PRIORITY[aStatus] - STATUS_PRIORITY[bStatus];
       });
 
@@ -128,24 +147,15 @@ export default function CandidateInterviewsPage() {
     load();
   }, [user]);
 
-  const isAttemptExpired = (row) => {
-    const attempt = row.interview_attempt?.[0];
-    if (!attempt || attempt.status === "completed") return false;
-    if (!attempt.start_time) return false;
-    const limit = row.job_posting?.job_interview?.time_limit_min;
-    if (!limit) return false;
-    const startedAt = new Date(attempt.start_time).getTime();
-    if (Number.isNaN(startedAt)) return false;
-    return nowTs - startedAt > limit * 60 * 1000;
-  };
+  const isAttemptExpired = (row) => isAttemptExpiredForRow(row, nowTs);
 
   const pendingRows = rows.filter((row) => {
-    const status = row.interview_attempt?.[0]?.status;
+    const status = getLatestAttempt(row)?.status;
     return status !== "completed" && !isAttemptExpired(row);
   });
 
   const completedRows = rows.filter((row) => {
-    const status = row.interview_attempt?.[0]?.status;
+    const status = getLatestAttempt(row)?.status;
     return status === "completed" || isAttemptExpired(row);
   });
 
@@ -191,7 +201,7 @@ export default function CandidateInterviewsPage() {
               No interviews available
             </h3>
             <p className="text-sm text-gray-500 mb-6">
-              You don't have any pending interviews. Apply to jobs and get shortlisted to receive interview invitations.
+              You don&apos;t have any pending interviews. Apply to jobs and get shortlisted to receive interview invitations.
             </p>
             <Button
               href="/jobs"
@@ -265,16 +275,8 @@ const Toggle = ({ active, children, onClick }) => (
 /* ---------------- INTERVIEW CARD - EXACT STYLE AS RECRUITER JOB CARD ---------------- */
 const InterviewCard = ({ row, nowTs }) => {
   const interview = row.job_posting?.job_interview;
-  const attempt = row.interview_attempt?.[0];
-  
-  const isExpired = (() => {
-    if (!attempt || attempt.status === "completed") return false;
-    if (!attempt.start_time) return false;
-    if (!interview?.time_limit_min) return false;
-    const startedAt = new Date(attempt.start_time).getTime();
-    if (Number.isNaN(startedAt)) return false;
-    return nowTs - startedAt > interview.time_limit_min * 60 * 1000;
-  })();
+  const attempt = getLatestAttempt(row);
+  const isExpired = isAttemptExpiredForRow(row, nowTs);
 
   const statusKey = isExpired ? "expired" : attempt?.status || "not_started";
   const status = STATUS_MAP[statusKey];
@@ -437,15 +439,8 @@ const InterviewTable = ({ rows, showActionColumn = true, nowTs }) => {
           <tbody className="divide-y divide-gray-100">
             {rows.map((row) => {
               const interview = row.job_posting?.job_interview;
-              const attempt = row.interview_attempt?.[0];
-              const isExpired = (() => {
-                if (!attempt || attempt.status === "completed") return false;
-                if (!attempt.start_time) return false;
-                if (!interview?.time_limit_min) return false;
-                const startedAt = new Date(attempt.start_time).getTime();
-                if (Number.isNaN(startedAt)) return false;
-                return Date.now() - startedAt > interview.time_limit_min * 60 * 1000;
-              })();
+              const attempt = getLatestAttempt(row);
+              const isExpired = isAttemptExpiredForRow(row, nowTs);
               const statusKey = isExpired ? "expired" : attempt?.status || "not_started";
               const status = STATUS_MAP[statusKey];
 

@@ -42,11 +42,11 @@ export function turnPhaseLabel(phase: TurnPhase): string {
     case "USER_SILENT":
       return "Ready";
     case "AI_THINKING":
-      return "Thinking...";
+      return "Ready";
     case "AI_SPEAKING":
       return "Speaking...";
     default:
-      return "Transitioning...";
+      return "Ready";
   }
 }
 
@@ -160,11 +160,13 @@ export function InstructionStage({
   onStart,
   interviewMeta,
   hasExistingAttempt,
+  isStarting = false,
 }: {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   onStart: () => void;
   interviewMeta: InterviewMeta | null;
   hasExistingAttempt: boolean;
+  isStarting?: boolean;
 }): JSX.Element {
   return (
     <div className="h-full flex items-center justify-center p-6">
@@ -201,10 +203,16 @@ export function InstructionStage({
           <div className="space-y-3 pt-2">
             <Button
               onClick={onStart}
+              isLoading={isStarting}
+              disabled={isStarting}
               leftIcon={<PlayIcon className="w-4 h-4" />}
               className="w-full bg-[#39b7fb] hover:bg-[#2aaae9] text-white py-3 px-4"
             >
-              {hasExistingAttempt ? "Resume Interview" : "Start Interview"}
+              {isStarting
+                ? "Connecting..."
+                : hasExistingAttempt
+                  ? "Resume Interview"
+                  : "Start Interview"}
             </Button>
             {interviewMeta && (
               <p className="text-xs text-gray-400 text-center">
@@ -272,7 +280,6 @@ export function LiveInterviewStage({
         : "text-gray-900";
 
   const isAiSpeaking = status === "AI_SPEAKING";
-  const isAiThinking = status === "AI_THINKING";
   const isUserSpeaking = status === "USER_SPEAKING";
 
   return (
@@ -327,13 +334,6 @@ export function LiveInterviewStage({
         >
           <AIAvatar speaking={isAiSpeaking} />
           <p className="text-sm font-medium text-gray-900">AI Interviewer</p>
-
-          {isAiThinking && (
-            <span className="text-xs px-4 py-2 rounded-full bg-gray-100 text-gray-600 flex items-center gap-2">
-              <ArrowPathIcon className="w-3 h-3 animate-spin" />
-              Thinking...
-            </span>
-          )}
 
           {isAiSpeaking && (
             <span className="text-xs px-4 py-2 rounded-full bg-[#39b7fb]/10 text-[#39b7fb]">

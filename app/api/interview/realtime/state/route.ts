@@ -95,6 +95,7 @@ export async function POST(request: Request) {
 
     const aiCount = counts?.filter((m) => m.role === "ai").length || 0;
     const candidateCount = counts?.filter((m) => m.role === "candidate").length || 0;
+    const mainAiCount = Math.min(aiCount, candidateCount + 1);
 
     const limitMs = (interview.time_limit_min || 15) * 60 * 1000;
     const expiresAt = startTime
@@ -115,10 +116,10 @@ export async function POST(request: Request) {
         .eq("id", attempt.id);
     }
 
-    const shouldComplete =
-      status === "completed" ||
-      isExpired ||
-      (aiCount >= interview.total_questions && candidateCount >= aiCount && aiCount > 0);
+    const questionTarget = Math.max(1, Number(interview.total_questions || 1));
+    const questionLimitReached =
+      mainAiCount >= questionTarget && candidateCount >= mainAiCount;
+    const shouldComplete = status === "completed" || isExpired || questionLimitReached;
 
     return jsonOk({
       attempt_id: attempt.id,
@@ -128,8 +129,11 @@ export async function POST(request: Request) {
       is_expired: isExpired,
       expires_at: expiresAt,
       ai_count: aiCount,
+      main_ai_count: mainAiCount,
       candidate_count: candidateCount,
-      total_questions: interview.total_questions,
+      total_questions: questionTarget,
+      time_limit_min: Number(interview.time_limit_min || 15),
+      question_limit_reached: questionLimitReached,
       should_complete: shouldComplete,
     });
   } catch (err: any) {

@@ -45,18 +45,29 @@ export async function POST(request: Request) {
       job_application_id,
       force_end = false,
     } = body.data;
+    const candidateId = String(candidate_id);
+    const jobInterviewId = Number(job_interview_id);
+    const jobApplicationId = Number(job_application_id);
+
+    if (
+      !candidateId ||
+      !Number.isFinite(jobInterviewId) ||
+      !Number.isFinite(jobApplicationId)
+    ) {
+      return jsonError("Invalid request identifiers", 400);
+    }
 
     // Input validation
     const validationError = validateRequestInput(
-      { candidate_id, job_interview_id },
-      ["candidate_id", "job_interview_id"],
+      { candidate_id: candidateId, job_interview_id: jobInterviewId, job_application_id: jobApplicationId },
+      ["candidate_id", "job_interview_id", "job_application_id"],
     );
     if (validationError) {
       return jsonError(validationError, 400);
     }
 
     // VERIFY OWNERSHIP
-    if (user.id !== candidate_id) {
+    if (user.id !== candidateId) {
       return jsonError("Forbidden", 403);
     }
 
@@ -67,9 +78,9 @@ export async function POST(request: Request) {
     const { data: attempt, error } = await supabase
       .from("interview_attempt")
       .select("id, status, candidate_id")
-      .eq("candidate_id", candidate_id)
-      .eq("job_interview_id", job_interview_id)
-      .eq("job_application_id", job_application_id)
+      .eq("candidate_id", candidateId)
+      .eq("job_interview_id", jobInterviewId)
+      .eq("job_application_id", jobApplicationId)
       .maybeSingle();
 
     if (error || !attempt) {
@@ -77,7 +88,7 @@ export async function POST(request: Request) {
     }
 
     // Verify ownership (defense in depth)
-    if (attempt.candidate_id !== candidate_id) {
+    if (attempt.candidate_id !== candidateId) {
       return jsonError("Forbidden", 403);
     }
 
@@ -212,7 +223,7 @@ JSON schema:
         if (retryCount > maxRetries) {
           throw new Error(`Evaluation failed: ${err.message}`);
         }
-        model = "gpt-3.5-turbo";
+        model = "gpt-4o-mini";
       }
     }
 
