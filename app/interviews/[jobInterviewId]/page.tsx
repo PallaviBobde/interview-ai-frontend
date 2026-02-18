@@ -118,6 +118,14 @@ const HARD_INTERVIEWER_MODE = [
   "No preface, no explanation, only the question text.",
 ].join(" ");
 
+const FIRST_TURN_MODE = [
+  "You are a strict professional interviewer.",
+  "Do not coach, hint, teach, solve, or provide sample answers.",
+  "Do not use casual encouragement or friendly filler.",
+  "Do not roleplay as candidate.",
+  "Respond in English only.",
+].join(" ");
+
 export default function InterviewAttemptPage() {
   const { jobInterviewId } = useParams<{ jobInterviewId: string }>();
   const jobInterviewIdNum = Number(jobInterviewId);
@@ -575,6 +583,16 @@ export default function InterviewAttemptPage() {
         return;
       }
 
+      // Keep the "Current Question" bar aligned with what AI actually spoke first.
+      setMessages((prev) => {
+        if (prev.length === 0) return [{ role: "ai", content: raw }];
+        const last = prev[prev.length - 1];
+        if (last.role === "ai") {
+          return [...prev.slice(0, -1), { role: "ai", content: raw }];
+        }
+        return [...prev, { role: "ai", content: raw }];
+      });
+
       firstQuestionSpokenRef.current = true;
       firstQuestionGateRef.current = false;
       safeSetPhase("USER_SILENT");
@@ -607,6 +625,12 @@ export default function InterviewAttemptPage() {
       appendMessage("ai", fallback);
       aiQuestionCountRef.current += 1;
       await persistMirrorTurn("ai", fallback);
+      // If first question was repaired/fallbacked, still unlock candidate speaking.
+      if (firstQuestionGateRef.current) {
+        firstQuestionGateRef.current = false;
+        firstQuestionSpokenRef.current = true;
+        safeSetPhase("USER_SILENT");
+      }
       aiResponseBufferRef.current = "";
       aiResponseActiveRef.current = null;
       return;
@@ -615,6 +639,12 @@ export default function InterviewAttemptPage() {
     appendMessage("ai", raw);
     aiQuestionCountRef.current += 1;
     await persistMirrorTurn("ai", raw);
+    // If first question came via repair path, ensure we unlock listening.
+    if (firstQuestionGateRef.current) {
+      firstQuestionGateRef.current = false;
+      firstQuestionSpokenRef.current = true;
+      safeSetPhase("USER_SILENT");
+    }
 
     aiResponseBufferRef.current = "";
     aiResponseActiveRef.current = null;
@@ -725,7 +755,11 @@ export default function InterviewAttemptPage() {
   }, [commitUserTurnAndAdvance, endInterviewFlow, safeSetPhase, sendRealtimeEvent]);
 
   const connectRealtime = useCallback(
-    async (accessToken: string, seedQuestion: string) => {
+    async (
+      accessToken: string,
+      seedQuestion: string,
+      options?: { includeOpening?: boolean },
+    ) => {
       if (!streamRef.current) throw new Error("Local media stream unavailable");
 
       const sessionRes = await fetch("/api/interview/realtime/session", {
@@ -836,9 +870,16 @@ export default function InterviewAttemptPage() {
         aiResponseActiveRef.current = "seed";
         aiResponseBufferRef.current = "";
 
-        sendResponseCreate(
-          `${HARD_INTERVIEWER_MODE} Speak exactly this question and nothing else: ${seedQuestion}`,
-        );
+        const includeOpening = Boolean(options?.includeOpening);
+        if (includeOpening) {
+          sendResponseCreate(
+            `${FIRST_TURN_MODE} Start with exactly one short kickoff line like "Let's begin your interview." Then ask this first interview question exactly as written. Output only these two lines and end on the question line.\nQuestion: ${seedQuestion}`,
+          );
+        } else {
+          sendResponseCreate(
+            `${HARD_INTERVIEWER_MODE} Speak exactly this question and nothing else: ${seedQuestion}`,
+          );
+        }
       };
 
       channel.onmessage = (evt) => {
@@ -989,13 +1030,12 @@ export default function InterviewAttemptPage() {
         ).length;
         nextSequenceRef.current = history.length;
       } else {
-        const firstQuestion = String(startData.question || "").trim();
-        if (firstQuestion) {
-          setMessages([{ role: "ai", content: firstQuestion }]);
-          aiQuestionCountRef.current = 1;
-          candidateAnswerCountRef.current = 0;
-          nextSequenceRef.current = 1;
-        }
+        // Fresh start: do not prefill UI with seed text.
+        // The bar should reflect what AI actually speaks via realtime transcript.
+        setMessages([]);
+        aiQuestionCountRef.current = 0;
+        candidateAnswerCountRef.current = 0;
+        nextSequenceRef.current = 0;
       }
 
       const repairedStart = state.start_time || startData.start_time || new Date().toISOString();
@@ -1024,7 +1064,10 @@ export default function InterviewAttemptPage() {
         throw new Error("Missing first interview question");
       }
 
-      await connectRealtime(token, seedQuestion);
+      const isResume = Boolean(startData?.resumed);
+      await connectRealtime(token, seedQuestion, {
+        includeOpening: !isResume,
+      });
     } catch (err) {
       setInfoModal({
         title: "Realtime Setup Failed",
