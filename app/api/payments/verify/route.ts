@@ -6,10 +6,8 @@ import crypto from "crypto";
 
 async function getRazorpay() {
   try {
-    // Avoid static bundler resolution when SDK isn't installed
-    const req = eval("require") as NodeRequire;
-    const mod = req("razorpay");
-    const Razorpay = mod.default ?? mod;
+    const mod = await import("razorpay");
+    const Razorpay = (mod.default ?? mod) as any;
     return new Razorpay({
       key_id: process.env.RAZORPAY_KEY_ID!,
       key_secret: process.env.RAZORPAY_KEY_SECRET!,
@@ -119,27 +117,14 @@ export async function POST(req: Request) {
       })
       .eq("id", payment.id);
 
-    // 4️⃣ Fetch recruiter profile
-    const { data: recruiter, error: recruiterError } = await supabaseAdmin
-      .from("recruiter_profile")
-      .select("credits_balance, total_credits_added")
-      .eq("user_id", payment.user_id)
-      .single();
-
-    if (recruiterError || !recruiter) {
-      return jsonError("Recruiter profile not found", 404);
-    }
-
-    // 5️⃣ Increment credits correctly
-    const { error: creditUpdateError } = await supabaseAdmin
-      .from("recruiter_profile")
-      .update({
-        credits_balance: (recruiter.credits_balance || 0) + payment.credits,
-        total_credits_added:
-          (recruiter.total_credits_added || 0) + payment.credits,
-        updated_at: new Date(),
-      })
-      .eq("user_id", payment.user_id);
+    // 4️⃣ Atomically increment credits (prevents race conditions)
+    const { error: creditUpdateError } = await supabaseAdmin.rpc(
+      "add_recruiter_credits_admin",
+      {
+        p_user_id: payment.user_id,
+        p_credits: payment.credits,
+      }
+    );
 
     if (creditUpdateError) {
       console.error("Credit update failed:", creditUpdateError);
